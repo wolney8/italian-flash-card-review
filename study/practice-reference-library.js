@@ -3,9 +3,10 @@
 import {renderComparison} from './present-conjugation-comparison.js?v=20261126references1';
 import './articles-guide-data.js';
 import {escapeHTML as esc, grammarText, grammarLabel, grammarHTML, italian, nounForm,
-  unchangedNoun, formation, grammarLegend} from './grammar-reference-format.js?v=20261128grammar1';
+  unchangedNoun, formation, grammarLegend} from './grammar-reference-format.js?v=20261128learning1';
 import {articleMeanings, articleCombinations, inUsage, nounPatterns, nounExceptions,
-  unchangedNouns, nounSpelling, articleNouns, grammarSources} from './grammar-reference-data.js?v=20261128grammar1';
+  unchangedNouns, nounSpelling, articleNouns, grammarSources} from './grammar-reference-data.js?v=20261128learning1';
+import {renderInBuilder} from './grammar-in-builder.js?v=20261128learning1';
 
 function table(headings, records, italianColumns = [], caption = 'Quick reference') {
   return '<div class="table-wrap reference-table-scroll" tabindex="0" role="region" aria-label="' + esc(caption) + '"><table class="reference-rule-table"><caption class="grammar-table-caption">' + esc(caption) + '</caption><thead><tr>' +
@@ -87,10 +88,7 @@ function articleReference() {
 }
 
 function inTheReference() {
-  return grammarLegend() + '<section class="reference-section"><h3>Three building blocks</h3><div class="reference-note-grid">' +
-    '<article><h4>' + italian('in') + '</h4><p>A preposition. It often expresses being in a place, but common expressions can translate as “at” or “by”.</p><p>' + italian('in cucina · in treno') + '<br><span class="learning-gloss" lang="en">in the kitchen · by train</span></p></article>' +
-    '<article><h4>The: a definite article</h4><p>Choose ' + italian('il, lo, l’, la, i, gli, le') + ' from the noun’s gender, number and starting sound.</p><p>' + italian('il libro · la casa') + '<br><span class="learning-gloss" lang="en">the book · the house</span></p></article>' +
-    '<article><h4>' + italian('in') + ' + the</h4><p>When the Italian phrase uses both, combine them into one written form.</p>' + formation({base:'in',article:'il',result:'nel',kind:'preposition',example:'nel libro',meaning:'in the book'}) + '</article></div></section>' +
+  return grammarLegend() + renderInBuilder() +
     '<section class="reference-section"><h3>All seven joined forms</h3><p>These are called ' + italian('preposizioni articolate') + ': a preposition joined to a definite article. Choose the article to match the noun’s gender and number, then check the starting sound of the next word.</p>' + formationTable('in') +
     '<p class="grammar-reference-note">Before a vowel, keep the apostrophe attached: ' + italian('nell’ufficio') + '. In the plural, use the complete forms ' + italian('negli uffici') + ' and ' + italian('nelle aule') + '.</p></section>' +
     '<section class="reference-section"><h3>When to use each pattern</h3><div class="reference-note-grid">' +

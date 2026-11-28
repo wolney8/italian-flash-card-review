@@ -121,14 +121,27 @@ def open_reference(page, reference):
 def check_grammar_reference(page, reference, ending_colours):
     open_reference(page, reference)
     body = page.locator('#practice-reference-body')
-    expect(body.locator('.grammar-colour-key')).to_be_visible()
+    key = body.locator('.grammar-colour-key')
+    expect(key).to_be_visible()
+    assert key.get_attribute('open') is None, 'The colour key should start collapsed'
+    expect(key.locator('.grammar-key-content')).to_be_hidden()
+    summary = key.locator('summary')
+    assert summary.bounding_box()['height'] >= 44, 'Colour key touch target is too small'
+    summary.press('Enter')
+    expect(key).to_have_attribute('open', '')
+    expect(key.locator('.grammar-key-content')).to_be_visible()
+    summary.click()
+    expect(key.locator('.grammar-key-content')).to_be_hidden()
+    summary.click()
+    expect(key).to_have_attribute('open', '')
+    if reference == 'in-the':
+        assert body.locator('.in-builder-practice').get_attribute('open') is None, 'Guided practice should be optional'
     assert body.locator('.gram .gram').count() == 0, 'Nested semantic labels'
     assert body.locator('[data-grammar-source] .gram').count() == 0, 'Source titles were recoloured'
     for theme in ['light', 'dark']:
         set_theme(page, theme)
         labels = contrast_values(body, '.gram')
         assert labels and all(row['ratio'] >= 4.5 for row in labels), labels
-        key = body.locator('.grammar-colour-key')
         classes = ['masc', 'fem', 'sing', 'plur', 'definite', 'indefinite', 'partitive']
         colours = []
         for class_name in classes:
@@ -140,6 +153,8 @@ def check_grammar_reference(page, reference, ending_colours):
             assert all(value == colour for value in actual), (class_name, actual)
         assert len(set(colours)) == 7, 'Grammar categories do not have distinct colours'
         assert colour_check(body, '.noun-ending, .noun-spelling', '.noun-stem') == ending_colours[theme]
+        if reference == 'in-the':
+            check_in_builder(page)
         no_overflow(page)
     if reference in ['articles', 'in-the']:
         base = 'di' if reference == 'articles' else 'in'
@@ -166,6 +181,70 @@ def check_grammar_reference(page, reference, ending_colours):
         unchanged = body.locator('.noun-unchanged')
         assert unchanged.all_text_contents() == ['foto','foto','caffè','caffè','città','città','hotel','hotel']
         assert unchanged.locator('.noun-ending, .noun-spelling').count() == 0
+
+
+def check_in_builder(page):
+    """Guided examples and feedback must not affect the active study session."""
+    body = page.locator('#practice-reference-body')
+    builder = body.locator('[data-in-builder]')
+    example = builder.locator('[data-in-example]')
+    key = body.locator('.grammar-colour-key')
+    state = page.evaluate("localStorage.getItem('italianDailyPractice.v1')")
+    singular = builder.locator('[data-in-number=singular]')
+    plural = builder.locator('[data-in-number=plural]')
+    expect(singular).to_have_attribute('aria-pressed', 'true')
+    expect(example.locator('.in-builder-article .in-builder-word')).to_have_text('la')
+    expect(example.locator('.in-builder-joined .in-builder-word')).to_have_text('nella')
+    expect(example.locator('.in-builder-whole')).to_have_text('nella borsa')
+    expect(example.locator('.in-builder-whole .noun-ending')).to_have_text('a')
+
+    plural.click()
+    expect(plural).to_have_attribute('aria-pressed', 'true')
+    expect(singular).to_have_attribute('aria-pressed', 'false')
+    expect(example.locator('.in-builder-article .in-builder-word')).to_have_text('le')
+    expect(example.locator('.in-builder-joined .in-builder-word')).to_have_text('nelle')
+    expect(example.locator('.in-builder-whole')).to_have_text('nelle borse')
+    expect(example.locator('.in-builder-whole .noun-ending')).to_have_text('e')
+    expect(builder.locator('[data-in-announcement]')).to_contain_text('in + le = nelle')
+    expect(key).to_have_attribute('open', '')
+    no_overflow(page)
+
+    practice = builder.locator('.in-builder-practice')
+    if practice.get_attribute('open') is None:
+        practice.locator('summary').click()
+    answer = practice.locator('#in-builder-answer')
+    answer.fill('nella ca')
+    original = answer.element_handle()
+    singular.click()
+    expect(singular).to_have_attribute('aria-pressed', 'true')
+    expect(example.locator('.in-builder-whole')).to_have_text('nella borsa')
+    expect(answer).to_have_value('nella ca')
+    assert original.evaluate('element => element.isConnected && element === document.querySelector("#in-builder-answer")'), 'Switching example replaced the draft answer'
+    expect(practice).to_have_attribute('open', '')
+    expect(key).to_have_attribute('open', '')
+
+    feedback = practice.locator('[data-in-feedback]')
+    for value, result, message in [
+        ('', 'empty', 'Add your answer first.'),
+        ('in la casa', 'retry', 'Join the preposition and article into one written form'),
+        ('in casa', 'retry', 'That is a valid Italian phrase.'),
+        ('nelle case', 'retry', 'This time, there is one house.'),
+        ('nella', 'correct', 'Now say the whole phrase.'),
+        ('nella casa', 'correct', 'the whole phrase is correct.')
+    ]:
+        answer.fill(value)
+        practice.locator('button[type=submit]').click()
+        expect(feedback).to_be_visible()
+        expect(feedback).to_have_attribute('data-result', result)
+        expect(feedback).to_contain_text(message)
+        expect(answer).to_have_attribute('aria-invalid', 'false' if result == 'correct' or value == 'in casa' else 'true')
+        if result != 'empty':
+            expect(feedback.locator('.in-builder-answer-model')).to_have_text('nella casa')
+    answer.fill('nella ca')
+    expect(feedback).to_be_hidden()
+    assert answer.get_attribute('aria-invalid') is None, 'Old feedback remained after editing the answer'
+    assert page.evaluate("localStorage.getItem('italianDailyPractice.v1')") == state, 'Guided reference practice changed study progress'
+    no_overflow(page)
 
 
 def check_practice(page, base, width):
@@ -317,6 +396,6 @@ try:
             assert not errors, 'Page errors: ' + json.dumps(errors)
             context.close()
         browser.close()
-        print('PASS Six reference sheets, article/in formation, noun endings, semantic colours, light/dark contrast, all six verb forms, direct links/history, preserved drafts/results and mobile layout')
+        print('PASS Six reference sheets, collapsed colour keys, guided singular/plural examples and feedback, article/in formation, noun endings, light/dark contrast, all six verb forms, preserved drafts/results and mobile layout')
 finally:
     server.shutdown()

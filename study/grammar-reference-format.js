@@ -138,10 +138,12 @@ export function formation({base, article, result, kind = 'preposition', example,
 /** All categories remain written out. Colour reinforces the rule and never
  * carries the distinction on its own. */
 export function grammarLegend() {
-  return '<aside class="grammar-colour-key" aria-label="Grammar colour key"><h3>Colour key</h3>' +
+  return '<details class="grammar-colour-key" aria-label="Grammar colour key"><summary>' +
+    '<span class="grammar-key-summary-label"><strong>Colour key</strong><span class="grammar-key-hint">Grammar labels and endings</span></span></summary>' +
+    '<div class="grammar-key-content">' +
     '<div class="grammar-key-groups"><p><strong>Gender</strong><span>' + grammarLabel('masculine') + ' · ' + grammarLabel('feminine') + '</span></p>' +
     '<p><strong>Number</strong><span>' + grammarLabel('singular') + ' · ' + grammarLabel('plural') + '</span></p>' +
     '<p><strong>Article type</strong><span>' + grammarLabel('definite') + ' · ' + grammarLabel('indefinite') + ' · ' + grammarLabel('partitive') + '</span></p></div>' +
     '<p class="grammar-ending-key"><span class="noun-stem">Stem</span> + <span class="noun-ending">ending</span>. ' +
-    'Amber marks the ending added to a verb stem or the ending shown in a noun pattern. Any spelling-support letter is marked separately in the example.</p></aside>';
+    'Amber marks the ending added to a verb stem or the ending shown in a noun pattern. Any spelling-support letter is marked separately in the example.</p></div></details>';
 }
