@@ -5,7 +5,8 @@ import './daily-patterns.js';
 import './daily-phrases.js';
 import './typed-answer-policy.js?v=20261126words1';
 import {renderComparison} from './present-conjugation-comparison.js?v=20261126references1';
-import {referenceSheets, referenceFor, referenceHref, renderReference, renderQuickReference} from './practice-reference-library.js?v=20261126references1';
+import {referenceSheets, referenceFor, referenceHref, renderReference, renderQuickReference} from './practice-reference-library.js?v=20261128grammar1';
+import {grammarHTML} from './grammar-reference-format.js?v=20261128grammar1';
 
 export function mountPractice(main, signal) {
   const byId = id => main.querySelector('#'+id);
@@ -123,7 +124,7 @@ export function mountPractice(main, signal) {
     panel.hidden=!visible;
     if(!visible)return;
     if(!panel.dataset.loaded){
-      byId('overview-body').innerHTML=renderComparison(verbs);
+      byId('overview-body').innerHTML=grammarHTML(renderComparison(verbs));
       panel.dataset.loaded='true';
     }
     const all=state.family==='all'&&state.group==='all'&&state.verb==='all';
@@ -143,7 +144,7 @@ export function mountPractice(main, signal) {
     if(key===referenceKey)return;
     referenceKey=key;
     if(state.topic !== 'verbs'){byId('ref-body').innerHTML=renderQuickReference(state.topic);return;}
-    byId('ref-body').innerHTML=window.ItalianVerbReferenceView.render(window.ItalianVerbReference.find(verb.name));
+    byId('ref-body').innerHTML=grammarHTML(window.ItalianVerbReferenceView.render(window.ItalianVerbReference.find(verb.name)));
   }
 
   function render(focus = false) {

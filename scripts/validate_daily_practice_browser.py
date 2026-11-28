@@ -53,9 +53,9 @@ def six_person_comparison(scope):
     expect(plural.locator('.verb-infix')).to_have_count(0)
 
 
-def colour_check(scope):
+def contrast_values(scope, selector):
     """Check final computed colours against their actual composite backgrounds."""
-    colours = scope.locator('.verb-ending, .verb-infix').evaluate_all(r"""elements => {
+    return scope.locator(selector).evaluate_all(r"""elements => {
       const rgba = text => (text.match(/[\d.]+/g) || []).map(Number);
       const blend = (fg,bg) => fg.slice(0,3).map((value,i) => value*(fg[3] ?? 1)+bg[i]*(1-(fg[3] ?? 1)));
       const luminance = rgb => rgb.map(value => {
@@ -70,10 +70,14 @@ def colour_check(scope):
         return {text:element.textContent,colour,ratio:(values[1]+0.05)/(values[0]+0.05)};
       });
     }""")
+
+
+def colour_check(scope, endings='.verb-ending, .verb-infix', stems='.verb-stem'):
+    colours = contrast_values(scope, endings)
     assert colours, 'No visible highlighted endings'
     assert len({row['colour'] for row in colours}) == 1, colours
     assert all(row['ratio'] >= 4.5 for row in colours), colours
-    stems = scope.locator('.verb-stem').evaluate_all('elements => elements.filter(element => element.getClientRects().length).map(element => getComputedStyle(element).color)')
+    stems = scope.locator(stems).evaluate_all('elements => elements.filter(element => element.getClientRects().length).map(element => getComputedStyle(element).color)')
     assert stems and all(colour != colours[0]['colour'] for colour in stems), 'Endings are not visually distinct from stems'
     return colours[0]['colour']
 
@@ -88,7 +92,7 @@ def sidebar_consistency(page):
     links = page.locator('#reference-links')
     expect(links).to_be_visible()
     assert links.get_attribute('aria-label') == 'Reference sheets'
-    for reference in ['all', 'verb-endings', 'verb-forms', 'articles', 'sounds']:
+    for reference in ['all', 'verb-endings', 'verb-forms', 'articles', 'in-the', 'noun-endings', 'sounds']:
         link = links.locator('[data-reference="' + reference + '"]')
         expect(link).to_be_visible()
         target = parse_qs(urlsplit(link.get_attribute('href')).query)
@@ -114,6 +118,56 @@ def open_reference(page, reference):
     assert page.locator('#topic-buttons [aria-pressed=true]').count() == 0
 
 
+def check_grammar_reference(page, reference, ending_colours):
+    open_reference(page, reference)
+    body = page.locator('#practice-reference-body')
+    expect(body.locator('.grammar-colour-key')).to_be_visible()
+    assert body.locator('.gram .gram').count() == 0, 'Nested semantic labels'
+    assert body.locator('[data-grammar-source] .gram').count() == 0, 'Source titles were recoloured'
+    for theme in ['light', 'dark']:
+        set_theme(page, theme)
+        labels = contrast_values(body, '.gram')
+        assert labels and all(row['ratio'] >= 4.5 for row in labels), labels
+        key = body.locator('.grammar-colour-key')
+        classes = ['masc', 'fem', 'sing', 'plur', 'definite', 'indefinite', 'partitive']
+        colours = []
+        for class_name in classes:
+            label = key.locator('.gram.' + class_name)
+            expect(label).to_have_count(1)
+            colour = label.evaluate('element => getComputedStyle(element).color')
+            colours.append(colour)
+            actual = body.locator('.gram.' + class_name).evaluate_all('elements => elements.map(element => getComputedStyle(element).color)')
+            assert all(value == colour for value in actual), (class_name, actual)
+        assert len(set(colours)) == 7, 'Grammar categories do not have distinct colours'
+        assert colour_check(body, '.noun-ending, .noun-spelling', '.noun-stem') == ending_colours[theme]
+        no_overflow(page)
+    if reference in ['articles', 'in-the']:
+        base = 'di' if reference == 'articles' else 'in'
+        expected = ['del', 'dello', 'dell’', 'della', 'dei', 'degli', 'delle'] if base == 'di' else ['nel', 'nello', 'nell’', 'nella', 'nei', 'negli', 'nelle']
+        table = body.locator('[data-formation-base="' + base + '"]')
+        expect(table.locator('tbody tr')).to_have_count(7)
+        assert table.locator('.formation-result').all_text_contents() == expected
+        assert table.locator('.formation-article').all_text_contents() == ['il', 'lo', 'l’', 'la', 'i', 'gli', 'le']
+        assert table.locator('.formation-base').all_text_contents() == [base] * 7
+        if reference == 'in-the':
+            expect(body).to_contain_text('in alcuni libri')
+            expect(body).to_contain_text('in uno zaino')
+            expect(body).to_contain_text('nel Regno Unito')
+            expect(body).to_contain_text('negli Stati Uniti')
+    else:
+        changed = body.locator('.noun-form:not(.noun-unchanged)').evaluate_all("""elements => elements.map(element => ({
+          word:element.textContent, ending:element.querySelector('.noun-ending').textContent,
+          spelling:element.querySelector('.noun-spelling')?.textContent || '',
+          number:element.dataset.number
+        }))""")
+        assert {'word':'amiche','ending':'e','spelling':'h','number':'plural'} in changed
+        assert {'word':'libro','ending':'o','spelling':'','number':'singular'} in changed
+        assert {'word':'libri','ending':'i','spelling':'','number':'plural'} in changed
+        unchanged = body.locator('.noun-unchanged')
+        assert unchanged.all_text_contents() == ['foto','foto','caffè','caffè','città','città','hotel','hotel']
+        assert unchanged.locator('.noun-ending, .noun-spelling').count() == 0
+
+
 def check_practice(page, base, width):
     page.goto(base + '/?page=daily-practice', wait_until='domcontentloaded', timeout=60000)
     page.locator('#exercise .panel').wait_for(timeout=60000)
@@ -132,7 +186,7 @@ def check_practice(page, base, width):
     state = page.evaluate("localStorage.getItem('italianDailyPractice.v1')")
 
     open_reference(page, 'all')
-    for reference in ['verb-endings', 'verb-forms', 'articles', 'sounds']:
+    for reference in ['verb-endings', 'verb-forms', 'articles', 'in-the', 'noun-endings', 'sounds']:
         card = page.locator('#practice-reference-body .practice-reference-card[data-reference="' + reference + '"]')
         expect(card).to_be_visible()
         assert card.get_attribute('href') == page.locator('#reference-links [data-reference="' + reference + '"]').get_attribute('href')
@@ -177,8 +231,10 @@ def check_practice(page, base, width):
     page.locator('#exercise button[type=submit]').click()
     page.locator('#exercise [data-action=next]').wait_for()
     checked = page.evaluate("localStorage.getItem('italianDailyPractice.v1')")
-    open_reference(page, 'articles')
+    check_grammar_reference(page, 'articles', {'light':light, 'dark':dark})
     expect(page.locator('#practice-reference-body')).to_contain_text('il libro')
+    check_grammar_reference(page, 'in-the', {'light':light, 'dark':dark})
+    check_grammar_reference(page, 'noun-endings', {'light':light, 'dark':dark})
     page.locator('[data-reference-return]').click()
     assert page.evaluate("localStorage.getItem('italianDailyPractice.v1')") == checked
     page.locator('#exercise [data-action=next]').click()
@@ -205,6 +261,11 @@ def check_practice(page, base, width):
     expect(page.locator('#practice-reference-view')).to_be_visible(timeout=60000)
     six_person_comparison(page.locator('#practice-reference-body'))
     no_overflow(page)
+    for reference in ['in-the', 'noun-endings']:
+        page.goto(base + '/?page=today&tab=practice&reference=' + reference, wait_until='domcontentloaded')
+        expect(page.locator('#practice-reference-body .grammar-colour-key')).to_be_visible(timeout=60000)
+        assert query(page).get('reference') == reference
+        no_overflow(page)
 
 
 def check_study_tables(page, base):
@@ -256,6 +317,6 @@ try:
             assert not errors, 'Page errors: ' + json.dumps(errors)
             context.close()
         browser.close()
-        print('PASS Reference catalogue, consistent sidebar, six visible persons, light/dark ending contrast, direct links/history, drafts/results, Study Sheet tables and mobile layout')
+        print('PASS Six reference sheets, article/in formation, noun endings, semantic colours, light/dark contrast, all six verb forms, direct links/history, preserved drafts/results and mobile layout')
 finally:
     server.shutdown()

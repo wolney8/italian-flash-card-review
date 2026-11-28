@@ -1,0 +1,92 @@
+/* Reference labels use the existing course semantic palette. New article-type
+ * colours are explicit labels, independent of gender and number. */
+.course-practice {
+  --semantic-informal:#8a4b00; --semantic-formal:#6741a3;
+  --semantic-masculine:#165da6; --semantic-feminine:#9d2e62;
+  --semantic-singular:#775500; --semantic-plural:#146a56;
+  --semantic-definite:#4a4a9d; --semantic-indefinite:#8a4525; --semantic-partitive:#076571;
+  --grammar-stem:#285d47; --grammar-ending:#8b4d15;
+}
+html[data-italian-theme="dark"] .course-practice,
+body:is(.nightMode,.night_mode) .course-practice {
+  --semantic-informal:#ffbf69; --semantic-formal:#d2b5ff;
+  --semantic-masculine:#9ac8ff; --semantic-feminine:#ffb3d1;
+  --semantic-singular:#ffd166; --semantic-plural:#9ee3cf;
+  --semantic-definite:#bec6ff; --semantic-indefinite:#f0b790; --semantic-partitive:#8ad5df;
+  --grammar-stem:#bcd4bd; --grammar-ending:#f0c58b;
+}
+/* An explicit page theme takes priority over an inherited legacy body class. */
+html[data-italian-theme="light"] .course-practice {
+  --semantic-informal:#8a4b00; --semantic-formal:#6741a3;
+  --semantic-masculine:#165da6; --semantic-feminine:#9d2e62;
+  --semantic-singular:#775500; --semantic-plural:#146a56;
+  --semantic-definite:#4a4a9d; --semantic-indefinite:#8a4525; --semantic-partitive:#076571;
+  --grammar-stem:#285d47; --grammar-ending:#8b4d15;
+}
+.course-practice .gram {
+  display:inline; padding:0; border-radius:0; font-weight:700;
+  border-bottom:2px solid currentColor;
+}
+.course-practice .gram.informal { color:var(--semantic-informal); }
+.course-practice .gram.formal { color:var(--semantic-formal); }
+.course-practice .gram.masc { color:var(--semantic-masculine); }
+.course-practice .gram.fem { color:var(--semantic-feminine); }
+.course-practice .gram.sing { color:var(--semantic-singular); }
+.course-practice .gram.plur { color:var(--semantic-plural); }
+.course-practice .gram.definite { color:var(--semantic-definite); }
+.course-practice .gram.indefinite { color:var(--semantic-indefinite); }
+.course-practice .gram.partitive { color:var(--semantic-partitive); }
+.course-practice :is(.panel-title,.panel-badge) .gram {
+  color:inherit; font-weight:inherit; border:0;
+}
+.course-practice .noun-form { color:var(--grammar-stem); font-style:italic; white-space:nowrap; }
+.course-practice .noun-stem { color:var(--grammar-stem); }
+.course-practice :is(.noun-ending,.noun-spelling) { color:var(--grammar-ending); font-weight:700; }
+.course-practice .noun-spelling { text-decoration:underline dotted; text-underline-offset:.16em; }
+.course-practice .noun-unchanged { color:var(--grammar-stem); }
+
+.course-practice .grammar-colour-key {
+  margin:0 0 26px; padding:16px 18px; border:1px solid var(--line);
+  border-radius:10px; background:var(--paper2); color:var(--ink);
+  font-size:.875rem; line-height:1.6;
+}
+.course-practice .grammar-colour-key h3 { margin:0 0 12px; font-family:inherit; font-size:1rem; font-weight:600; line-height:1.4; }
+.course-practice .grammar-key-groups {
+  display:flex; flex-wrap:wrap; align-items:flex-start; gap:12px 26px;
+}
+.course-practice .grammar-key-groups > p { margin:0; min-width:0; }
+.course-practice .grammar-key-groups > p > strong { display:block; font-weight:600; margin-bottom:3px; }
+.course-practice .grammar-key-groups > p > span { display:block; }
+.course-practice .grammar-ending-key { margin:14px 0 0; max-width:75ch; }
+
+.course-practice .grammar-formation { min-width:0; }
+.course-practice .formation-equation {
+  display:flex; flex-wrap:wrap; align-items:baseline; gap:.25em .4em;
+  margin:0; color:var(--ink); font-size:1.125rem; line-height:1.5;
+}
+.course-practice .formation-equation > :not(.formation-operator) {
+  font-style:italic; font-weight:600; white-space:nowrap;
+}
+.course-practice .formation-base { color:var(--accent); }
+.course-practice .formation-article { color:var(--semantic-definite); }
+.course-practice .formation-result { color:var(--grammar-stem); font-weight:700; }
+.course-practice [data-formation="partitive"] .formation-result { color:var(--semantic-partitive); }
+.course-practice .formation-operator { color:var(--muted); font-style:normal; }
+.course-practice .formation-example { margin:8px 0 0; font-size:1rem; line-height:1.5; }
+.course-practice .grammar-table-caption {
+  padding:0 0 12px; text-align:left; color:var(--ink); font-weight:600; font-size:1rem;
+}
+.course-practice .reference-note-grid h4 { margin:0 0 9px; font-size:1rem; line-height:1.5; }
+.course-practice .reference-note-grid p:last-child { margin-bottom:0; }
+.course-practice .grammar-steps { padding-left:1.5em; }
+.course-practice .grammar-steps li + li { margin-top:8px; }
+.course-practice .grammar-reference-note { margin:18px 0; }
+.course-practice .grammar-formation-table th[scope=row] { width:38%; }
+.course-practice .grammar-noun-table th[scope=row] { width:42%; }
+.course-practice .grammar-noun-phrase { white-space:nowrap; }
+
+@media (max-width:600px) {
+  .course-practice .grammar-colour-key { padding:14px; }
+  .course-practice .grammar-key-groups { gap:12px 20px; }
+  .course-practice .grammar-key-groups > p:last-child { flex-basis:100%; }
+}

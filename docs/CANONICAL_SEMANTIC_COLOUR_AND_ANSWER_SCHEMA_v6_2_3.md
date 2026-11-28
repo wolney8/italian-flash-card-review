@@ -96,3 +96,25 @@ A release fails if:
 ## Current implementation
 
 The current Lessons 1–4 implementation preserves semantic highlighting in learning prompts and explanations while explicitly excluding hero titles and circular badge text. Existing Anki and website identities remain unchanged.
+
+### Reference sheets: article formation and noun endings (28 November 2026)
+
+The Today → Practice reference sheets reuse the gender, number and register palette above. Article types add these labelled colours:
+
+| Category | CSS class | Dark mode | Light mode |
+|---|---|---|---|
+| Definite | `.gram.definite` | `#bec6ff` | `#4a4a9d` |
+| Indefinite | `.gram.indefinite` | `#f0b790` | `#8a4525` |
+| Partitive | `.gram.partitive` | `#8ad5df` | `#076571` |
+
+- Keep noun and verb stems green, with grammatical endings in amber (`#f0c58b` dark; `#8b4d15` light).
+- Show singular and plural as visible labels. Ending colour does not encode grammatical number.
+- Author noun splits explicitly. Do not infer gender or a universal plural rule from a word’s last letter.
+- Keep spelling letters separate from endings: `amic + h + e`, with `h` also dotted-underlined.
+- Leave invariant nouns whole: `la foto → le foto` has no changed noun ending.
+- Show joined prepositions as complete operations, such as `di + il = del` and `in + il = nel`. Do not invent a literal substring split in the joined result.
+- Keep all six persons visible in every complete present-tense verb reference.
+
+Reference copy and examples live in `study/grammar-reference-data.js`; rendering and routes live in `study/practice-reference-library.js`. Shared presentation helpers and scoped colours live in `study/grammar-reference-format.js` and `study/grammar-reference.css`. Register a sheet once in `referenceSheets` to expose it in both the sidebar and catalogue. Preserve existing sheet IDs when updating content.
+
+Use `node scripts/validate_grammar_references.cjs` for the reviewed formation and noun patterns. The existing browser gate also checks the six-sheet catalogue, both themes, readable colours, mobile table scrolling and preservation of in-progress practice. This website update does not rebuild or change existing Anki packages.
