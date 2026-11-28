@@ -1,4 +1,5 @@
 @import url('./verb-reference-view.css?v=20261126references1');
+@import url('./grammar-reference.css?v=20261128grammar1');
 
 :is(.course-practice, .review-card[data-lesson="PRACTICE"]) .learning-it,
 .review-card[data-lesson="PRACTICE"] .italian[lang="it"] {
