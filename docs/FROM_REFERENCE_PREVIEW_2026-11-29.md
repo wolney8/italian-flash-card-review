@@ -2,7 +2,7 @@
 
 ## Review status
 
-Will requested a new reference-sheet preview after approving the stable in/the builder. This branch adds **From a, from the**, beside **In, the and in the**, and **Useful phrases and questions** as the eighth reference sheet. It is for review; it is not an instruction to publish this new work to production.
+Will requested a new reference-sheet preview after approving the stable in/the builder. This branch adds **From a, from the**, beside **In, the and in the**, and **Useful phrases and questions**, **Numbers**, and **Italian alphabet and spelling**, bringing the library to ten reference sheets. It is for review; it is not an instruction to publish this new work to production.
 
 Will clarified that “come” means the Italian word in `Come stai?`, not the English verb “to come”. The revised preview removes the standalone venire table and movement lesson. Existing origin examples remain in the From sheet because they answer its original questions about origin, residence and work. The new phrase sheet focuses on the unchanged word `come` and its different constructions.
 
@@ -49,4 +49,22 @@ Reviewed on 29 November 2026:
 
 ## Validation scope
 
-Focused content checks independently specify article combinations, noun spellings, come meanings and useful-request wording. The browser regression gate covers eight reference sheets, the 24 da states and 15 phrase states, stable geometry/scroll, navigation, keyboard operation, accents/apostrophes, theme contrast and preservation of saved practice. Existing in/the controls and scored exercises retain their regressions. Publication approval applies only to the previously released version, not this new preview.
+Focused content checks independently specify article combinations, noun spellings, come meanings and useful-request wording. The browser regression gate covers ten reference sheets, the 24 da states and 15 phrase states, stable geometry/scroll, navigation, keyboard operation, accents/apostrophes, theme contrast and preservation of saved practice. Existing in/the controls and scored exercises retain their regressions. Publication approval applies only to the previously released version, not this new preview.
+
+
+## Numbers, spelling and pronunciation revision
+
+Will requested pronunciation support for the useful phrases plus two further reference pages. The new **Numbers** page preserves Laura’s `Numeri 20+.pdf` page 1: UNITÀ, DECINE, CENTINAIA, MIGLIAIA, all ten source rows (40 cells) and the three age models. Both original PDFs were recovered and visually checked for this revision, rather than relying on the old extraction alone.
+
+- `Numeri 20+.pdf`: SHA-256 `6028d54e7807175f22ecb96a4ab6fe0922fabf22d32121a52503fae9e15f9d9a`.
+- `Spelling with towns.pdf`: SHA-256 `9fbee7ce9a2cd16b5d56245e7502d1b6a53a2df84ddf526805f5938dc3d70f94`.
+
+**Italian alphabet and spelling** retains the 21 printed code words and five handwritten additions from the spelling sheet, file page 1 (printed page 6). In particular, the source uses **Orvieto**, **Hotel**, **Zebra**, and the additions **Yogurt, Jolly, Kilo, Xilofono, Wafer**. Not all code words are cities. Expanded spoken letter names and the name builder are added study support. The original scans are not redistributed.
+
+The name builder preserves repeated letters, spaces, apostrophes, hyphens and supported Italian accents. It displays a clear message for unsupported characters instead of silently changing a name. Mode changes retain the output panel and reading positions; longer names scroll within the output region. No names are saved or sent to a server.
+
+The useful phrases and both new sheets share visible English-friendly guides plus broad IPA. Capitals indicate main stress, lexical double consonants remain explicit, and IPA distinguishes vowel quality. English quoted words in translation/meaning requests remain English; the Italian IPA frame uses a labelled slot. All sentence transcriptions are marked as derived careful-speech models, not teacher recordings. The pronunciation key starts collapsed, as does the Colour Key.
+
+RAI DOP retrieval was unavailable during this review. Accessible primary pronunciation evidence came from Luciano Canepari’s author-hosted **DìPIn 2026** (alphabet/telephone alphabet p.173, numbers pp.174–176 and relevant headwords), with Treccani for word forms and letter names. Dictionary notation was converted to ordinary broad IPA; English-friendly guides were derived from that IPA. Where recognised alternatives exist, the page uses one consistent model. Connected-speech effects are explained separately instead of promising an exact transcription of every speaker’s accent.
+
+This revision leaves the existing Anki decks and their pronunciation audit status unchanged.

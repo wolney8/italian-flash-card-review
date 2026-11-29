@@ -5,11 +5,12 @@ import './daily-patterns.js';
 import './daily-phrases.js';
 import './typed-answer-policy.js?v=20261126words1';
 import {renderComparison} from './present-conjugation-comparison.js?v=20261126references1';
-import {referenceSheets, referenceFor, referenceHref, renderReference, renderQuickReference} from './practice-reference-library.js?v=20261129phrases1';
+import {referenceSheets, referenceFor, referenceHref, renderReference, renderQuickReference} from './practice-reference-library.js?v=20261129phonetics1';
 import {grammarHTML} from './grammar-reference-format.js?v=20261129stable1';
 import {bindInBuilder} from './grammar-in-builder.js?v=20261129stable1';
 import {bindFromBuilder} from './grammar-from-builder.js?v=20261129from1';
-import {bindPhrasesReference} from './grammar-phrases-reference.js?v=20261129phrases1';
+import {bindPhrasesReference} from './grammar-phrases-reference.js?v=20261129phonetics1';
+import {bindSpellingReference} from './grammar-spelling-reference.js?v=20261129phonetics1';
 
 export function mountPractice(main, signal) {
   const byId = id => main.querySelector('#'+id);
@@ -279,6 +280,7 @@ export function mountPractice(main, signal) {
   bindInBuilder(byId('practice-reference-view'), signal);
   bindFromBuilder(byId('practice-reference-view'), signal);
   bindPhrasesReference(byId('practice-reference-view'), signal);
+  bindSpellingReference(byId('practice-reference-view'), signal);
   window.addEventListener('popstate',restoreReference,{signal});
 
   byId('topic-buttons').addEventListener('click', e => {

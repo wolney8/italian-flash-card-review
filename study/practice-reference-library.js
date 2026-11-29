@@ -8,7 +8,9 @@ import {articleMeanings, articleCombinations, inUsage, nounPatterns, nounExcepti
   unchangedNouns, nounSpelling, articleNouns, grammarSources} from './grammar-reference-data.js?v=20261129stable1';
 import {renderInBuilder} from './grammar-in-builder.js?v=20261129stable1';
 import {renderFromReference} from './grammar-from-reference.js?v=20261129phrases1';
-import {renderPhrasesReference} from './grammar-phrases-reference.js?v=20261129phrases1';
+import {renderPhrasesReference} from './grammar-phrases-reference.js?v=20261129phonetics1';
+import {renderNumbersReference} from './grammar-numbers-reference.js?v=20261129phonetics1';
+import {renderSpellingReference} from './grammar-spelling-reference.js?v=20261129phonetics1';
 
 function table(headings, records, italianColumns = [], caption = 'Quick reference') {
   return '<div class="table-wrap reference-table-scroll" tabindex="0" role="region" aria-label="' + esc(caption) + '"><table class="reference-rule-table"><caption class="grammar-table-caption">' + esc(caption) + '</caption><thead><tr>' +
@@ -146,7 +148,9 @@ export const referenceSheets = Object.freeze([
   {id: 'from-the', title: 'From a, from the', description: 'Build da + articles and compare where you are from, where you live and where you work.', render: renderFromReference},
   {id: 'noun-endings', title: 'Noun endings', description: 'See singular and plural endings, article changes, spelling support and useful exceptions.', render: nounReference},
   {id: 'sounds', title: 'C and G sounds', description: 'Compare ce, ci, che, chi, ge, gi, ghe and ghi.', render: () => quickReferences.sounds()},
-  {id: 'useful-phrases', title: 'Useful phrases and questions', description: 'Ask for help, choose a question word and explore how come changes meaning in a sentence.', render: renderPhrasesReference}
+  {id: 'spelling', title: 'Italian alphabet and spelling', description: 'Say the letter names, use Laura’s town code words and spell a name with pronunciation support.', render: renderSpellingReference},
+  {id: 'useful-phrases', title: 'Useful phrases and questions', description: 'Ask for help, choose a question word and explore how come changes meaning in a sentence.', render: renderPhrasesReference},
+  {id: 'numbers', title: 'Numbers', description: 'Keep Laura’s four-column number sheet to hand, with coloured patterns, age phrases and pronunciation.', render: renderNumbersReference}
 ].map(Object.freeze));
 
 export const referenceFor = id => referenceSheets.find(sheet => sheet.id === id);

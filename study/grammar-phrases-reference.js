@@ -2,6 +2,8 @@
  * saved practice, or the lesson catalogue. */
 import {escapeHTML as esc, grammarHTML, grammarLabel, grammarLegend,
   italian, nounForm} from './grammar-reference-format.js?v=20261129stable1';
+import {pronunciationGuide, referencePronunciationKey} from './reference-pronunciation.js?v=20261129phonetics1';
+import {phrasePronunciations, requestPronunciation, phrasePronunciationSources} from './phrases-pronunciation-data.js?v=20261129phonetics1';
 
 const records = rows => Object.freeze(rows.map(row => Object.freeze(row)));
 
@@ -80,6 +82,7 @@ const sources = records([
 ]);
 
 const gloss = text => '<span class="learning-gloss" lang="en-GB">' + esc(text) + '</span>';
+const pron = text => phrasePronunciations[text] ? pronunciationGuide(phrasePronunciations[text]) : '';
 const focus = (text, language = 'it') => '<span class="phrase-focus" lang="' + language + '">' + esc(text) + '</span>';
 const stateAttributes = (kind, state, active) => ' data-' + kind + '-state="' + state + '" data-active="' + active +
   '" aria-hidden="' + !active + '"' + (active ? '' : ' inert');
@@ -105,10 +108,10 @@ function comePanel(row) {
   return '<div class="come-example"' + stateAttributes('come', row.id, row.id === 'how') + '>' +
     '<div class="come-context"><p class="phrase-eyebrow">What you mean</p><h4>' + esc(row.title) + '</h4></div>' +
     '<div class="come-model"><div><p class="phrase-eyebrow">Italian example</p><p class="come-sentence" lang="it">' +
-      esc(row.before) + focus(row.focus) + esc(row.after) + '</p>' + gloss(row.english) + '</div><div><p class="phrase-eyebrow">' +
+      esc(row.before) + focus(row.focus) + esc(row.after) + '</p>' + gloss(row.english) + pron(row.before + row.focus + row.after) + '</div><div><p class="phrase-eyebrow">' +
       (row.reply ? 'A possible reply' : 'In this situation') + '</p><p class="come-response">' + (row.reply ? italian(row.reply) : esc(row.usage)) + '</p>' +
-      (row.reply ? gloss(row.replyEnglish) : '') + '</div></div>' +
-    '<p class="come-explanation">' + comeNote(row) + '</p></div>';
+      (row.reply ? gloss(row.replyEnglish) + pron(row.reply) : '') + '</div></div>' +
+    '<div class="come-explanation"><p>' + comeNote(row) + '</p>' + (row.id === 'how' ? pron('Come sta?') : '') + '</div></div>';
 }
 
 function comeExplorer() {
@@ -136,12 +139,13 @@ function answerMarkup(example) {
 }
 
 function phrasePanel(example) {
+  const sounds = requestPronunciation(example.mode,example.word);
   return '<div class="phrase-example"' + stateAttributes('phrase',example.state,example.state === 'say-bed') + '><div class="phrase-construction" role="group" aria-label="Question building blocks">' +
     '<article class="phrase-tile"><h4>Start</h4><p class="phrase-tile-word" lang="it">' + focus(example.start) + '</p><p class="phrase-tile-help">The question frame</p></article>' +
     '<article class="phrase-tile"><h4>Your word</h4><p class="phrase-tile-word">' + quotedWord(example) + '</p><p class="phrase-tile-help">' + (example.quoteLanguage === 'en' ? 'An English word' : 'An Italian word') + '</p></article>' +
     '<article class="phrase-tile"><h4>Finish</h4><p class="phrase-tile-word" lang="it">' + esc(example.finish) + '</p><p class="phrase-tile-help">' + (example.mode === 'meaning' ? 'End the question' : 'In Italian') + '</p></article></div>' +
-    '<div class="phrase-result"><div><p class="phrase-eyebrow">Full question</p><p class="phrase-question">' + questionMarkup(example) + '</p>' + gloss(example.questionMeaning) +
-    '</div><div><p class="phrase-eyebrow">A possible answer</p><p class="phrase-answer">' + answerMarkup(example) + '</p>' + gloss(example.answerMeaning) + '</div></div></div>';
+    '<div class="phrase-result"><div><p class="phrase-eyebrow">Full question</p><p class="phrase-question">' + questionMarkup(example) + '</p>' + gloss(example.questionMeaning) + pronunciationGuide(sounds.question) +
+    '</div><div><p class="phrase-eyebrow">A possible answer</p><p class="phrase-answer">' + answerMarkup(example) + '</p>' + gloss(example.answerMeaning) + pronunciationGuide(sounds.answer) + '</div></div></div>';
 }
 
 function requestBuilder() {
@@ -165,9 +169,9 @@ function requestBuilder() {
 function questionTable() {
   return '<div class="table-wrap reference-table-scroll phrase-table-scroll" role="region" tabindex="0" aria-label="Question words and complete replies"><table class="reference-rule-table phrase-question-table" data-question-words>' +
     '<caption class="grammar-table-caption">Choose the information you need</caption><thead><tr><th scope="col">Question word</th><th scope="col">Ask</th><th scope="col">A possible reply</th></tr></thead><tbody>' +
-    questionWords.map(row => '<tr data-question-word="' + row.id + '"><th scope="row">' + focus(row.word) + gloss(row.meaning) + '</th><td>' + italian(row.question) + gloss(row.questionMeaning) +
-      (row.extraQuestion ? '<p class="phrase-extra-example">' + italian(row.extraQuestion) + '</p>' + gloss(row.extraQuestionMeaning) : '') + '</td><td>' + italian(row.answer) + gloss(row.answerMeaning) +
-      (row.extraAnswer ? '<p class="phrase-extra-example">' + italian(row.extraAnswer) + '</p>' + gloss(row.extraAnswerMeaning) : '') + '</td></tr>').join('') + '</tbody></table></div>';
+    questionWords.map(row => '<tr data-question-word="' + row.id + '"><th scope="row">' + focus(row.word) + gloss(row.meaning) + pron(row.word) + '</th><td>' + italian(row.question) + gloss(row.questionMeaning) + pron(row.question) +
+      (row.extraQuestion ? '<p class="phrase-extra-example">' + italian(row.extraQuestion) + '</p>' + gloss(row.extraQuestionMeaning) + pron(row.extraQuestion) : '') + '</td><td>' + italian(row.answer) + gloss(row.answerMeaning) + pron(row.answer) +
+      (row.extraAnswer ? '<p class="phrase-extra-example">' + italian(row.extraAnswer) + '</p>' + gloss(row.extraAnswerMeaning) + pron(row.extraAnswer) : '') + '</td></tr>').join('') + '</tbody></table></div>';
 }
 
 function quantityForms() {
@@ -179,8 +183,8 @@ function quantityForms() {
   ];
   return '<div class="reference-note-grid phrase-quantity-grid">' + rows.map(row => '<article><h4>' + grammarLabel(row.gender) + ' · ' + grammarLabel(row.number) + '</h4>' +
     '<p class="phrase-model"><span class="phrase-inflected" lang="it"><span class="noun-stem">Quant</span><span class="noun-ending">' + row.ending + '</span></span> ' +
-      nounForm({stem:row.stem,ending:row.nounEnding,number:row.number,word:row.noun}) + italian(row.number === 'singular' ? ' c’è?' : ' ci sono?') + gloss(row.meaning) + '</p>' +
-    '<p>' + italian(row.answer) + gloss(row.answerMeaning) + '</p></article>').join('') + '</div>';
+      nounForm({stem:row.stem,ending:row.nounEnding,number:row.number,word:row.noun}) + italian(row.number === 'singular' ? ' c’è?' : ' ci sono?') + gloss(row.meaning) + '</p>' + pron(row.word + ' ' + row.question) +
+    '<p>' + italian(row.answer) + gloss(row.answerMeaning) + '</p>' + pron(row.answer) + '</article>').join('') + '</div>';
 }
 
 function helpPhrases() {
@@ -192,28 +196,32 @@ function helpPhrases() {
   return '<section class="reference-section phrases-section" aria-labelledby="phrases-help"><h3 id="phrases-help">Keep the conversation going</h3><p>Choose the version for the person you are speaking to.</p>' +
     '<div class="table-wrap reference-table-scroll phrase-table-scroll" role="region" tabindex="0" aria-label="Informal and formal requests"><table class="reference-rule-table phrase-help-table"><caption class="grammar-table-caption">Useful requests with ' + italian('tu') + ' and formal ' + italian('Lei') + '</caption>' +
     '<thead><tr><th scope="col">You need to…</th><th scope="col">' + italian('Tu') + ' · ' + grammarLabel('informal') + '</th><th scope="col">' + italian('Lei') + ' · ' + grammarLabel('formal') + '</th></tr></thead><tbody>' +
-    pairs.map(([purpose,tu,lei,meaning]) => '<tr><th scope="row">' + esc(purpose) + gloss(meaning) + '</th><td>' + italian(tu) + '</td><td>' + italian(lei) + '</td></tr>').join('') + '</tbody></table></div>' +
-    '<div class="reference-note-grid"><article><h4>Something was unclear</h4><p>' + italian('Non ho capito.') + gloss('I did not understand.') + '</p></article>' +
-    '<article><h4>You do not understand now</h4><p>' + italian('Non capisco.') + gloss('I do not understand.') + '</p></article></div></section>';
+    pairs.map(([purpose,tu,lei,meaning]) => '<tr><th scope="row">' + esc(purpose) + gloss(meaning) + '</th><td>' + italian(tu) + pron(tu) + '</td><td>' + italian(lei) + pron(lei) + '</td></tr>').join('') + '</tbody></table></div>' +
+    '<div class="reference-note-grid"><article><h4>Something was unclear</h4><p>' + italian('Non ho capito.') + gloss('I did not understand.') + '</p>' + pron('Non ho capito.') + '</article>' +
+    '<article><h4>You do not understand now</h4><p>' + italian('Non capisco.') + gloss('I do not understand.') + '</p>' + pron('Non capisco.') + '</article></div></section>';
 }
 
 export function renderPhrasesReference() {
-  return grammarHTML('<div class="phrases-reference">' + phraseKey() + '<p class="phrases-intro">Keep a few whole phrases ready. ' + italian('Come') +
+  return grammarHTML('<div class="phrases-reference">' + phraseKey() + referencePronunciationKey() + '<p class="phrases-intro">Keep a few whole phrases ready. ' + italian('Come') +
     ' can ask “how”, describe a role or make a comparison. Question words tell the listener what information you need.</p>' + comeExplorer() + requestBuilder() +
     '<section class="reference-section phrases-section" aria-labelledby="phrases-questions"><h3 id="phrases-questions">Who, what, where, when, why and how</h3>' + questionTable() +
     '<div class="reference-note-grid phrase-pattern-notes"><article><h4>' + italian('Perché') + ': question and answer</h4><p>It asks “why” in a question and often introduces “because” in an answer. Keep the accent on ' + italian('é') + '.</p></article>' +
-    '<article><h4>' + italian('Qual è?') + ': no apostrophe</h4><p>' + italian('Qual è il tuo nome?') + gloss('What is your name?') + '</p><p>Write ' + italian('qual è') +
+    '<article><h4>' + italian('Qual è?') + ': no apostrophe</h4><p>' + italian('Qual è il tuo nome?') + gloss('What is your name?') + '</p>' + pron('Qual è il tuo nome?') + '<p>Write ' + italian('qual è') +
     ' without an apostrophe. Compare ' + italian('com’è') + ', which has one.</p><p>' + italian('Quale') + ' is singular; ' + italian('quali') + ' is plural. These forms work with either gender: ' +
-    italian('quale ') + nounForm({stem:'libr',ending:'o',number:'singular',word:'libro'}) + ' / ' + italian('quali ') + nounForm({stem:'libr',ending:'i',number:'plural',word:'libri'}) + '.</p></article></div></section>' +
+    italian('quale ') + nounForm({stem:'libr',ending:'o',number:'singular',word:'libro'}) + ' / ' + italian('quali ') + nounForm({stem:'libr',ending:'i',number:'plural',word:'libri'}) + '.</p>' + pron('quale libro / quali libri') + '</article></div></section>' +
     '<section class="reference-section phrases-section" aria-labelledby="phrases-quantity"><h3 id="phrases-quantity">How much or how many?</h3><p>Before a noun, ' + italian('quanto') +
-    ' matches its gender and number. The endings help you see the link.</p>' + quantityForms() + '<p class="grammar-reference-note">For age, ask ' + italian('Quanti anni hai?') +
-    ' (“How old are you?”). The Italian wording asks “How many years do you have?” A complete reply is ' + italian('Ho venticinque anni.') + ' (“I am twenty-five”).</p></section>' + helpPhrases() +
+    ' matches its gender and number. The endings help you see the link.</p>' + quantityForms() + '<p class="grammar-reference-note">For age, the Italian wording asks “How many years do you have?”</p>' +
+    '<div class="reference-note-grid"><article><h4>Ask someone’s age</h4><p>' + italian('Quanti anni hai?') + gloss('How old are you?') + '</p>' + pron('Quanti anni hai?') + '</article>' +
+    '<article><h4>A complete reply</h4><p>' + italian('Ho venticinque anni.') + gloss('I am twenty-five.') + '</p>' + pron('Ho venticinque anni.') + '</article></div></section>' + helpPhrases() +
     '<nav class="phrase-related-links" aria-label="Related lesson reference sheets"><a href="/study/study-sheets.html?mode=learn&amp;sheet=l6-useful-questions">Lesson 6: question words and useful phrases</a>' +
     '<a href="/study/study-sheets.html?mode=learn&amp;sheet=l6-greetings">Lesson 6: greetings and responses</a><a href="/study/study-sheets.html?mode=learn&amp;sheet=l8-wellbeing">Lesson 8: wellbeing and come</a>' +
     '<a href="/study/study-sheets.html?mode=learn&amp;sheet=l8-grammar-in-context">Lesson 8: come in context</a></nav>' +
     '<details class="reference-extra grammar-sources" data-grammar-source data-ui-no-translate><summary>Course links and grammar sources</summary><p>The bed / letto requests and informal/formal repetition phrases come from the Lesson 6 material. ' +
     'The Lesson 8 sheets compare come for questions, roles and similarity. The other word choices and model replies here are added reference practice, not quotations from Laura’s documents.</p><ul>' +
-    sources.map(row => '<li><a href="' + esc(row.url) + '" target="_blank" rel="noreferrer">' + esc(row.title) + '</a></li>').join('') + '</ul></details></div>');
+    sources.map(row => '<li><a href="' + esc(row.url) + '" target="_blank" rel="noreferrer">' + esc(row.title) + '</a></li>').join('') + '</ul>' +
+    '<h4>Pronunciation</h4><p>These are broad, careful-speech models assembled from dictionary forms. The English-friendly line is approximate; IPA retains vowel distinctions and consonant length. ' +
+    'Natural speech may join words or strengthen a following consonant. The guide keeps word boundaries clear. Modern standard voiced s is shown in casa, cosa and scusa; unvoiced regional or traditional variants also occur. These are added learning guides, not Laura’s recorded pronunciation.</p><ul>' +
+    phrasePronunciationSources.map(row => '<li><a href="' + esc(row.url) + '" target="_blank" rel="noreferrer">' + esc(row.title) + '</a></li>').join('') + '</ul></details></div>');
 }
 
 function activatePanels(widget, kind, state) {

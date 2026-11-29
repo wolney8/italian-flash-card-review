@@ -31,6 +31,7 @@
 .course-practice .come-context h4 { margin:4px 0 0; font-size:1.125rem; line-height:1.45; }
 .course-practice .come-model { grid-row:2; }
 .course-practice .come-explanation { grid-row:3; margin:0; padding:12px 14px; border-left:3px solid var(--accent); background:var(--paper2); border-radius:0 8px 8px 0; font-size:1rem; line-height:1.6; }
+.course-practice .come-explanation > p { margin:0; }
 .course-practice .phrase-construction { grid-row:1; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; }
 .course-practice .phrase-result { grid-row:2; }
 .course-practice :is(.come-model,.phrase-result) { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); align-items:start; gap:18px; padding:14px 0; border-top:1px solid var(--line); border-bottom:1px solid var(--line); }

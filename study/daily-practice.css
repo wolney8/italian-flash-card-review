@@ -1,7 +1,10 @@
 @import url('./verb-reference-view.css?v=20261126references1');
 @import url('./grammar-reference.css?v=20261129stable1');
 @import url('./grammar-from-reference.css?v=20261129phrases1');
-@import url('./grammar-phrases-reference.css?v=20261129phrases1');
+@import url('./reference-pronunciation.css?v=20261129phonetics1');
+@import url('./grammar-phrases-reference.css?v=20261129phonetics1');
+@import url('./grammar-numbers-reference.css?v=20261129phonetics1');
+@import url('./grammar-spelling-reference.css?v=20261129phonetics1');
 
 :is(.course-practice, .review-card[data-lesson="PRACTICE"]) .learning-it,
 .review-card[data-lesson="PRACTICE"] .italian[lang="it"] {

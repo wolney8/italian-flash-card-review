@@ -1,10 +1,10 @@
 name: Daily Focus integrity
 on:
   pull_request:
-    paths: ['index.html', 'study/daily-focus*', 'study/today*', 'lesson9/**', 'scripts/validate_l9.cjs', 'scripts/validate_today_browser.py', 'study/daily-practice*', 'study/practice-reference*', 'study/grammar-reference*', 'study/grammar-in-builder.js', 'study/grammar-from-*', 'study/grammar-phrases-*', 'study/articles-guide-data.js', 'scripts/validate_grammar_references.cjs', 'scripts/validate_reference_learning.cjs', 'scripts/validate_from_reference.cjs', 'scripts/validate_phrases_reference.cjs', 'study/verb-reference-view.*', 'study/typed-answer-policy.js', 'study/study-sheets-v5.js', 'study/study-sheets.html', 'scripts/validate_typed_answers*', 'study/present-conjugation-comparison.js', 'scripts/validate_conjugation*', 'scripts/validate_daily_practice_browser.py', 'daily-focus-hooks.js', 'guided-course-v2.js', 'course-practice-routes-v1.js', 'course-site-header-v1.js', 'scripts/validate_daily_focus*', '.github/workflows/daily-focus.yml']
+    paths: ['index.html', 'study/daily-focus*', 'study/today*', 'lesson9/**', 'scripts/validate_l9.cjs', 'scripts/validate_today_browser.py', 'study/daily-practice*', 'study/practice-reference*', 'study/grammar-reference*', 'study/grammar-in-builder.js', 'study/grammar-from-*', 'study/grammar-phrases-*', 'study/grammar-numbers-*', 'study/grammar-spelling-*', 'study/reference-pronunciation*', 'study/phrases-pronunciation-data.js', 'study/articles-guide-data.js', 'scripts/validate_grammar_references.cjs', 'scripts/validate_reference_learning.cjs', 'scripts/validate_from_reference.cjs', 'scripts/validate_phrases_reference.cjs', 'scripts/validate_reference_pronunciation.cjs', 'study/verb-reference-view.*', 'study/typed-answer-policy.js', 'study/study-sheets-v5.js', 'study/study-sheets.html', 'scripts/validate_typed_answers*', 'study/present-conjugation-comparison.js', 'scripts/validate_conjugation*', 'scripts/validate_daily_practice_browser.py', 'daily-focus-hooks.js', 'guided-course-v2.js', 'course-practice-routes-v1.js', 'course-site-header-v1.js', 'scripts/validate_daily_focus*', '.github/workflows/daily-focus.yml']
   push:
     branches: [main]
-    paths: ['index.html', 'study/daily-focus*', 'study/today*', 'study/daily-practice*', 'study/practice-reference*', 'study/grammar-reference*', 'study/grammar-in-builder.js', 'study/grammar-from-*', 'study/grammar-phrases-*', 'study/articles-guide-data.js', 'scripts/validate_grammar_references.cjs', 'scripts/validate_reference_learning.cjs', 'scripts/validate_from_reference.cjs', 'scripts/validate_phrases_reference.cjs', 'study/verb-reference-view.*', 'study/typed-answer-policy.js', 'study/study-sheets-v5.js', 'study/study-sheets.html', 'scripts/validate_typed_answers*', 'study/present-conjugation-comparison.js', 'scripts/validate_conjugation*', 'scripts/validate_daily_practice_browser.py', 'daily-focus-hooks.js', 'guided-course-v2.js', 'course-practice-routes-v1.js', 'course-site-header-v1.js', 'scripts/validate_daily_focus*', '.github/workflows/daily-focus.yml']
+    paths: ['index.html', 'study/daily-focus*', 'study/today*', 'study/daily-practice*', 'study/practice-reference*', 'study/grammar-reference*', 'study/grammar-in-builder.js', 'study/grammar-from-*', 'study/grammar-phrases-*', 'study/grammar-numbers-*', 'study/grammar-spelling-*', 'study/reference-pronunciation*', 'study/phrases-pronunciation-data.js', 'study/articles-guide-data.js', 'scripts/validate_grammar_references.cjs', 'scripts/validate_reference_learning.cjs', 'scripts/validate_from_reference.cjs', 'scripts/validate_phrases_reference.cjs', 'scripts/validate_reference_pronunciation.cjs', 'study/verb-reference-view.*', 'study/typed-answer-policy.js', 'study/study-sheets-v5.js', 'study/study-sheets.html', 'scripts/validate_typed_answers*', 'study/present-conjugation-comparison.js', 'scripts/validate_conjugation*', 'scripts/validate_daily_practice_browser.py', 'daily-focus-hooks.js', 'guided-course-v2.js', 'course-practice-routes-v1.js', 'course-site-header-v1.js', 'scripts/validate_daily_focus*', '.github/workflows/daily-focus.yml']
 permissions:
   contents: read
 jobs:
@@ -29,6 +29,10 @@ jobs:
           node --check study/grammar-from-builder.js
           node --check study/grammar-from-reference.js
           node --check study/grammar-phrases-reference.js
+          node --check study/grammar-numbers-reference.js
+          node --check study/grammar-spelling-reference.js
+          node --check study/reference-pronunciation.js
+          node --check study/phrases-pronunciation-data.js
           node --check study/present-conjugation-comparison.js
           node --check study/verb-reference-view.js
           node --check study/study-sheets-v5.js
@@ -49,6 +53,7 @@ jobs:
           node scripts/validate_reference_learning.cjs
           node scripts/validate_from_reference.cjs
           node scripts/validate_phrases_reference.cjs
+          node scripts/validate_reference_pronunciation.cjs
           node scripts/validate_typed_answers.cjs
       - name: Verify Daily Focus in a browser
         run: |

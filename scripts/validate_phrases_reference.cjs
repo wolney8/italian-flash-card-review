@@ -104,7 +104,7 @@ async function main() {
     assert.match(questions[index], new RegExp('<span[^>]*lang="en(?:-GB)?"[^>]*>“' + word + '”</span>'), 'Quoted English needs its own language');
     assert.match(answers[index+3], new RegExp('<span[^>]*lang="en(?:-GB)?"[^>]*>“' + word + '”</span>'), 'English meaning needs its own language');
   });
-  for (const selector of ['grammar-colour-key','phrase-guide']) {
+  for (const selector of ['grammar-colour-key','reference-pronunciation-key','phrase-guide']) {
     const opening = html.match(new RegExp('<details\\b[^>]*class="' + selector + '"[^>]*>'))?.[0];
     assert.ok(opening, 'Missing disclosure: ' + selector);
     assert.doesNotMatch(opening, /(?:^|\s)open(?:[\s=>]|$)/, 'Reference disclosures should begin collapsed');
@@ -137,7 +137,7 @@ async function main() {
     assert.ok(fs.readFileSync(path.join(root,'lesson6/content.js'),'utf8').includes(slug));
   }
   assert.match(html, /data-grammar-source/);
-  assert.equal(library.referenceSheets.length, 8);
+  assert.equal(library.referenceSheets.length, 10);
   assert.ok(library.renderReference('all').includes('data-reference="useful-phrases"'));
   assert.ok(library.renderReference('useful-phrases').includes('data-phrase-builder'));
   assert.equal(new URL(library.referenceHref('useful-phrases'),'https://example.invalid').searchParams.get('reference'),'useful-phrases');

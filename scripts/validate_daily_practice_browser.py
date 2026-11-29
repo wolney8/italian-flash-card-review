@@ -92,7 +92,7 @@ def sidebar_consistency(page):
     links = page.locator('#reference-links')
     expect(links).to_be_visible()
     assert links.get_attribute('aria-label') == 'Reference sheets'
-    for reference in ['all', 'verb-endings', 'verb-forms', 'articles', 'in-the', 'from-the', 'useful-phrases', 'noun-endings', 'sounds']:
+    for reference in ['all', 'verb-endings', 'verb-forms', 'articles', 'in-the', 'from-the', 'useful-phrases', 'noun-endings', 'sounds', 'numbers', 'spelling']:
         link = links.locator('[data-reference="' + reference + '"]')
         expect(link).to_be_visible()
         target = parse_qs(urlsplit(link.get_attribute('href')).query)
@@ -116,6 +116,188 @@ def open_reference(page, reference):
     expect(page.locator('#reference-links [data-reference="' + reference + '"]')).to_have_attribute('aria-current', 'page')
     assert query(page).get('reference') == reference
     assert page.locator('#topic-buttons [aria-pressed=true]').count() == 0
+
+
+def pronunciation_legibility(body):
+    """Check the rendered guide, IPA and labels at the normal reading size."""
+    selector = '.reference-pron-guide, .reference-pron-ipa, .reference-pron-note, .reference-pron-label'
+    fonts = body.locator(selector).evaluate_all("""elements => elements.filter(element =>
+      element.getClientRects().length && getComputedStyle(element).visibility !== 'hidden').map(element =>
+      ({text:element.textContent,size:parseFloat(getComputedStyle(element).fontSize)}))""")
+    assert fonts and all(row['size'] >= 14 for row in fonts), ('Pronunciation below 14px', fonts)
+    colours = contrast_values(body, selector + ', .reference-pron-guide strong, .reference-pron-ipa [lang="it-fonipa"]')
+    assert colours and all(row['ratio'] >= 4.5 for row in colours), ('Pronunciation contrast', colours)
+
+
+def reference_disclosures(body):
+    """Both reading keys start closed and work with the keyboard."""
+    for selector in ['.grammar-colour-key', '[data-pronunciation-key]']:
+        key = body.locator(selector)
+        expect(key).to_have_count(1)
+        assert key.get_attribute('open') is None, selector + ' should begin collapsed'
+        summary = key.locator('summary')
+        assert summary.bounding_box()['height'] >= 44, 'Reference key touch target is too small'
+        summary.press('Enter')
+        expect(key).to_have_attribute('open', '')
+        summary.press('Enter')
+        assert key.get_attribute('open') is None
+    sources = body.locator('.grammar-sources')
+    expect(sources).to_have_count(1)
+    assert sources.get_attribute('open') is None, 'Sources should begin collapsed'
+
+
+def check_numbers_reference(page):
+    open_reference(page, 'numbers')
+    body = page.locator('#practice-reference-body')
+    state = page.evaluate("localStorage.getItem('italianDailyPractice.v1')")
+    reference_disclosures(body)
+    table = body.locator('.number-reference-table')
+    expect(table.locator('tbody tr')).to_have_count(10)
+    expect(table.locator('[data-reference-number]')).to_have_count(40)
+    expect(table.locator('.reference-pronunciation')).to_have_count(40)
+    assert table.locator('thead th > span').all_text_contents() == ['UNITÀ', 'DECINE', 'CENTINAIA', 'MIGLIAIA']
+    assert table.locator('tbody tr').first.locator('.number-word').all_text_contents() == ['ventuno', 'dieci', 'cento', 'mille']
+    assert table.locator('tbody tr').last.locator('.number-word').all_text_contents() == ['trenta', 'cento', 'mille', 'diecimila']
+    expect(body.locator('[data-age-model]')).to_have_count(3)
+    expect(body.locator('[data-age-model] .reference-pronunciation')).to_have_count(3)
+    expect(body.locator('[data-age-model="answer"]')).to_contain_text('Io ho trentaquattro (34) anni.')
+    for theme in ['light', 'dark']:
+        set_theme(page, theme)
+        pronunciation_legibility(body)
+        selector = '.number-join, .number-accent, .number-hundred, .number-thousand, .number-word, .number-age-italian .learning-it, .gram'
+        colours = contrast_values(body, selector)
+        assert colours and all(row['ratio'] >= 4.5 for row in colours), colours
+        pattern_colours = [table.locator('.number-' + part).first.evaluate('element => getComputedStyle(element).color')
+                           for part in ['join', 'accent', 'hundred', 'thousand']]
+        assert len(set(pattern_colours)) == 4, 'Laura’s four number patterns lost their distinct colours'
+        no_overflow(page)
+    scroll = body.locator('.number-table-scroll')
+    if page.evaluate('innerWidth') < 600:
+        assert scroll.evaluate('element => element.scrollWidth > element.clientWidth'), 'Wide source table needs its own mobile scroll'
+        scroll.evaluate('element => element.scrollLeft = element.scrollWidth')
+        assert scroll.evaluate('element => element.scrollLeft > 0')
+        assert page.evaluate('scrollX') == 0, 'Scrolling the table moved the entire page horizontally'
+        no_overflow(page)
+        scroll.evaluate('element => element.scrollLeft = 0')
+    assert page.evaluate("localStorage.getItem('italianDailyPractice.v1')") == state
+
+
+def check_spelling_reference(page):
+    open_reference(page, 'spelling')
+    body = page.locator('#practice-reference-body')
+    state = page.evaluate("localStorage.getItem('italianDailyPractice.v1')")
+    reference_disclosures(body)
+    tables = body.locator('.spelling-table')
+    expect(tables).to_have_count(2)
+    expect(tables.nth(0).locator('tbody tr')).to_have_count(21)
+    expect(tables.nth(1).locator('tbody tr')).to_have_count(5)
+    expect(tables.locator('.reference-pronunciation')).to_have_count(52)
+    expect(body.locator('.spelling-feature')).to_contain_text('Erre di Roma')
+    for word in ['Hotel', 'Orvieto', 'Zebra', 'Jolly', 'Kilo', 'Wafer', 'Xilofono', 'Yogurt']:
+        expect(tables.locator('.spelling-code-word', has_text=word)).to_have_count(1)
+    builder = body.locator('[data-name-spelling]')
+    field = builder.locator('#spelling-name-input')
+    output = builder.locator('[data-spelling-output]')
+    originals = {panel.get_attribute('data-spelling-panel'): panel
+                 for panel in builder.locator('[data-spelling-panel]').element_handles()}
+
+    def active_panel():
+        panel = builder.locator('[data-spelling-panel][data-active=true]')
+        expect(panel).to_have_count(1)
+        return panel
+
+    def submit_name(name):
+        field.fill(name)
+        field.press('Enter')
+
+    def samples():
+        return builder.evaluate(r"""async builder => {
+          const stage=builder.querySelector('[data-spelling-output]');
+          const box=element=>{const r=element.getBoundingClientRect();return {left:r.left+scrollX,top:r.top+scrollY,width:r.width,height:r.height};};
+          const read=()=>({scrollX,scrollY,scrollTop:stage.scrollTop,scrollHeight:stage.scrollHeight,
+            stage:box(stage),cards:Array.from(builder.querySelectorAll('[data-spelling-panel][data-active="true"] .spelling-token')).map(box)});
+          const values=[read()];
+          for(let frame=0;frame<2;frame++){await new Promise(resolve=>requestAnimationFrame(resolve));values.push(read());}
+          return values;
+        }""")
+
+    for theme in ['light', 'dark']:
+        set_theme(page, theme)
+        builder.locator('[data-spelling-name="Will"]').click()
+        builder.locator('[data-spelling-mode="codes"]').click()
+        expect(field).to_have_value('Will')
+        expect(field).to_have_attribute('aria-invalid', 'false')
+        assert active_panel().locator('[data-spelling-character]').evaluate_all('nodes => nodes.map(node => node.dataset.spellingCharacter)') == list('WILL')
+        assert active_panel().locator('.spelling-token-text').all_text_contents() == ['Doppia vu di Wafer', 'I di Imola', 'Elle di Livorno', 'Elle di Livorno']
+        name = 'ÀÈÉÌÒÙ D’Anna-Maria'
+        submit_name(name)
+        expect(field).to_have_attribute('aria-invalid', 'false')
+        assert active_panel().locator('[data-spelling-character]').evaluate_all('nodes => nodes.map(node => node.dataset.spellingCharacter)') == list(name.upper())
+        expect(active_panel()).to_contain_text('Con accento acuto')
+        expect(active_panel()).to_contain_text('Con accento grave')
+        expect(active_panel()).to_contain_text('spazio')
+        expect(active_panel()).to_contain_text('apostrofo')
+        expect(active_panel()).to_contain_text('trattino')
+
+        # The same letter cards occupy the same places in both reading modes.
+        submit_name('Anna-Maria')
+        page.evaluate('document.fonts.ready')
+        builder.locator('.spelling-mode-switch').evaluate("element => window.scrollTo({top:element.getBoundingClientRect().top+scrollY-16,behavior:'instant'})")
+        output.evaluate('element => element.scrollTop = Math.min(90,element.scrollHeight-element.clientHeight)')
+        baseline = samples()[-1]
+        for mode in ['letters', 'codes', 'letters', 'codes']:
+            button = builder.locator('[data-spelling-mode="' + mode + '"]')
+            box = button.bounding_box()
+            assert box and box['y'] >= 0 and box['y']+box['height'] <= page.evaluate('innerHeight'), 'Spelling mode control is outside the viewport'
+            assert box['height'] >= 44
+            button.press('Enter') if mode == 'letters' else button.click()
+            expect(button).to_have_attribute('aria-pressed', 'true')
+            expect(builder.locator('[data-spelling-mode][aria-pressed=true]')).to_have_count(1)
+            expect(active_panel()).to_have_attribute('data-spelling-panel', mode)
+            for name, panel in originals.items():
+                assert panel.evaluate('element => element.isConnected'), 'A persistent spelling panel was replaced'
+                assert panel.get_attribute('aria-hidden') == ('false' if name == mode else 'true')
+                assert panel.evaluate('element => element.inert') == (name != mode)
+                assert panel.get_attribute('hidden') is None
+            for current in samples():
+                for coordinate in ['scrollX', 'scrollY', 'scrollTop', 'scrollHeight']:
+                    assert abs(current[coordinate]-baseline[coordinate]) <= 2, ('Spelling switch changed scroll', coordinate, baseline, current)
+                assert len(current['cards']) == len(baseline['cards'])
+                for label, actual, expected in [('stage',current['stage'],baseline['stage'])] + [
+                    ('letter '+str(index),actual,expected) for index,(actual,expected) in enumerate(zip(current['cards'],baseline['cards']))]:
+                    for coordinate, value in expected.items():
+                        assert abs(actual[coordinate]-value) <= 2, ('Spelling reading position moved',label,coordinate,value,actual[coordinate])
+            pronunciation_legibility(body)
+
+        # Invalid input produces a visible error, never a partial or injected spelling.
+        dialogs = []
+        def dismiss_dialog(dialog):
+            dialogs.append(dialog.message)
+            dialog.dismiss()
+        page.on('dialog', dismiss_dialog)
+        try:
+            submit_name('<svg onload=alert(1)>')
+            expect(field).to_have_attribute('aria-invalid', 'true')
+            expect(active_panel().locator('.spelling-token')).to_have_count(0)
+            expect(builder.locator('script, img, svg, iframe')).to_have_count(0)
+            expect(builder.locator('[data-spelling-status]')).to_contain_text('separate spelling explanation')
+            assert not dialogs, 'A name was interpreted as executable HTML'
+        finally:
+            page.remove_listener('dialog', dismiss_dialog)
+        submit_name('Straße')
+        expect(field).to_have_attribute('aria-invalid', 'true')
+        expect(builder.locator('[data-spelling-status]')).to_contain_text('ß')
+        field.evaluate("element => {element.value='A'.repeat(31);element.form.requestSubmit();}")
+        expect(field).to_have_attribute('aria-invalid', 'true')
+        expect(builder.locator('[data-spelling-status]')).to_have_text('Use up to 30 characters.')
+        expect(active_panel().locator('.spelling-token')).to_have_count(0)
+        builder.locator('[data-spelling-name="Will"]').click()
+        expect(field).to_have_attribute('aria-invalid', 'false')
+        colours = contrast_values(body, '.spelling-letter-name, .spelling-code-word, .spelling-token-letter, .spelling-token-text, .gram, .spelling-builder button')
+        assert colours and all(row['ratio'] >= 4.5 for row in colours), colours
+        pronunciation_legibility(body)
+        no_overflow(page)
+        assert page.evaluate("localStorage.getItem('italianDailyPractice.v1')") == state, 'Spelling names changed study progress'
 
 
 def check_grammar_reference(page, reference, ending_colours):
@@ -570,6 +752,8 @@ def check_phrases_reference(page, ending_colours):
     key = body.locator('.grammar-colour-key')
     expect(key).to_be_visible()
     assert key.get_attribute('open') is None
+    expect(body.locator('[data-pronunciation-key]')).to_have_count(1)
+    assert body.locator('[data-pronunciation-key]').get_attribute('open') is None
     expect(body.locator('form, input, [data-venire-table]')).to_have_count(0)
     state = page.evaluate("localStorage.getItem('italianDailyPractice.v1')")
     key.locator('summary').press('Enter')
@@ -656,6 +840,7 @@ def check_phrases_reference(page, ending_colours):
 
     for theme in ['light', 'dark']:
         set_theme(page, theme)
+        pronunciation_legibility(body)
         colours = contrast_values(body, '.learning-it, .gram, .phrase-focus, .phrase-slot, .phrase-english-word, .noun-ending, .phrase-tile-word, .phrase-question, .phrase-answer')
         assert colours and all(item['ratio'] >= 4.5 for item in colours), colours
         assert colour_check(body, '.noun-ending', '.noun-stem') == ending_colours[theme]
@@ -676,6 +861,7 @@ def check_phrases_reference(page, ending_colours):
             active = choose_come(control, keyboard=(index == 1))
             expect(active).to_have_attribute('data-come-state', meaning)
             expect(active.locator('.come-model')).to_contain_text(phrase)
+            expect(active.locator('.come-model > div').first.locator('.reference-pronunciation')).to_have_count(1)
             if english:
                 expect(active).to_contain_text(english)
             expect(come.locator('[data-come-use][aria-pressed=true]')).to_have_count(1)
@@ -700,6 +886,7 @@ def check_phrases_reference(page, ending_colours):
                 assert original_guides[state_key].evaluate('element => element.isConnected && element.dataset.active === "true"'), 'A phrase guide was replaced'
                 question = active.locator('.phrase-question')
                 answer = active.locator('.phrase-answer')
+                expect(active.locator('.phrase-result .reference-pronunciation')).to_have_count(2)
                 if mode == 'say':
                     expect(question).to_have_text('Come si dice “' + word + '” in italiano?')
                     expect(answer).to_have_text('Si dice “' + italian + '”.')
@@ -750,7 +937,7 @@ def check_practice(page, base, width):
     state = page.evaluate("localStorage.getItem('italianDailyPractice.v1')")
 
     open_reference(page, 'all')
-    for reference in ['verb-endings', 'verb-forms', 'articles', 'in-the', 'from-the', 'useful-phrases', 'noun-endings', 'sounds']:
+    for reference in ['verb-endings', 'verb-forms', 'articles', 'in-the', 'from-the', 'useful-phrases', 'noun-endings', 'sounds', 'numbers', 'spelling']:
         card = page.locator('#practice-reference-body .practice-reference-card[data-reference="' + reference + '"]')
         expect(card).to_be_visible()
         assert card.get_attribute('href') == page.locator('#reference-links [data-reference="' + reference + '"]').get_attribute('href')
@@ -780,6 +967,9 @@ def check_practice(page, base, width):
     page.go_forward()
     page.go_forward()
     expect(page.locator('#practice-reference-verb')).to_have_value('finire')
+    for reference in ['numbers', 'spelling']:
+        open_reference(page, reference)
+        expect(page.locator('#practice-reference-body [data-pronunciation-key]')).to_have_count(1)
     page.locator('[data-reference-return]').click()
     expect(page.locator('#practice-drill')).to_be_visible()
     expect(page.locator('#practice-reference-view')).to_be_hidden()
@@ -800,6 +990,8 @@ def check_practice(page, base, width):
     check_grammar_reference(page, 'in-the', {'light':light, 'dark':dark})
     check_grammar_reference(page, 'from-the', {'light':light, 'dark':dark})
     check_phrases_reference(page, {'light':light, 'dark':dark})
+    check_numbers_reference(page)
+    check_spelling_reference(page)
     check_grammar_reference(page, 'noun-endings', {'light':light, 'dark':dark})
     page.locator('[data-reference-return]').click()
     assert page.evaluate("localStorage.getItem('italianDailyPractice.v1')") == checked
@@ -827,7 +1019,7 @@ def check_practice(page, base, width):
     expect(page.locator('#practice-reference-view')).to_be_visible(timeout=60000)
     six_person_comparison(page.locator('#practice-reference-body'))
     no_overflow(page)
-    for reference in ['in-the', 'from-the', 'useful-phrases', 'noun-endings']:
+    for reference in ['in-the', 'from-the', 'useful-phrases', 'noun-endings', 'numbers', 'spelling']:
         page.goto(base + '/?page=today&tab=practice&reference=' + reference, wait_until='domcontentloaded')
         expect(page.locator('#practice-reference-body .grammar-colour-key')).to_be_visible(timeout=60000)
         assert query(page).get('reference') == reference
@@ -883,6 +1075,6 @@ try:
             assert not errors, 'Page errors: ' + json.dumps(errors)
             context.close()
         browser.close()
-        print('PASS Eight reference sheets, collapsed colour keys, persistent in/da/come/request examples, stable geometry and scroll, retained drafts and feedback, article/in/da formation, useful questions and phrases, noun endings, light/dark contrast, all six verb forms, preserved drafts/results and mobile layout')
+        print('PASS Ten reference sheets, collapsed colour/pronunciation keys, persistent in/da/come/request/name examples, stable geometry and scroll, source number/alphabet tables, pronunciation at least 14px with light/dark contrast, safe name input, retained drafts and feedback, article/in/da formation, useful questions and phrases, noun endings, all six verb forms and mobile layout')
 finally:
     server.shutdown()
