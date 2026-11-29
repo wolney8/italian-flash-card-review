@@ -39,3 +39,36 @@ This is guided practice because the worked example remains available. It is not 
 ## Implementation and checks
 
 `study/grammar-in-builder.js` owns the reference-only example and answer check. Existing article data, lesson banks and Anki exports are unchanged. `scripts/validate_reference_learning.cjs` checks the authored grammar and answer contracts; the Daily Practice browser gate checks default disclosure state, both themes, desktop/mobile layouts and preservation of draft answers and practice data.
+
+## Review update: 29 November 2026
+
+Will requested controls for gender, number and article type. The preview now offers Feminine / Masculine, Singular / Plural, and Definite / Indefinite / Partitive. A before-and-after phrase records the most recent change; Reset example restores feminine, singular, definite without discarding the optional practice draft.
+
+The controls keep each choice visible and do not silently substitute a different article category. These are authored examples rather than a general Italian conjugation or translation engine.
+
+| Selection | Feminine example | Masculine example |
+|---|---|---|
+| Definite, singular | `in + la = nella`; `nella borsa` | `in + il = nel`; `nel cestino` |
+| Definite, plural | `in + le = nelle`; `nelle borse` | `in + i = nei`; `nei cestini` |
+| Indefinite, singular | `in + una = in una`; `in una borsa` | `in + un = in un`; `in un cestino` |
+| Indefinite, plural | Explanation: a/an has no plural article form | Same explanation, retaining the masculine selection |
+| Partitive, singular | `di + la = della`; `della pasta` | `di + il = del`; `del pane` |
+| Partitive, plural | `di + le = delle`; `delle borse` | `di + i = dei`; `dei cestini` |
+
+### Grammar safeguards
+
+- Grammatical gender belongs to the noun. The visible explanation says that gender changes switch between a bag and a basket, rather than pretending that the same object word changes gender.
+- Singular partitives describe an amount. Their examples explicitly change to pasta or bread and use the complete sentence `Compro ...`. The UI does not suggest that pasta becomes bags when plural is selected.
+- The partitive operation visibly starts with `di`. Its output means “some”; it is not labelled “in some”.
+- Plural partitives give `in alcune borse` / `in alcuni cestini` as another way to express location, without pretending that `in + dei = nei` or forbidding all preposition-plus-partitive usage.
+- Selecting indefinite and plural shows an explanation and a Compare with some button. Only activating that button switches the selected type to Partitive; gender and number stay selected.
+- The existing optional exercise remains explicitly about `in + la casa`. It temporarily hides in the unsupported indefinite/plural state without replacing its DOM, losing the draft or resetting disclosure state.
+- The article used to build a partitive remains coloured as definite; the resulting partitive uses the partitive colour. Noun stems and endings keep the established green and amber scheme.
+
+Grammar sources reviewed for this extension:
+
+- [Treccani: indefinite articles](https://www.treccani.it/enciclopedia/articoli-indeterminativi_(La-grammatica-italiana)/): singular article forms and ways to express indefinite plural meaning.
+- [Treccani: partitive articles](https://www.treccani.it/enciclopedia/articolo-partitivo_(La-grammatica-italiana)/): singular amounts and plural countable items.
+- [Accademia della Crusca: preposition plus partitive](https://accademiadellacrusca.it/it/consulenza/la-sequenza-preposizione--articolo-partitivo-si-pu-usare-emin-dei-casiem-e-in-quali/723): usage and register; avoid teaching a blanket ban on `in dei` or `in delle`.
+
+The focused pure validator checks all 12 combinations. The existing browser gate exercises those combinations in both light and dark themes at desktop and mobile widths, including keyboard controls, consistent colours, draft retention, unavailable-state recovery, reset and unchanged saved practice data. Production publication still requires Will's approval of the preview.

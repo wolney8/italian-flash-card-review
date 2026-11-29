@@ -3,10 +3,10 @@
 import {renderComparison} from './present-conjugation-comparison.js?v=20261126references1';
 import './articles-guide-data.js';
 import {escapeHTML as esc, grammarText, grammarLabel, grammarHTML, italian, nounForm,
-  unchangedNoun, formation, grammarLegend} from './grammar-reference-format.js?v=20261128learning1';
+  unchangedNoun, formation, grammarLegend} from './grammar-reference-format.js?v=20261129patterns1';
 import {articleMeanings, articleCombinations, inUsage, nounPatterns, nounExceptions,
-  unchangedNouns, nounSpelling, articleNouns, grammarSources} from './grammar-reference-data.js?v=20261128learning1';
-import {renderInBuilder} from './grammar-in-builder.js?v=20261128learning1';
+  unchangedNouns, nounSpelling, articleNouns, grammarSources} from './grammar-reference-data.js?v=20261129patterns1';
+import {renderInBuilder} from './grammar-in-builder.js?v=20261129patterns1';
 
 function table(headings, records, italianColumns = [], caption = 'Quick reference') {
   return '<div class="table-wrap reference-table-scroll" tabindex="0" role="region" aria-label="' + esc(caption) + '"><table class="reference-rule-table"><caption class="grammar-table-caption">' + esc(caption) + '</caption><thead><tr>' +
@@ -96,7 +96,7 @@ function inTheReference() {
     '<section class="reference-section"><h3>Learn place expressions as a phrase</h3><p>' + italian('In cucina') + ' already means “in the kitchen”. Do not add an article just because English uses “the”. Familiar expressions, the place name and the surrounding words all affect the Italian choice.</p>' +
     table(['Italian', 'English', 'Pattern'], [['in Italia','in Italy','in without an article'],['nel Regno Unito','in the United Kingdom','in + il'],['negli Stati Uniti','in the United States','in + gli']], [0], 'Country names do not all follow one article rule') + '</section>' +
     '<section class="reference-section"><h3>“In the” and “in some” are different</h3><p>' + italian('Nei libri') + ' is ' + italian('in + i libri') + ': “in the books”. It is not formed from ' + italian('in + dei') + '.</p><p>For a clear way to say “in some books”, use ' + italian('in alcuni libri') + '. Compare ' + italian('dei libri') + ' (“some books”) with ' + italian('nei libri') + ' (“in the books”).</p></section>' +
-    '<p class="grammar-reference-note">Review <a data-reference="articles" href="' + referenceHref('articles') + '">Articles</a> if you are unsure which form of “the” to choose.</p>' + sourceNotes(['in','joined','definite','placeExpressions','countryNames']);
+    '<p class="grammar-reference-note">Review <a data-reference="articles" href="' + referenceHref('articles') + '">Articles</a> if you are unsure which form of “the” to choose.</p>' + sourceNotes(['in','joined','definite','indefinite','partitive','placeExpressions','countryNames']);
 }
 
 function nounReference() {

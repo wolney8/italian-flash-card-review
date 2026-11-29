@@ -12,22 +12,57 @@ async function main() {
   global.window = {};
   const builder = await import(moduleURL('grammar-in-builder.js'));
   const library = await import(moduleURL('practice-reference-library.js'));
-  const before = JSON.stringify({examples:builder.inExamples, articles:window.ItalianArticleGuide});
-  const expected = {
-    singular:{article:'la',joined:'nella',noun:'borsa',ending:'a',english:'in the bag'},
-    plural:{article:'le',joined:'nelle',noun:'borse',ending:'e',english:'in the bags'}
-  };
-  for (const [number, record] of Object.entries(expected)) {
-    for (const [key, value] of Object.entries(record)) assert.equal(builder.inExamples[number][key], value);
-    const html = builder.renderInExample(number);
+  const cases = [
+    {gender:'feminine',number:'singular',type:'definite',base:'in',article:'la',result:'nella',noun:'borsa',stem:'bors',ending:'a',english:'in the bag'},
+    {gender:'feminine',number:'plural',type:'definite',base:'in',article:'le',result:'nelle',noun:'borse',stem:'bors',ending:'e',english:'in the bags'},
+    {gender:'masculine',number:'singular',type:'definite',base:'in',article:'il',result:'nel',noun:'cestino',stem:'cestin',ending:'o',english:'in the basket'},
+    {gender:'masculine',number:'plural',type:'definite',base:'in',article:'i',result:'nei',noun:'cestini',stem:'cestin',ending:'i',english:'in the baskets'},
+    {gender:'feminine',number:'singular',type:'indefinite',base:'in',article:'una',result:'in una',noun:'borsa',stem:'bors',ending:'a',english:'in a bag'},
+    {gender:'masculine',number:'singular',type:'indefinite',base:'in',article:'un',result:'in un',noun:'cestino',stem:'cestin',ending:'o',english:'in a basket'},
+    {gender:'feminine',number:'plural',type:'indefinite',supported:false},
+    {gender:'masculine',number:'plural',type:'indefinite',supported:false},
+    {gender:'feminine',number:'singular',type:'partitive',base:'di',article:'la',result:'della',noun:'pasta',stem:'past',ending:'a',english:'some pasta'},
+    {gender:'masculine',number:'singular',type:'partitive',base:'di',article:'il',result:'del',noun:'pane',stem:'pan',ending:'e',english:'some bread'},
+    {gender:'feminine',number:'plural',type:'partitive',base:'di',article:'le',result:'delle',noun:'borse',stem:'bors',ending:'e',english:'some bags'},
+    {gender:'masculine',number:'plural',type:'partitive',base:'di',article:'i',result:'dei',noun:'cestini',stem:'cestin',ending:'i',english:'some baskets'}
+  ];
+  const selection = record => ({gender:record.gender,number:record.number,type:record.type});
+  const snapshot = () => JSON.stringify({examples:cases.map(record => builder.getInExample(selection(record))),articles:window.ItalianArticleGuide});
+  const before = snapshot();
+  assert.equal(new Set(cases.map(record => record.gender + '/' + record.number + '/' + record.type)).size, 12);
+  for (const record of cases) {
+    const input = selection(record);
+    const original = JSON.stringify(input);
+    const example = builder.getInExample(input);
+    assert.equal(JSON.stringify(input), original, 'Resolving an example must not mutate the selection');
+    for (const key of ['gender','number','type']) assert.equal(example[key], record[key]);
+    const html = builder.renderInExample(input);
+    assert.doesNotMatch(html, /\b(?:undefined|NaN|null)\b/);
+    if (record.supported === false) {
+      assert.equal(example.supported, false);
+      for (const key of ['base','article','result']) assert.equal(example[key], null);
+      assert.ok(plain(html).includes('A/an has no plural form'));
+      assert.match(html, /data-in-show-partitive/);
+      continue;
+    }
+    assert.equal(example.supported, true);
+    for (const key of ['base','article','result','noun','ending','english']) assert.equal(example[key], record[key]);
+    assert.equal(example.formula, record.base + ' + ' + record.article + ' = ' + record.result);
     assert.equal((html.match(/<article class="in-builder-block /g) || []).length, 3);
-    assert.ok(plain(html).includes('in + ' + record.article + ' = ' + record.joined));
-    assert.ok(plain(html).includes(record.joined + ' ' + record.noun));
-    assert.match(html, new RegExp('<span class="noun-stem">bors</span><span class="noun-ending">' + record.ending + '</span>'));
+    assert.ok(plain(html).includes(example.formula));
+    assert.ok(plain(html).includes(record.result + ' ' + record.noun));
+    assert.match(html, new RegExp('<span class="noun-stem">' + record.stem + '</span><span class="noun-ending">' + record.ending + '</span>'));
     assert.match(html, /aria-hidden="true" focusable="false"/);
-    assert.doesNotMatch(html, /\b(?:undefined|NaN)\b/);
+    if (record.type === 'partitive') {
+      assert.equal(example.base, 'di', 'Some is formed with di, not in');
+      assert.doesNotMatch(plain(html), /in\s*\+\s*de(?:i|lle)\s*=/i);
+    }
   }
-  assert.equal(builder.renderInExample('unexpected'), builder.renderInExample('singular'));
+  assert.equal(builder.getInExample().result, 'nella');
+  assert.equal(builder.renderInExample(), builder.renderInExample({gender:'feminine',number:'singular',type:'definite'}));
+  for (const number of ['singular','plural']) {
+    assert.equal(builder.renderInExample(number), builder.renderInExample({gender:'feminine',number,type:'definite'}));
+  }
 
   for (const answer of ['nella casa', ' NELLA CASA. ', 'nella\t\ncasa', 'nella casa!']) {
     const result = builder.checkInAnswer(answer);
@@ -62,6 +97,8 @@ async function main() {
   assert.match(html, /<details class="in-builder-practice">/);
   assert.match(html, /<form data-in-practice novalidate>/);
   assert.match(html, /Type the whole Italian phrase/);
+  for (const dimension of ['gender','number','type']) assert.match(html, new RegExp('data-in-' + dimension + '='));
+  assert.match(html, /data-in-reset/);
   assert.match(html, /data-in-feedback role="status" aria-live="polite" aria-atomic="true" hidden/);
   assert.ok(plain(html).includes('English “the” does not always need an Italian article'));
   for (const id of ['articles', 'in-the', 'noun-endings']) {
@@ -72,8 +109,8 @@ async function main() {
     assert.match(rendered, /<summary><span class="grammar-key-summary-label">/);
     if (id === 'in-the') assert.match(rendered, /data-in-builder/);
   }
-  assert.equal(JSON.stringify({examples:builder.inExamples, articles:window.ItalianArticleGuide}), before, 'Rendering changed source data');
-  console.log('PASS Reference learning: closed colour keys; accurate singular/plural worked examples; full and partial answers; strict correction for article/number mistakes; optional unscored practice; unchanged source data.');
+  assert.equal(snapshot(), before, 'Rendering changed source data');
+  console.log('PASS Reference learning: closed colour keys; all 12 gender/number/type combinations; correct partitive formation and unsupported indefinite plurals; full and partial answers; strict correction for article/number mistakes; optional unscored practice; unchanged source data.');
 }
 
 main().catch(error => { console.error(error); process.exitCode = 1; });

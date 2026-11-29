@@ -184,44 +184,97 @@ def check_grammar_reference(page, reference, ending_colours):
 
 
 def check_in_builder(page):
-    """Guided examples and feedback must not affect the active study session."""
+    """Every grammar combination preserves the unscored draft and study session."""
     body = page.locator('#practice-reference-body')
     builder = body.locator('[data-in-builder]')
     example = builder.locator('[data-in-example]')
     key = body.locator('.grammar-colour-key')
     state = page.evaluate("localStorage.getItem('italianDailyPractice.v1')")
-    singular = builder.locator('[data-in-number=singular]')
-    plural = builder.locator('[data-in-number=plural]')
-    expect(singular).to_have_attribute('aria-pressed', 'true')
-    expect(example.locator('.in-builder-article .in-builder-word')).to_have_text('la')
-    expect(example.locator('.in-builder-joined .in-builder-word')).to_have_text('nella')
-    expect(example.locator('.in-builder-whole')).to_have_text('nella borsa')
-    expect(example.locator('.in-builder-whole .noun-ending')).to_have_text('a')
-
-    plural.click()
-    expect(plural).to_have_attribute('aria-pressed', 'true')
-    expect(singular).to_have_attribute('aria-pressed', 'false')
-    expect(example.locator('.in-builder-article .in-builder-word')).to_have_text('le')
-    expect(example.locator('.in-builder-joined .in-builder-word')).to_have_text('nelle')
-    expect(example.locator('.in-builder-whole')).to_have_text('nelle borse')
-    expect(example.locator('.in-builder-whole .noun-ending')).to_have_text('e')
-    expect(builder.locator('[data-in-announcement]')).to_contain_text('in + le = nelle')
-    expect(key).to_have_attribute('open', '')
-    no_overflow(page)
-
     practice = builder.locator('.in-builder-practice')
     if practice.get_attribute('open') is None:
         practice.locator('summary').click()
     answer = practice.locator('#in-builder-answer')
     answer.fill('nella ca')
     original = answer.element_handle()
-    singular.click()
-    expect(singular).to_have_attribute('aria-pressed', 'true')
+
+    def chosen(dimension, value):
+        return builder.locator('[data-in-' + dimension + '="' + value + '"]')
+
+    def preserved():
+        expect(key).to_have_attribute('open', '')
+        expect(practice).to_have_attribute('open', '')
+        expect(answer).to_have_value('nella ca')
+        assert original.evaluate('element => element.isConnected && element === document.querySelector("#in-builder-answer")'), 'Switching the grammar example replaced the draft answer'
+        assert page.evaluate("localStorage.getItem('italianDailyPractice.v1')") == state, 'The grammar example changed saved study progress'
+        no_overflow(page)
+
+    for dimension, value in [('gender','feminine'),('number','singular'),('type','definite')]:
+        expect(chosen(dimension, value)).to_have_attribute('aria-pressed', 'true')
     expect(example.locator('.in-builder-whole')).to_have_text('nella borsa')
-    expect(answer).to_have_value('nella ca')
-    assert original.evaluate('element => element.isConnected && element === document.querySelector("#in-builder-answer")'), 'Switching example replaced the draft answer'
-    expect(practice).to_have_attribute('open', '')
-    expect(key).to_have_attribute('open', '')
+    chosen('gender', 'masculine').press('Enter')
+    expect(chosen('gender', 'masculine')).to_have_attribute('aria-pressed', 'true')
+    expect(example.locator('.in-builder-whole')).to_have_text('nel cestino')
+    preserved()
+
+    classes = ['masc', 'fem', 'sing', 'plur', 'definite', 'indefinite', 'partitive']
+    palette = {name:key.locator('.gram.' + name).evaluate('element => getComputedStyle(element).color') for name in classes}
+    cases = [
+        ('feminine','singular','definite','la','nella','borsa','a'),
+        ('feminine','plural','definite','le','nelle','borse','e'),
+        ('masculine','singular','definite','il','nel','cestino','o'),
+        ('masculine','plural','definite','i','nei','cestini','i'),
+        ('feminine','singular','indefinite','una','in una','borsa','a'),
+        ('masculine','singular','indefinite','un','in un','cestino','o'),
+        ('feminine','plural','indefinite',None,None,None,None),
+        ('masculine','plural','indefinite',None,None,None,None),
+        ('feminine','singular','partitive','la','della','pasta','a'),
+        ('masculine','singular','partitive','il','del','pane','e'),
+        ('feminine','plural','partitive','le','delle','borse','e'),
+        ('masculine','plural','partitive','i','dei','cestini','i')
+    ]
+    for gender, number, article_type, article, result, noun, ending in cases:
+        for dimension, value in [('gender',gender),('number',number),('type',article_type)]:
+            button = chosen(dimension, value)
+            if button.get_attribute('aria-pressed') != 'true':
+                button.click()
+            expect(button).to_have_attribute('aria-pressed', 'true')
+            expect(builder.locator('[data-in-' + dimension + '][aria-pressed=true]')).to_have_count(1)
+        preserved()
+        if result is None:
+            expect(practice).to_be_hidden()
+            expect(example).to_contain_text('A/an has no plural form')
+            expect(example.locator('.in-builder-whole')).to_have_count(0)
+            example.locator('[data-in-show-partitive]').click()
+            expect(chosen('type', 'partitive')).to_have_attribute('aria-pressed', 'true')
+            expect(chosen('gender', gender)).to_have_attribute('aria-pressed', 'true')
+            expect(chosen('number', 'plural')).to_have_attribute('aria-pressed', 'true')
+            expect(example.locator('.in-builder-whole')).to_have_text('delle borse' if gender == 'feminine' else 'dei cestini')
+            expect(practice).to_be_visible()
+            preserved()
+        else:
+            expect(practice).to_be_visible()
+            expect(example.locator('.in-builder-article .in-builder-word')).to_have_text(article)
+            expect(example.locator('.in-builder-joined .in-builder-word')).to_have_text(result)
+            expect(example.locator('.in-builder-whole')).to_have_text(result + ' ' + noun)
+            expect(example.locator('.in-builder-whole .noun-ending')).to_have_text(ending)
+            base = 'di' if article_type == 'partitive' else 'in'
+            expect(example).to_contain_text(base + ' + ' + article + ' = ' + result)
+        labels = contrast_values(builder, '.gram')
+        assert labels and all(row['ratio'] >= 4.5 for row in labels), labels
+        actual = builder.locator('.gram').evaluate_all('elements => elements.map(element => ({classes:Array.from(element.classList),colour:getComputedStyle(element).color}))')
+        for label in actual:
+            for name in classes:
+                if name in label['classes']:
+                    assert label['colour'] == palette[name], (name, label['colour'], palette[name])
+        assert builder.locator('.gram .gram').count() == 0
+
+    builder.locator('[data-in-reset]').click()
+    for dimension, value in [('gender','feminine'),('number','singular'),('type','definite')]:
+        expect(chosen(dimension, value)).to_have_attribute('aria-pressed', 'true')
+    expect(example.locator('.in-builder-whole')).to_have_text('nella borsa')
+    expect(builder.locator('[data-in-change]')).to_be_hidden()
+    expect(builder.locator('[data-in-change]')).to_have_text('')
+    preserved()
 
     feedback = practice.locator('[data-in-feedback]')
     for value, result, message in [
@@ -396,6 +449,6 @@ try:
             assert not errors, 'Page errors: ' + json.dumps(errors)
             context.close()
         browser.close()
-        print('PASS Six reference sheets, collapsed colour keys, guided singular/plural examples and feedback, article/in formation, noun endings, light/dark contrast, all six verb forms, preserved drafts/results and mobile layout')
+        print('PASS Six reference sheets, collapsed colour keys, all 12 grammar combinations, retained example drafts and feedback, article/in formation, noun endings, light/dark contrast, all six verb forms, preserved drafts/results and mobile layout')
 finally:
     server.shutdown()

@@ -5,9 +5,9 @@ import './daily-patterns.js';
 import './daily-phrases.js';
 import './typed-answer-policy.js?v=20261126words1';
 import {renderComparison} from './present-conjugation-comparison.js?v=20261126references1';
-import {referenceSheets, referenceFor, referenceHref, renderReference, renderQuickReference} from './practice-reference-library.js?v=20261128learning1';
-import {grammarHTML} from './grammar-reference-format.js?v=20261128learning1';
-import {bindInBuilder} from './grammar-in-builder.js?v=20261128learning1';
+import {referenceSheets, referenceFor, referenceHref, renderReference, renderQuickReference} from './practice-reference-library.js?v=20261129patterns1';
+import {grammarHTML} from './grammar-reference-format.js?v=20261129patterns1';
+import {bindInBuilder} from './grammar-in-builder.js?v=20261129patterns1';
 
 export function mountPractice(main, signal) {
   const byId = id => main.querySelector('#'+id);
