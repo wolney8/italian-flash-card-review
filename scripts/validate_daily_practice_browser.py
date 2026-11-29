@@ -121,14 +121,27 @@ def open_reference(page, reference):
 def check_grammar_reference(page, reference, ending_colours):
     open_reference(page, reference)
     body = page.locator('#practice-reference-body')
-    expect(body.locator('.grammar-colour-key')).to_be_visible()
+    key = body.locator('.grammar-colour-key')
+    expect(key).to_be_visible()
+    assert key.get_attribute('open') is None, 'The colour key should start collapsed'
+    expect(key.locator('.grammar-key-content')).to_be_hidden()
+    summary = key.locator('summary')
+    assert summary.bounding_box()['height'] >= 44, 'Colour key touch target is too small'
+    summary.press('Enter')
+    expect(key).to_have_attribute('open', '')
+    expect(key.locator('.grammar-key-content')).to_be_visible()
+    summary.click()
+    expect(key.locator('.grammar-key-content')).to_be_hidden()
+    summary.click()
+    expect(key).to_have_attribute('open', '')
+    if reference == 'in-the':
+        assert body.locator('.in-builder-practice').get_attribute('open') is None, 'Guided practice should be optional'
     assert body.locator('.gram .gram').count() == 0, 'Nested semantic labels'
     assert body.locator('[data-grammar-source] .gram').count() == 0, 'Source titles were recoloured'
     for theme in ['light', 'dark']:
         set_theme(page, theme)
         labels = contrast_values(body, '.gram')
         assert labels and all(row['ratio'] >= 4.5 for row in labels), labels
-        key = body.locator('.grammar-colour-key')
         classes = ['masc', 'fem', 'sing', 'plur', 'definite', 'indefinite', 'partitive']
         colours = []
         for class_name in classes:
@@ -140,6 +153,8 @@ def check_grammar_reference(page, reference, ending_colours):
             assert all(value == colour for value in actual), (class_name, actual)
         assert len(set(colours)) == 7, 'Grammar categories do not have distinct colours'
         assert colour_check(body, '.noun-ending, .noun-spelling', '.noun-stem') == ending_colours[theme]
+        if reference == 'in-the':
+            check_in_builder(page)
         no_overflow(page)
     if reference in ['articles', 'in-the']:
         base = 'di' if reference == 'articles' else 'in'
@@ -166,6 +181,203 @@ def check_grammar_reference(page, reference, ending_colours):
         unchanged = body.locator('.noun-unchanged')
         assert unchanged.all_text_contents() == ['foto','foto','caffè','caffè','città','città','hotel','hotel']
         assert unchanged.locator('.noun-ending, .noun-spelling').count() == 0
+
+
+def check_in_builder(page):
+    """Changing a grammar setting must preserve both reading position and drafts."""
+    body = page.locator('#practice-reference-body')
+    builder = body.locator('[data-in-builder]')
+    stage = builder.locator('[data-in-example]')
+    example = stage.locator('.in-builder-example[data-active=true]')
+    panels = stage.locator('.in-builder-example')
+    key = body.locator('.grammar-colour-key')
+    state = page.evaluate("localStorage.getItem('italianDailyPractice.v1')")
+    practice = builder.locator('.in-builder-practice')
+    if practice.get_attribute('open') is None:
+        practice.locator('summary').click()
+    answer = practice.locator('#in-builder-answer')
+    answer.fill('nella ca')
+    original = answer.element_handle()
+    expect(panels).to_have_count(12)
+    original_panels = {panel.get_attribute('data-in-state'):panel for panel in panels.element_handles()}
+    assert len(original_panels) == 12
+    for name in ['.in-builder-guide', '.in-builder-comparison-details']:
+        assert builder.locator(name).get_attribute('open') is None, 'Explanation should start collapsed'
+
+    def chosen(dimension, value):
+        return builder.locator('[data-in-' + dimension + '="' + value + '"]')
+
+    def geometry_samples():
+        # Document coordinates detect content jumps independently of browser scroll anchoring.
+        return builder.evaluate(r"""async widget => {
+          const stage=widget.querySelector('[data-in-example]');
+          const active=stage.querySelector('.in-builder-example[data-active="true"]');
+          const rect=element=>{
+            if(!element) throw new Error('A construction position disappeared');
+            const box=element.getBoundingClientRect();
+            return {left:box.left+scrollX,top:box.top+scrollY,width:box.width,height:box.height};
+          };
+          const anchor=element=>{const {left,top}=rect(element);return {left,top}};
+          const read=()=>({scrollX,scrollY,
+            boxes:{stage:rect(stage),scene:rect(active.querySelector('.in-builder-scene')),
+              blocks:rect(active.querySelector('.in-builder-blocks')),result:rect(active.querySelector('.in-builder-result'))},
+            anchors:{...Object.fromEntries(Array.from(active.querySelectorAll('.in-builder-word')).map((word,i)=>['word'+i,anchor(word)])),
+              whole:anchor(active.querySelector('.in-builder-whole')),sentence:anchor(active.querySelector('.in-builder-sentence'))}
+          });
+          const samples=[read()];
+          for(let frame=0;frame<2;frame++) {
+            await new Promise(resolve=>requestAnimationFrame(resolve));
+            samples.push(read());
+          }
+          return samples;
+        }""")
+
+    # One intentional scroll places every setting above the construction. Subsequent
+    # clicks must not scroll a control into view or move the learner's reading position.
+    page.evaluate('document.fonts.ready')
+    builder.evaluate("element => window.scrollTo({top:element.getBoundingClientRect().top+scrollY-16,behavior:'instant'})")
+    baseline = geometry_samples()[-1]
+    assert len(baseline['anchors']) == 5, 'Three word positions, phrase and sentence are required'
+
+    def stable_geometry():
+        for current in geometry_samples():
+            for coordinate in ['scrollX','scrollY']:
+                assert abs(current[coordinate]-baseline[coordinate]) <= 2, ('A setting scrolled the viewport', coordinate, baseline, current)
+            for group in ['boxes','anchors']:
+                assert current[group].keys() == baseline[group].keys()
+                for name, expected in baseline[group].items():
+                    for coordinate, value in expected.items():
+                        assert abs(current[group][name][coordinate]-value) <= 2, ('Grammar layout moved', group, name, coordinate, value, current[group][name][coordinate])
+
+    def preserved():
+        expect(key).to_have_attribute('open', '')
+        expect(practice).to_have_attribute('open', '')
+        expect(practice).to_be_visible()
+        expect(answer).to_have_value('nella ca')
+        assert original.evaluate('element => element.isConnected && element === document.querySelector("#in-builder-answer")'), 'Switching the grammar example replaced the draft answer'
+        assert page.evaluate("localStorage.getItem('italianDailyPractice.v1')") == state, 'The grammar example changed saved study progress'
+        expect(example).to_have_count(1)
+        states = panels.evaluate_all("elements => elements.map(element => ({active:element.dataset.active,aria:element.getAttribute('aria-hidden'),inert:element.inert,hidden:element.hasAttribute('hidden'),visibility:getComputedStyle(element).visibility}))")
+        assert sum(row['active'] == 'true' for row in states) == 1
+        assert sum(row['inert'] for row in states) == 11
+        for row in states:
+            active = row['active'] == 'true'
+            assert row['aria'] == ('false' if active else 'true') and row['inert'] != active
+            assert not row['hidden'] and row['visibility'] == ('visible' if active else 'hidden')
+        current_key = example.get_attribute('data-in-state')
+        assert original_panels[current_key].evaluate('element => element.isConnected && element === document.querySelector("[data-in-example] .in-builder-example[data-active=true]")'), 'A grammar example was replaced instead of retained'
+        expect(builder.locator('.in-builder-guide-panel[data-active=true]')).to_have_count(1)
+        assert builder.locator('.in-builder-guide-panel[data-active=true]').get_attribute('data-in-state') == current_key
+        no_overflow(page)
+
+    def activate(control, keyboard=False):
+        box = control.bounding_box()
+        height = page.evaluate('innerHeight')
+        assert box and box['y'] >= 0 and box['y']+box['height'] <= height+1, 'The tested control must already be in view'
+        if keyboard:
+            control.press('Enter')
+        else:
+            control.click()
+        stable_geometry()
+        preserved()
+
+    def select(gender, number, article_type):
+        for dimension, value in [('gender',gender),('number',number),('type',article_type)]:
+            button = chosen(dimension, value)
+            if button.get_attribute('aria-pressed') != 'true':
+                activate(button)
+            expect(button).to_have_attribute('aria-pressed', 'true')
+            expect(builder.locator('[data-in-' + dimension + '][aria-pressed=true]')).to_have_count(1)
+
+    for dimension, value in [('gender','feminine'),('number','singular'),('type','definite')]:
+        expect(chosen(dimension, value)).to_have_attribute('aria-pressed', 'true')
+    expect(example.locator('.in-builder-whole')).to_have_text('nella borsa')
+    activate(chosen('gender', 'masculine'), keyboard=True)
+    expect(chosen('gender', 'masculine')).to_have_attribute('aria-pressed', 'true')
+    expect(example.locator('.in-builder-whole')).to_have_text('nel cestino')
+
+    classes = ['masc', 'fem', 'sing', 'plur', 'definite', 'indefinite', 'partitive']
+    palette = {name:key.locator('.gram.' + name).evaluate('element => getComputedStyle(element).color') for name in classes}
+    cases = [
+        ('feminine','singular','definite','la','nella','borsa','a'),
+        ('feminine','plural','definite','le','nelle','borse','e'),
+        ('masculine','singular','definite','il','nel','cestino','o'),
+        ('masculine','plural','definite','i','nei','cestini','i'),
+        ('feminine','singular','indefinite','una','in una','borsa','a'),
+        ('masculine','singular','indefinite','un','in un','cestino','o'),
+        ('feminine','plural','indefinite',None,None,None,None),
+        ('masculine','plural','indefinite',None,None,None,None),
+        ('feminine','singular','partitive','la','della','pasta','a'),
+        ('masculine','singular','partitive','il','del','pane','e'),
+        ('feminine','plural','partitive','le','delle','borse','e'),
+        ('masculine','plural','partitive','i','dei','cestini','i')
+    ]
+    for gender, number, article_type, article, result, noun, ending in cases:
+        select(gender, number, article_type)
+        if result is None:
+            expect(example).to_contain_text('A/an has no plural form')
+            expect(example.locator('.in-builder-whole')).to_have_text('No plural a/an form')
+            expect(example.locator('.in-builder-blocks [lang=it]')).to_have_text('in')
+            activate(example.locator('[data-in-show-partitive]'))
+            expect(chosen('type', 'partitive')).to_have_attribute('aria-pressed', 'true')
+            expect(chosen('type', 'partitive')).to_be_focused()
+            expect(chosen('gender', gender)).to_have_attribute('aria-pressed', 'true')
+            expect(chosen('number', 'plural')).to_have_attribute('aria-pressed', 'true')
+            expect(example.locator('.in-builder-whole')).to_have_text('delle borse' if gender == 'feminine' else 'dei cestini')
+        else:
+            expect(example.locator('.in-builder-article .in-builder-word')).to_have_text(article)
+            expect(example.locator('.in-builder-joined .in-builder-word')).to_have_text(result)
+            expect(example.locator('.in-builder-whole')).to_have_text(result + ' ' + noun)
+            expect(example.locator('.in-builder-whole .noun-ending')).to_have_text(ending)
+            base = 'di' if article_type == 'partitive' else 'in'
+            expect(example.locator('.in-builder-blocks')).to_have_attribute('aria-label', base + ' + ' + article + ' = ' + result)
+        labels = contrast_values(builder, '.gram')
+        assert labels and all(row['ratio'] >= 4.5 for row in labels), labels
+        actual = builder.locator('.gram').evaluate_all('elements => elements.map(element => ({classes:Array.from(element.classList),colour:getComputedStyle(element).color}))')
+        for label in actual:
+            for name in classes:
+                if name in label['classes']:
+                    assert label['colour'] == palette[name], (name, label['colour'], palette[name])
+        assert builder.locator('.gram .gram').count() == 0
+
+    # Revisit every state and exercise repeated switches, preserving the original nodes.
+    for gender, number, article_type, *_ in reversed(cases):
+        select(gender, number, article_type)
+        stable_geometry()
+        preserved()
+    activate(builder.locator('[data-in-reset]'))
+    for _ in range(3):
+        activate(chosen('number', 'plural'))
+        activate(chosen('number', 'singular'))
+    activate(builder.locator('[data-in-reset]'))
+    for dimension, value in [('gender','feminine'),('number','singular'),('type','definite')]:
+        expect(chosen(dimension, value)).to_have_attribute('aria-pressed', 'true')
+    expect(example.locator('.in-builder-whole')).to_have_text('nella borsa')
+    expect(builder.locator('[data-in-change]')).to_be_hidden()
+    expect(builder.locator('[data-in-change]')).to_have_text('')
+
+    feedback = practice.locator('[data-in-feedback]')
+    for value, result, message in [
+        ('', 'empty', 'Add your answer first.'),
+        ('in la casa', 'retry', 'Join the preposition and article into one written form'),
+        ('in casa', 'retry', 'That is a valid Italian phrase.'),
+        ('nelle case', 'retry', 'This time, there is one house.'),
+        ('nella', 'correct', 'Now say the whole phrase.'),
+        ('nella casa', 'correct', 'the whole phrase is correct.')
+    ]:
+        answer.fill(value)
+        practice.locator('button[type=submit]').click()
+        expect(feedback).to_be_visible()
+        expect(feedback).to_have_attribute('data-result', result)
+        expect(feedback).to_contain_text(message)
+        expect(answer).to_have_attribute('aria-invalid', 'false' if result == 'correct' or value == 'in casa' else 'true')
+        if result != 'empty':
+            expect(feedback.locator('.in-builder-answer-model')).to_have_text('nella casa')
+    answer.fill('nella ca')
+    expect(feedback).to_be_hidden()
+    assert answer.get_attribute('aria-invalid') is None, 'Old feedback remained after editing the answer'
+    assert page.evaluate("localStorage.getItem('italianDailyPractice.v1')") == state, 'Guided reference practice changed study progress'
+    no_overflow(page)
 
 
 def check_practice(page, base, width):
@@ -317,6 +529,6 @@ try:
             assert not errors, 'Page errors: ' + json.dumps(errors)
             context.close()
         browser.close()
-        print('PASS Six reference sheets, article/in formation, noun endings, semantic colours, light/dark contrast, all six verb forms, direct links/history, preserved drafts/results and mobile layout')
+        print('PASS Six reference sheets, collapsed colour keys, all 12 persistent grammar panels, stable geometry and scroll, retained drafts and feedback, article/in formation, noun endings, light/dark contrast, all six verb forms, preserved drafts/results and mobile layout')
 finally:
     server.shutdown()
