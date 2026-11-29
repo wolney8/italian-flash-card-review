@@ -7,7 +7,8 @@ import {escapeHTML as esc, grammarText, grammarLabel, grammarHTML, italian, noun
 import {articleMeanings, articleCombinations, inUsage, nounPatterns, nounExceptions,
   unchangedNouns, nounSpelling, articleNouns, grammarSources} from './grammar-reference-data.js?v=20261129stable1';
 import {renderInBuilder} from './grammar-in-builder.js?v=20261129stable1';
-import {renderFromReference} from './grammar-from-reference.js?v=20261129from1';
+import {renderFromReference} from './grammar-from-reference.js?v=20261129phrases1';
+import {renderPhrasesReference} from './grammar-phrases-reference.js?v=20261129phrases1';
 
 function table(headings, records, italianColumns = [], caption = 'Quick reference') {
   return '<div class="table-wrap reference-table-scroll" tabindex="0" role="region" aria-label="' + esc(caption) + '"><table class="reference-rule-table"><caption class="grammar-table-caption">' + esc(caption) + '</caption><thead><tr>' +
@@ -142,9 +143,10 @@ export const referenceSheets = Object.freeze([
   {id: 'verb-forms', title: 'Verb forms and uses', description: 'Choose any course verb for its full present-tense table and examples.', render: ({verb}) => verbReference(verb)},
   {id: 'articles', title: 'Articles', description: 'Choose the, a or an, and build some from di + a definite article.', render: articleReference},
   {id: 'in-the', title: 'In, the and in the', description: 'Build nel, nello, nell’, nella, nei, negli and nelle, then choose when to use them.', render: inTheReference},
-  {id: 'from-the', title: 'From a, from the', description: 'Build da + articles, compare origin, home and work, and learn all six forms of venire.', render: renderFromReference},
+  {id: 'from-the', title: 'From a, from the', description: 'Build da + articles and compare where you are from, where you live and where you work.', render: renderFromReference},
   {id: 'noun-endings', title: 'Noun endings', description: 'See singular and plural endings, article changes, spelling support and useful exceptions.', render: nounReference},
-  {id: 'sounds', title: 'C and G sounds', description: 'Compare ce, ci, che, chi, ge, gi, ghe and ghi.', render: () => quickReferences.sounds()}
+  {id: 'sounds', title: 'C and G sounds', description: 'Compare ce, ci, che, chi, ge, gi, ghe and ghi.', render: () => quickReferences.sounds()},
+  {id: 'useful-phrases', title: 'Useful phrases and questions', description: 'Ask for help, choose a question word and explore how come changes meaning in a sentence.', render: renderPhrasesReference}
 ].map(Object.freeze));
 
 export const referenceFor = id => referenceSheets.find(sheet => sheet.id === id);

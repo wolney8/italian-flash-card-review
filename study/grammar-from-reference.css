@@ -2,7 +2,7 @@
 .course-practice .from-reference { min-width:0; }
 .course-practice .from-intro { margin:0 0 24px; max-width:76ch; font-size:1rem; line-height:1.7; }
 .course-practice .from-reference-section > p { max-width:80ch; line-height:1.65; }
-.course-practice .from-reference :is(.learning-it,.from-noun-phrase,.from-verb-form) { font-style:italic; }
+.course-practice .from-reference :is(.learning-it,.from-noun-phrase) { font-style:italic; }
 .course-practice .from-table-scroll { max-width:100%; }
 .course-practice .from-formation-table th[scope=row] { width:36%; }
 .course-practice .from-formation-table td:nth-child(2) { width:30%; }
@@ -26,13 +26,6 @@
 .course-practice .from-dialogue .learning-gloss { display:block; margin-top:4px; color:var(--muted); font-size:.94rem; font-style:normal; }
 .course-practice .from-related-links { display:flex; flex-wrap:wrap; gap:8px 20px; margin:18px 0 0; font-size:1rem; line-height:1.6; }
 .course-practice .from-related-links a { text-underline-offset:.18em; }
-.course-practice .from-venire-table { min-width:460px; }
-.course-practice .from-venire-table th[scope=row] { width:26%; }
-.course-practice .from-venire-table td:nth-child(2) { width:27%; }
-.course-practice .from-verb-form { white-space:nowrap; font-size:1.25rem; }
-.course-practice .from-verb-form .verb-stem { color:var(--grammar-stem); }
-.course-practice .from-verb-form .verb-ending { color:var(--grammar-ending); font-weight:700; }
-.course-practice .from-venire-table tr[data-venire-person=noi] > * { border-top:2px solid var(--line); }
 .course-practice .from-model { margin:10px 0; font-size:1.125rem; line-height:1.5; }
 .course-practice .from-model .learning-gloss { display:block; margin-top:5px; color:var(--muted); font-size:.94rem; font-style:normal; }
 .course-practice .from-usage-grid > article > p:last-child { line-height:1.65; }

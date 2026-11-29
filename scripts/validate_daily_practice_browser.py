@@ -92,7 +92,7 @@ def sidebar_consistency(page):
     links = page.locator('#reference-links')
     expect(links).to_be_visible()
     assert links.get_attribute('aria-label') == 'Reference sheets'
-    for reference in ['all', 'verb-endings', 'verb-forms', 'articles', 'in-the', 'from-the', 'noun-endings', 'sounds']:
+    for reference in ['all', 'verb-endings', 'verb-forms', 'articles', 'in-the', 'from-the', 'useful-phrases', 'noun-endings', 'sounds']:
         link = links.locator('[data-reference="' + reference + '"]')
         expect(link).to_be_visible()
         target = parse_qs(urlsplit(link.get_attribute('href')).query)
@@ -159,20 +159,7 @@ def check_grammar_reference(page, reference, ending_colours):
             check_in_builder(page)
         elif reference == 'from-the':
             check_from_builder(page)
-            venire = body.locator('[data-venire-table]')
-            expect(venire).to_have_attribute('data-verb-kind', 'irregular')
-            rows = venire.locator('tbody tr')
-            expect(rows).to_have_count(6)
-            for index, (word, stem, ending) in enumerate([
-                ('vengo','veng','o'), ('vieni','vien','i'), ('viene','vien','e'),
-                ('veniamo','ven','iamo'), ('venite','ven','ite'), ('vengono','veng','ono')
-            ]):
-                expect(rows.nth(index)).to_be_visible()
-                expect(rows.nth(index)).to_have_attribute('data-venire-form', word)
-                expect(rows.nth(index).locator('.from-verb-form')).to_have_text(word)
-                expect(rows.nth(index).locator('.verb-stem')).to_have_text(stem)
-                expect(rows.nth(index).locator('.verb-ending')).to_have_text(ending)
-            assert colour_check(venire) == ending_colours[theme]
+            expect(body.locator('[data-venire-table], #from-venire')).to_have_count(0)
         no_overflow(page)
     if reference in ['articles', 'in-the']:
         base = 'di' if reference == 'articles' else 'in'
@@ -576,6 +563,175 @@ def check_from_builder(page):
     expect(example.locator('.in-builder-whole')).to_have_text('dal ristorante')
 
 
+def check_phrases_reference(page, ending_colours):
+    """Correct come meanings and useful requests keep their reading positions."""
+    open_reference(page, 'useful-phrases')
+    body = page.locator('#practice-reference-body')
+    key = body.locator('.grammar-colour-key')
+    expect(key).to_be_visible()
+    assert key.get_attribute('open') is None
+    expect(body.locator('form, input, [data-venire-table]')).to_have_count(0)
+    state = page.evaluate("localStorage.getItem('italianDailyPractice.v1')")
+    key.locator('summary').press('Enter')
+    expect(key).to_have_attribute('open', '')
+    expect(key.locator('.grammar-key-content')).to_be_visible()
+    assert body.locator('.gram .gram, [data-grammar-source] .gram').count() == 0
+
+    come = body.locator('[data-come-explorer]')
+    builder = body.locator('[data-phrase-builder]')
+    guide = builder.locator('.phrase-guide')
+    assert guide.get_attribute('open') is None
+    guide.locator('summary').press('Enter')
+    expect(guide).to_have_attribute('open', '')
+    original_guides = {panel.get_attribute('data-phrase-state'):panel for panel in guide.locator('.phrase-guide-panel').element_handles()}
+
+    def fixed_widget(widget, stage_selector, panel_selector, state_attribute, rows, anchors):
+        stage = widget.locator(stage_selector)
+        panels = stage.locator(panel_selector)
+        originals = {panel.get_attribute(state_attribute):panel for panel in panels.element_handles()}
+        assert originals
+        settings = {'stage':stage_selector,'panel':panel_selector,'rows':rows,'anchors':anchors}
+
+        def samples():
+            return widget.evaluate(r"""async (widget, selectors) => {
+              const stage=widget.querySelector(selectors.stage);
+              const active=stage.querySelector(selectors.panel+'[data-active="true"]');
+              const rect=element=>{
+                if(!element) throw new Error('A phrase reading position disappeared');
+                const box=element.getBoundingClientRect();
+                return {left:box.left+scrollX,top:box.top+scrollY,width:box.width,height:box.height};
+              };
+              const read=()=>({scrollX,scrollY,
+                boxes:{stage:rect(stage),...Object.fromEntries(selectors.rows.map(selector=>[selector,rect(active.querySelector(selector))]))},
+                anchors:Object.fromEntries(selectors.anchors.flatMap(selector=>Array.from(active.querySelectorAll(selector)).map((element,index)=>{
+                  const {left,top}=rect(element);return [selector+index,{left,top}];
+                })))
+              });
+              const values=[read()];
+              for(let frame=0;frame<2;frame++) {await new Promise(resolve=>requestAnimationFrame(resolve));values.push(read());}
+              return values;
+            }""", settings)
+
+        page.evaluate('document.fonts.ready')
+        widget.evaluate("element => window.scrollTo({top:element.getBoundingClientRect().top+scrollY-16,behavior:'instant'})")
+        baseline = samples()[-1]
+
+        def preserved():
+            expect(key).to_have_attribute('open', '')
+            expect(guide).to_have_attribute('open', '')
+            assert page.evaluate("localStorage.getItem('italianDailyPractice.v1')") == state
+            active = stage.locator(panel_selector + '[data-active=true]')
+            expect(active).to_have_count(1)
+            flags = panels.evaluate_all("elements => elements.map(element => ({active:element.dataset.active,aria:element.getAttribute('aria-hidden'),inert:element.inert,hidden:element.hasAttribute('hidden'),visibility:getComputedStyle(element).visibility}))")
+            assert sum(item['active'] == 'true' for item in flags) == 1
+            assert sum(item['inert'] for item in flags) == len(originals)-1
+            for item in flags:
+                selected = item['active'] == 'true'
+                assert item['aria'] == ('false' if selected else 'true') and item['inert'] != selected
+                assert not item['hidden'] and item['visibility'] == ('visible' if selected else 'hidden')
+            selected_key = active.get_attribute(state_attribute)
+            assert originals[selected_key].evaluate('element => element.isConnected && element.dataset.active === "true"'), 'A phrase panel was replaced'
+            no_overflow(page)
+            return active
+
+        def stable():
+            for current in samples():
+                for coordinate in ['scrollX','scrollY']:
+                    assert abs(current[coordinate]-baseline[coordinate]) <= 2, ('Phrase control scrolled the viewport', coordinate, baseline, current)
+                for group in ['boxes','anchors']:
+                    assert current[group].keys() == baseline[group].keys(), 'A phrase reading anchor disappeared'
+                    for name, expected in baseline[group].items():
+                        for coordinate, value in expected.items():
+                            assert abs(current[group][name][coordinate]-value) <= 2, ('Phrase layout moved', group, name, coordinate, value, current[group][name][coordinate])
+
+        def activate(control, keyboard=False):
+            box = control.bounding_box()
+            assert box and box['y'] >= 0 and box['y']+box['height'] <= page.evaluate('innerHeight')+1, 'Tested phrase control must already be in view'
+            assert box['height'] >= 44, 'Phrase controls need a usable touch target'
+            control.press('Enter') if keyboard else control.click()
+            stable()
+            return preserved()
+
+        return panels, activate, preserved
+
+    for theme in ['light', 'dark']:
+        set_theme(page, theme)
+        colours = contrast_values(body, '.learning-it, .gram, .phrase-focus, .phrase-slot, .phrase-english-word, .noun-ending, .phrase-tile-word, .phrase-question, .phrase-answer')
+        assert colours and all(item['ratio'] >= 4.5 for item in colours), colours
+        assert colour_check(body, '.noun-ending', '.noun-stem') == ending_colours[theme]
+        come_panels, choose_come, preserve_come = fixed_widget(come, '[data-come-stage]', '.come-example', 'data-come-state',
+            ['.come-context','.come-model','.come-explanation'], ['.come-sentence','.come-response'])
+        expect(come_panels).to_have_count(6)
+        cases = [
+            ('how','Come stai?','How are you?'),
+            ('name','Come ti chiami?','What is your name?'),
+            ('description','Com’è il caffè?',None),
+            ('role','Lavoro come insegnante.','I work as a teacher.'),
+            ('comparison','Sei come un fratello per me.',None),
+            ('pardon','Come, scusa?',None)
+        ]
+        expect(come.locator('[data-come-use="how"]')).to_have_attribute('aria-pressed', 'true')
+        for index, (meaning, phrase, english) in enumerate(cases):
+            control = come.locator('[data-come-use="' + meaning + '"]')
+            active = choose_come(control, keyboard=(index == 1))
+            expect(active).to_have_attribute('data-come-state', meaning)
+            expect(active.locator('.come-model')).to_contain_text(phrase)
+            if english:
+                expect(active).to_contain_text(english)
+            expect(come.locator('[data-come-use][aria-pressed=true]')).to_have_count(1)
+        choose_come(come.locator('[data-come-use="how"]'))
+        choose_come(come.locator('[data-come-use="description"]'))
+        choose_come(come.locator('[data-come-reset]'))
+        expect(preserve_come()).to_have_attribute('data-come-state', 'how')
+
+        panels, choose_phrase, preserve_phrase = fixed_widget(builder, '[data-phrase-stage]', '.phrase-example', 'data-phrase-state',
+            ['.phrase-construction','.phrase-result'], ['.phrase-tile-word','.phrase-question','.phrase-answer'])
+        expect(panels).to_have_count(9)
+        expect(guide.locator('.phrase-guide-panel')).to_have_count(9)
+        for mode in ['say','meaning','spell']:
+            choose_phrase(builder.locator('[data-phrase-mode="' + mode + '"]'), keyboard=(mode == 'meaning'))
+            for word, italian in [('bed','letto'),('house','casa'),('coffee','caffè')]:
+                active = choose_phrase(builder.locator('[data-phrase-word="' + word + '"]'))
+                state_key = mode + '-' + word
+                expect(active).to_have_attribute('data-phrase-state', state_key)
+                expect(guide.locator('.phrase-guide-panel[data-active=true]')).to_have_attribute('data-phrase-state', state_key)
+                expect(guide.locator('.phrase-guide-panel[inert]')).to_have_count(8)
+                expect(guide.locator('.phrase-guide-panel[data-active=true]')).to_have_attribute('aria-hidden', 'false')
+                assert original_guides[state_key].evaluate('element => element.isConnected && element.dataset.active === "true"'), 'A phrase guide was replaced'
+                question = active.locator('.phrase-question')
+                answer = active.locator('.phrase-answer')
+                if mode == 'say':
+                    expect(question).to_have_text('Come si dice “' + word + '” in italiano?')
+                    expect(answer).to_have_text('Si dice “' + italian + '”.')
+                    quoted = question.locator('[lang^="en"]')
+                    expect(quoted).to_contain_text(word)
+                elif mode == 'meaning':
+                    expect(question).to_have_text('Che cosa significa “' + italian + '”?')
+                    expect(answer).to_have_text('“' + italian[0].upper() + italian[1:] + '” significa “' + word + '”.')
+                    expect(answer.locator('[lang^="en"]')).to_contain_text(word)
+                else:
+                    expect(question).to_have_text('Come si scrive “' + italian + '” in italiano?')
+                    expect(answer).to_contain_text('Si scrive')
+                    if word == 'coffee':
+                        expect(answer).to_contain_text('accento grave')
+                    if word == 'bed':
+                        expect(answer).to_contain_text('ELLE')
+                        expect(answer).to_contain_text('TI')
+                for dimension in ['mode','word']:
+                    expect(builder.locator('[data-phrase-' + dimension + '][aria-pressed=true]')).to_have_count(1)
+        choose_phrase(builder.locator('[data-phrase-reset]'))
+        expect(preserve_phrase()).to_have_attribute('data-phrase-state', 'say-bed')
+
+    question_rows = body.locator('[data-question-words] tbody tr')
+    expect(question_rows).to_have_count(9)
+    assert question_rows.evaluate_all('rows => rows.map(row => row.dataset.questionWord)') == ['who','what','where','origin','when','why','how','which','quantity']
+    for phrase in ['Perché','Qual è','Quanti anni hai','Non ho capito','Non capisco','Puoi ripetere','Può ripetere','più lentamente']:
+        expect(body).to_contain_text(phrase)
+    assert all('Qual’è' not in text and 'Qual’ è' not in text for text in question_rows.all_text_contents()), 'Qual è should not acquire an apostrophe'
+    assert page.evaluate("localStorage.getItem('italianDailyPractice.v1')") == state
+    no_overflow(page)
+
+
 def check_practice(page, base, width):
     page.goto(base + '/?page=daily-practice', wait_until='domcontentloaded', timeout=60000)
     page.locator('#exercise .panel').wait_for(timeout=60000)
@@ -594,7 +750,7 @@ def check_practice(page, base, width):
     state = page.evaluate("localStorage.getItem('italianDailyPractice.v1')")
 
     open_reference(page, 'all')
-    for reference in ['verb-endings', 'verb-forms', 'articles', 'in-the', 'from-the', 'noun-endings', 'sounds']:
+    for reference in ['verb-endings', 'verb-forms', 'articles', 'in-the', 'from-the', 'useful-phrases', 'noun-endings', 'sounds']:
         card = page.locator('#practice-reference-body .practice-reference-card[data-reference="' + reference + '"]')
         expect(card).to_be_visible()
         assert card.get_attribute('href') == page.locator('#reference-links [data-reference="' + reference + '"]').get_attribute('href')
@@ -643,6 +799,7 @@ def check_practice(page, base, width):
     expect(page.locator('#practice-reference-body')).to_contain_text('il libro')
     check_grammar_reference(page, 'in-the', {'light':light, 'dark':dark})
     check_grammar_reference(page, 'from-the', {'light':light, 'dark':dark})
+    check_phrases_reference(page, {'light':light, 'dark':dark})
     check_grammar_reference(page, 'noun-endings', {'light':light, 'dark':dark})
     page.locator('[data-reference-return]').click()
     assert page.evaluate("localStorage.getItem('italianDailyPractice.v1')") == checked
@@ -670,7 +827,7 @@ def check_practice(page, base, width):
     expect(page.locator('#practice-reference-view')).to_be_visible(timeout=60000)
     six_person_comparison(page.locator('#practice-reference-body'))
     no_overflow(page)
-    for reference in ['in-the', 'from-the', 'noun-endings']:
+    for reference in ['in-the', 'from-the', 'useful-phrases', 'noun-endings']:
         page.goto(base + '/?page=today&tab=practice&reference=' + reference, wait_until='domcontentloaded')
         expect(page.locator('#practice-reference-body .grammar-colour-key')).to_be_visible(timeout=60000)
         assert query(page).get('reference') == reference
@@ -726,6 +883,6 @@ try:
             assert not errors, 'Page errors: ' + json.dumps(errors)
             context.close()
         browser.close()
-        print('PASS Seven reference sheets, collapsed colour keys, 12 in and 24 da persistent panels, stable geometry and scroll, retained drafts and feedback, article/in/da formation, noun endings, light/dark contrast, all six verb and venire forms, preserved drafts/results and mobile layout')
+        print('PASS Eight reference sheets, collapsed colour keys, persistent in/da/come/request examples, stable geometry and scroll, retained drafts and feedback, article/in/da formation, useful questions and phrases, noun endings, light/dark contrast, all six verb forms, preserved drafts/results and mobile layout')
 finally:
     server.shutdown()

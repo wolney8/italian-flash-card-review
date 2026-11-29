@@ -168,24 +168,14 @@ async function main() {
     assert.equal(spanText(row, 'formation-article'), article);
     assert.equal(spanText(row, 'formation-result'), 'da ' + article);
   }
-  const venireRows = rowsIn(html, 'data-venire-table');
-  const venire = [['io','vengo','veng','o'],['tu','vieni','vien','i'],['lui-lei-Lei','viene','vien','e'],
-    ['noi','veniamo','ven','iamo'],['voi','venite','ven','ite'],['loro','vengono','veng','ono']];
-  assert.equal(venireRows.length, 6, 'Venire must show every singular and plural form');
-  assert.match(html, /<table\b[^>]*data-verb-kind="irregular"[^>]*>/);
-  venireRows.forEach(([,attrs,row],index) => {
-    const [person,word,stem,ending] = venire[index];
-    assert.ok(attrs.includes('data-venire-person="' + person + '"'));
-    assert.ok(attrs.includes('data-venire-form="' + word + '"'));
-    assert.equal(spanText(row, 'verb-stem'), stem, 'Venire needs its actual irregular stem');
-    assert.equal(spanText(row, 'verb-ending'), ending);
-    assert.ok(plain(row).includes(word));
-  });
+  assert.doesNotMatch(html, /data-venire-table|id="from-venire"|class="from-verb-form"/,
+    'The From sheet should not teach the unrelated verb to come');
+  assert.match(html, /reference=useful-phrases/, 'Link the corrected come material to useful phrases');
   assert.ok(library.renderReference('from-the').includes('data-from-builder'));
   assert.ok(library.renderReference('all').includes('data-reference="from-the"'));
   assert.equal(new URL(library.referenceHref('from-the'), 'https://example.invalid').searchParams.get('reference'), 'from-the');
   assert.equal(snapshot(), before, 'Rendering changed storage, source data or existing practice');
-  console.log('PASS From reference: seven da contractions; four indefinite spellings; all 24 gender/number/article/beginning states; exact apostrophes and phrases; persistent accessible panels; closed colour key and guide; six irregular venire forms; unchanged storage and source data.');
+  console.log('PASS From reference: seven da contractions; four indefinite spellings; all 24 gender/number/article/beginning states; exact apostrophes and phrases; persistent accessible panels; closed colour key and guide; useful phrases cross-link; no unrelated venire table; unchanged storage and source data.');
 }
 
 main().catch(error => { console.error(error); process.exitCode = 1; });
