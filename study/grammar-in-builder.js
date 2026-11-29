@@ -1,6 +1,6 @@
 /* Authored reference examples, separate from lesson records and saved progress.
  * The controls compare real grammatical choices, including unavailable forms. */
-import {escapeHTML as esc, grammarHTML, grammarLabel, italian, nounForm} from './grammar-reference-format.js?v=20261129patterns1';
+import {escapeHTML as esc, grammarHTML, grammarLabel, italian, nounForm} from './grammar-reference-format.js?v=20261129stable1';
 
 export const inBuilderDefaults = Object.freeze({gender:'feminine', number:'singular', type:'definite'});
 const choices = Object.freeze({
@@ -84,45 +84,87 @@ function operationNote(example) {
   return '<strong>Build “some”.</strong> This example starts with ' + italian('di') + ', not ' + italian('in') + '. Join it to the definite article to form the partitive article.';
 }
 
-function renderUnavailable(example) {
-  const alternative = getInExample({...example, type:'partitive'});
-  const singular = getInExample({...example, number:'singular'});
-  return '<div class="in-builder-example" data-article="indefinite"><div class="in-builder-scene">' + exampleDrawing(example) +
-    '<div><p class="in-builder-eyebrow">One or several?</p><p class="in-builder-situation">A/an has no plural form.</p><p class="in-builder-target">Your selection: ' + grammarLabel(example.gender) + ' · ' + grammarLabel('plural') + ' · ' + grammarLabel('indefinite') + '</p></div></div>' +
-    '<div class="in-builder-unavailable"><h4>Use a “some” expression for several things</h4><p>Italian ' + italian('un') + ' and ' + italian('una') + ' have no plural article form. A partitive article is one way to express “some” instead.</p>' +
-    '<div class="in-builder-comparison"><div><strong>One, with a/an</strong><p>' + examplePhrase(singular, false) + '</p><p class="learning-gloss">a ' + esc(singular.meaning) + '</p></div><div><strong>Several, with some</strong><p class="in-builder-alternative">' + examplePhrase(alternative) + '</p><p class="learning-gloss">' + esc(alternative.english) + '</p></div></div>' +
-    '<p>“Some” introduces a different article pattern. Open it to see how ' + italian(alternative.result) + ' is formed.</p><button type="button" data-in-show-partitive>Compare with some</button></div><p class="in-builder-noun-note">' + nounNote(example) + '</p></div>';
+function stateKey(selection) {
+  const example = normaliseInSelection(selection);
+  return [example.gender, example.number, example.type].join('-');
 }
 
-export function renderInExample(selection = {}) {
+function panelAttributes(example, active) {
+  return ' data-in-state="' + stateKey(example) + '" data-active="' + active + '" data-article="' + example.type +
+    '" data-supported="' + example.supported + '" aria-hidden="' + !active + '"' + (active ? '' : ' inert');
+}
+
+function allSelections() {
+  return choices.gender.flatMap(gender => choices.number.flatMap(number => choices.type.map(type => ({gender, number, type}))));
+}
+
+export function renderInExample(selection = {}, active = true) {
   const example = getInExample(selection);
-  if (!example.supported) return grammarHTML(renderUnavailable(example));
   const partitive = example.type === 'partitive';
   const indefinite = example.type === 'indefinite';
   const articleType = indefinite ? 'indefinite' : 'definite';
-  const articleExplanation = indefinite ? 'Use ' + italian(example.article) + ' for one ' + esc(example.meaning) + '.' : 'Choose ' + italian(example.article) + ' for this noun’s gender, number and starting sound.';
-  const operation = indefinite ? '<strong>Keep two words.</strong>' : '<strong>One written form.</strong>';
-  let pattern;
-  if (partitive && example.amount) {
-    pattern = 'Here, ' + italian(example.result) + ' means “some”, an unspecified amount. The noun stays singular. Switch to plural to compare “some” with several bags or baskets.';
-  } else if (partitive) {
-    const location = (example.gender === 'feminine' ? 'in alcune ' : 'in alcuni ') + example.noun;
-    pattern = '<strong>Plural “some” means several objects.</strong> Singular “some” uses an amount of pasta or bread in these examples.<br><strong>Adding location?</strong> Another way to say “in some ' + esc(example.meaning) + '” is ' + italian(location) + '. ' + italian(example.result + ' ' + example.noun) + ' means “some ' + esc(example.meaning) + '”, without “in”.';
-  } else if (indefinite) {
-    pattern = 'Keep the space: ' + italian(example.result) + '. To compare several things, select plural and follow the “some” pattern.';
-  } else {
+  const supported = example.supported;
+  const scene = '<div class="in-builder-scene">' + exampleDrawing(example) + '<div><p class="in-builder-eyebrow">' +
+    (supported ? partitive ? 'At the shops' : 'Where are the keys?' : 'One or several?') + '</p><p class="in-builder-situation">' +
+    esc(supported ? example.english : 'A/an has no plural form.') + '</p><p class="in-builder-target">' +
+    (supported ? grammarLabel(example.gender) + ' · ' + grammarLabel(example.number) + ' · ' + grammarLabel(example.type) :
+      '<button type="button" class="in-builder-some-action" data-in-show-partitive>Compare with some</button>') + '</p></div></div>';
+  const startWord = supported ? esc(example.base) : 'in';
+  const articleWord = supported ? esc(example.article) : 'No form';
+  const resultWord = supported ? esc(example.result) : 'No form';
+  const blocks = '<div class="in-builder-blocks" role="group" aria-label="' + esc(supported ? example.formula : 'A/an has no plural article form') + '">' +
+    '<article class="in-builder-block in-builder-place"><h4>Start</h4><p class="in-builder-word formation-base" lang="it">' + startWord +
+    '</p><p class="in-builder-block-help">' + (partitive ? 'Build “some”' : 'Place word') + '</p></article>' +
+    '<span class="in-builder-operator" aria-hidden="true">+</span>' +
+    '<article class="in-builder-block in-builder-article"><h4>Article</h4><p class="in-builder-word formation-article' + (supported ? '' : ' in-builder-word-message') +
+    '" lang="' + (supported ? 'it' : 'en-GB') + '">' + articleWord + '</p><p class="in-builder-block-help">' +
+    (supported ? grammarLabel(articleType) : 'No plural a/an') + '</p></article>' +
+    '<span class="in-builder-operator" aria-hidden="true">=</span>' +
+    '<article class="in-builder-block in-builder-joined"><h4>Result</h4><p class="in-builder-word formation-result' + (supported ? '' : ' in-builder-word-message') +
+    '" lang="' + (supported ? 'it' : 'en-GB') + '">' + resultWord + '</p><p class="in-builder-block-help">' +
+    (supported ? indefinite ? 'Keep separate' : 'Joined form' : 'Try “some”') + '</p></article></div>';
+  const phrase = supported ? examplePhrase(example) : '<span lang="en-GB">No plural a/an form</span>';
+  const sentence = supported ? '<span lang="it" class="learning-it">' + (partitive ? 'Compro ' : 'Le chiavi sono ') + '</span>' +
+    examplePhrase(example) + '<span lang="it" class="learning-it">.</span>' : '<span lang="en-GB">Choose “some” for several things.</span>';
+  const result = '<div class="in-builder-result"><div><p class="in-builder-eyebrow">Whole phrase</p><p class="in-builder-whole">' + phrase +
+    '</p><p class="learning-gloss" lang="en-GB">' + esc(supported ? example.english : 'A/an refers to one item.') +
+    '</p></div><div><p class="in-builder-eyebrow">Full sentence</p><p class="in-builder-sentence">' + sentence +
+    '</p><p class="learning-gloss" lang="en-GB">' + esc(supported ? example.situation : 'This selection has no sentence to build.') + '</p></div></div>';
+  return grammarHTML('<div class="in-builder-example"' + panelAttributes(example, active) + '>' + scene + blocks + result + '</div>');
+}
+
+export function renderInGuide(selection = {}, active = true) {
+  const example = getInExample(selection);
+  let content;
+  if (!example.supported) {
+    const alternative = getInExample({...example, type:'partitive'});
     const singular = getInExample({...example, number:'singular'});
-    const plural = getInExample({...example, number:'plural'});
-    pattern = '<strong>Compare number:</strong> ' + examplePhrase(singular) + ' → ' + examplePhrase(plural) + '. The article and noun ending change together.';
+    content = '<div class="in-builder-unavailable"><h4>Use a “some” expression for several things</h4><p>Italian ' + italian('un') + ' and ' + italian('una') +
+      ' have no plural article form. A partitive article is one way to express “some” instead.</p><div class="in-builder-comparison"><div><strong>One, with a/an</strong><p>' +
+      examplePhrase(singular, false) + '</p><p class="learning-gloss">a ' + esc(singular.meaning) + '</p></div><div><strong>Several, with some</strong><p class="in-builder-alternative">' +
+      examplePhrase(alternative) + '</p><p class="learning-gloss">' + esc(alternative.english) + '</p></div></div></div>';
+  } else {
+    const partitive = example.type === 'partitive';
+    const indefinite = example.type === 'indefinite';
+    let pattern;
+    if (partitive && example.amount) {
+      pattern = 'Here, ' + italian(example.result) + ' means “some”, an unspecified amount. The noun stays singular. Switch to plural to compare “some” with several bags or baskets.';
+    } else if (partitive) {
+      const location = (example.gender === 'feminine' ? 'in alcune ' : 'in alcuni ') + example.noun;
+      pattern = '<strong>Plural “some” means several objects.</strong> Singular “some” uses an amount of pasta or bread in these examples.<br><strong>Adding location?</strong> Another way to say “in some ' +
+        esc(example.meaning) + '” is ' + italian(location) + '. ' + italian(example.result + ' ' + example.noun) + ' means “some ' + esc(example.meaning) + '”, without “in”.';
+    } else if (indefinite) {
+      pattern = 'Keep the space: ' + italian(example.result) + '. To compare several things, select plural and follow the “some” pattern.';
+    } else {
+      const singular = getInExample({...example, number:'singular'});
+      const plural = getInExample({...example, number:'plural'});
+      pattern = '<strong>Compare number:</strong> ' + examplePhrase(singular) + ' → ' + examplePhrase(plural) + '. The article and noun ending change together.';
+    }
+    content = '<p class="in-builder-mode-note">' + operationNote(example) + '</p><p class="in-builder-guide-formula">' + italian(example.formula) +
+      '</p><p>' + (indefinite ? 'Use ' + italian(example.article) + ' for one ' + esc(example.meaning) + '.' : 'Choose ' + italian(example.article) + ' for this noun’s gender, number and starting sound.') +
+      '</p><p class="in-builder-pattern-note">' + pattern + '</p>';
   }
-  return grammarHTML('<div class="in-builder-example" data-article="' + example.type + '"><p class="in-builder-mode-note">' + operationNote(example) + '</p>' +
-    '<div class="in-builder-scene">' + exampleDrawing(example) + '<div><p class="in-builder-eyebrow">' + (partitive ? 'At the shops' : 'Where are the keys?') + '</p><p class="in-builder-situation">' + esc(example.situation) + '</p>' +
-    '<p class="in-builder-target">Build the phrase <strong>“' + esc(example.english) + '”</strong>.</p></div></div>' +
-    '<div class="in-builder-blocks" aria-label="Three parts of the phrase pattern"><article class="in-builder-block in-builder-place"><h4>' + (partitive ? 'The starting word' : 'The place word') + '</h4><p class="in-builder-word formation-base" lang="it">' + example.base + '</p><p>' + (partitive ? 'Start with ' + italian('di') + ' to build “some”.' : 'A <strong>preposition</strong>.<br>Here, it means “in”.') + '</p></article>' +
-    '<span class="in-builder-operator" aria-label="plus">+</span><article class="in-builder-block in-builder-article"><h4>' + (partitive ? 'The starting article' : 'The article') + '</h4><p class="in-builder-word formation-article" lang="it">' + esc(example.article) + '</p><p>' + grammarLabel(articleType) + '<br>' + grammarLabel(example.gender) + ' · ' + grammarLabel(example.number) + '</p><p>' + examplePhrase(example, false) + '<br>' + articleExplanation + '</p></article>' +
-    '<span class="in-builder-operator" aria-label="equals">=</span><article class="in-builder-block in-builder-joined"><h4>' + (partitive ? 'The partitive article' : indefinite ? 'Keep separate' : 'The joined form') + '</h4><p class="in-builder-word formation-result" lang="it">' + esc(example.result) + '</p><p>' + operation + '<br>' + italian(example.formula) + '</p></article></div>' +
-    '<div class="in-builder-result"><div><p class="in-builder-eyebrow">Use it together</p><p class="in-builder-whole">' + examplePhrase(example) + '</p><p class="learning-gloss" lang="en-GB">' + esc(example.english) + '</p></div><p class="in-builder-sentence"><span lang="it" class="learning-it">' + (partitive ? 'Compro ' : 'Le chiavi sono ') + '</span>' + examplePhrase(example) + '<span lang="it" class="learning-it">.</span></p></div>' +
-    '<p class="in-builder-pattern-note">' + pattern + '</p><p class="in-builder-noun-note">' + nounNote(example) + '</p></div>');
+  return grammarHTML('<div class="in-builder-guide-panel"' + panelAttributes(example, active) + '>' + content + '<p class="in-builder-noun-note">' + nounNote(example) + '</p></div>');
 }
 
 function controlGroup(key, title, label, options) {
@@ -132,10 +174,15 @@ function controlGroup(key, title, label, options) {
 }
 
 export function renderInBuilder() {
+  const defaults = stateKey(inBuilderDefaults);
+  const selections = allSelections();
   return '<section class="reference-section in-builder-section" aria-labelledby="in-builder-title"><h3 id="in-builder-title">Three building blocks</h3><p>Change one setting and compare the words, endings and meaning.</p>' +
     '<div class="in-builder" data-in-builder><div class="in-builder-toolbar"><p class="in-builder-eyebrow">Worked example</p><button type="button" class="in-builder-reset" data-in-reset>Reset example</button></div>' +
     '<div class="in-builder-controls">' + controlGroup('gender', 'Gender', 'Choose grammatical gender', [['feminine','Feminine'],['masculine','Masculine']]) + controlGroup('number', 'Number', 'Choose grammatical number', [['singular','Singular'],['plural','Plural']]) + controlGroup('type', 'Article type', 'Choose article type', [['definite','Definite','the'],['indefinite','Indefinite','a / an'],['partitive','Partitive','some']]) + '</div>' +
-    '<div class="in-builder-change-note" data-in-change hidden></div><div data-in-example>' + renderInExample() + '</div><p class="sr" data-in-announcement role="status" aria-live="polite" aria-atomic="true"></p>' +
+    '<div class="in-builder-stage" data-in-example>' + selections.map(selection => renderInExample(selection, stateKey(selection) === defaults)).join('') + '</div>' +
+    '<p class="sr" data-in-announcement role="status" aria-live="polite" aria-atomic="true"></p>' +
+    '<details class="in-builder-guide"><summary>Why this form?</summary><div data-in-guides>' + selections.map(selection => renderInGuide(selection, stateKey(selection) === defaults)).join('') + '</div></details>' +
+    '<details class="in-builder-comparison-details"><summary>Compare with previous example</summary><p data-in-compare-hint>Change a setting to compare your previous and current examples.</p><div class="in-builder-change-note" data-in-change hidden></div></details>' +
     '<details class="in-builder-practice"><summary><span><strong>Your turn</strong><span>Practise “in the” with a new noun</span></span></summary><div class="in-builder-practice-body"><p class="in-builder-practice-prompt">Build <strong>“in the house”</strong>.</p><p>For this exercise, combine ' + italian('in') + ' with ' + italian('la casa') + ' (“the house”). Keep the definite article.</p>' +
     '<form data-in-practice novalidate><label for="in-builder-answer">Type the whole Italian phrase</label><p class="in-builder-answer-help" id="in-builder-answer-help">Use the joined form and the noun. The joined form on its own is also accepted.</p><div class="in-builder-answer-row"><input id="in-builder-answer" name="phrase" type="text" lang="it" autocomplete="off" autocapitalize="none" spellcheck="false" aria-describedby="in-builder-answer-help"><button type="submit" class="primary">Check answer</button></div>' +
     '<div class="in-builder-feedback" data-in-feedback role="status" aria-live="polite" aria-atomic="true" hidden></div></form></div></details></div><p class="in-builder-caution"><strong>Check the Italian phrase first.</strong> When it uses ' + italian('in') + ' and a definite article, join them. English “the” does not always need an Italian article: ' + italian('in cucina') + ' already means “in the kitchen”.</p></section>';
@@ -159,16 +206,23 @@ function widgetSelection(widget) {
 function updateWidget(widget, selection, change, reset = false) {
   const previous = getInExample(widgetSelection(widget));
   const example = getInExample(selection);
-  for (const key of Object.keys(choices)) {
-    for (const button of widget.querySelectorAll('[data-in-' + key + ']')) button.setAttribute('aria-pressed', String(button.getAttribute('data-in-' + key) === example[key]));
+  const key = stateKey(example);
+  for (const dimension of Object.keys(choices)) {
+    for (const button of widget.querySelectorAll('[data-in-' + dimension + ']')) button.setAttribute('aria-pressed', String(button.getAttribute('data-in-' + dimension) === example[dimension]));
   }
-  widget.querySelector('[data-in-example]').innerHTML = renderInExample(example);
+  // Every panel stays mounted and sizes the same grid rows. Only visibility and
+  // accessibility state change, so the construction and sentence never reflow.
+  for (const panel of widget.querySelectorAll('[data-in-state]')) {
+    const active = panel.dataset.inState === key;
+    panel.dataset.active = String(active);
+    panel.setAttribute('aria-hidden', String(!active));
+    panel.toggleAttribute('inert', !active);
+  }
   const changeNote = widget.querySelector('[data-in-change]');
   changeNote.hidden = reset;
+  widget.querySelector('[data-in-compare-hint]').hidden = !reset;
   changeNote.innerHTML = reset ? '' : grammarHTML('<strong>' + esc(change) + ' changed.</strong><div class="in-builder-change-pair"><div><span>Previous example</span><p>' + examplePhrase(previous) + '</p>' + (previous.supported ? '<small>' + esc(previous.english) + '</small>' : '') + '</div><div><span>Current example</span><p>' + examplePhrase(example) + '</p>' + (example.supported ? '<small>' + esc(example.english) + '</small>' : '') + '</div></div>');
-  // Preserve the practice node and draft. Its explicit target stays in + la casa.
-  const practice = widget.querySelector('.in-builder-practice');
-  practice.hidden = !example.supported;
+  // The fixed in + la casa practice and its draft remain visible and untouched.
   widget.querySelector('[data-in-announcement]').textContent = (reset ? 'Example reset. ' : change + ' changed. ') + example.gender + ', ' + example.number + ', ' + example.type + '. ' + (example.supported ? example.formula + '. ' + example.result + ' ' + example.noun + '. ' + example.english + '.' : 'A/an has no plural form. Choose Compare with some for an alternative.') + (example.amount ? ' This example uses an amount of ' + example.meaning + '.' : '');
 }
 
@@ -182,7 +236,7 @@ export function bindInBuilder(root, signal) {
     const selection = widgetSelection(widget);
     if (button.hasAttribute('data-in-show-partitive')) {
       updateWidget(widget, {...selection, type:'partitive'}, 'Article type');
-      widget.querySelector('[data-in-type="partitive"]').focus();
+      widget.querySelector('[data-in-type="partitive"]').focus({preventScroll:true});
       return;
     }
     const key = Object.keys(choices).find(option => button.hasAttribute('data-in-' + option));

@@ -72,3 +72,15 @@ Grammar sources reviewed for this extension:
 - [Accademia della Crusca: preposition plus partitive](https://accademiadellacrusca.it/it/consulenza/la-sequenza-preposizione--articolo-partitivo-si-pu-usare-emin-dei-casiem-e-in-quali/723): usage and register; avoid teaching a blanket ban on `in dei` or `in delle`.
 
 The focused pure validator checks all 12 combinations. The existing browser gate exercises those combinations in both light and dark themes at desktop and mobile widths, including keyboard controls, consistent colours, draft retention, unavailable-state recovery, reset and unchanged saved practice data. Production publication still requires Will's approval of the preview.
+
+## Position stability update: 29 November 2026
+
+Will found it uncomfortable to follow the construction and sentence when changing examples. The prior/current comparison appeared above the model, each switch replaced the model subtree, and the unavailable plural-indefinite state used a different structure. These changes caused the main content to move.
+
+The preview now mounts all 12 authored states once. Their scene, construction and result occupy three shared CSS grid rows. Inactive panels retain intrinsic sizing through `visibility:hidden`, and use `inert` plus `aria-hidden` to exclude their controls and text from interaction and assistive reading. The structural state wrappers have no independent accessibility role. There are no fixed pixel heights, clipped sentences, fades or slide transitions.
+
+The three construction tiles are compact and remain in one row on mobile. Each state uses the same label and word positions. Both unavailable states retain the same three tiles and result area with explicit English messages; they do not generate an Italian plural indefinite article. Compare with some transfers focus using `preventScroll:true`.
+
+The complete rules are retained under a default-collapsed Why this form? disclosure below the construction and sentence. Previous/current comparison is also below the core in its own collapsed disclosure. The single in + la casa practice stays visible in every state, retaining its draft and disclosure state. This supersedes the earlier temporary hiding of practice for unsupported combinations.
+
+The browser gate verifies stable construction, result, word and sentence coordinates across the first change, all 12 states, revisits and reset. It also checks stable viewport scroll for visible controls, original panel identities, accessible active/inactive state and unchanged saved practice data.

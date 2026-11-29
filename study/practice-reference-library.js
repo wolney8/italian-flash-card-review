@@ -3,10 +3,10 @@
 import {renderComparison} from './present-conjugation-comparison.js?v=20261126references1';
 import './articles-guide-data.js';
 import {escapeHTML as esc, grammarText, grammarLabel, grammarHTML, italian, nounForm,
-  unchangedNoun, formation, grammarLegend} from './grammar-reference-format.js?v=20261129patterns1';
+  unchangedNoun, formation, grammarLegend} from './grammar-reference-format.js?v=20261129stable1';
 import {articleMeanings, articleCombinations, inUsage, nounPatterns, nounExceptions,
-  unchangedNouns, nounSpelling, articleNouns, grammarSources} from './grammar-reference-data.js?v=20261129patterns1';
-import {renderInBuilder} from './grammar-in-builder.js?v=20261129patterns1';
+  unchangedNouns, nounSpelling, articleNouns, grammarSources} from './grammar-reference-data.js?v=20261129stable1';
+import {renderInBuilder} from './grammar-in-builder.js?v=20261129stable1';
 
 function table(headings, records, italianColumns = [], caption = 'Quick reference') {
   return '<div class="table-wrap reference-table-scroll" tabindex="0" role="region" aria-label="' + esc(caption) + '"><table class="reference-rule-table"><caption class="grammar-table-caption">' + esc(caption) + '</caption><thead><tr>' +

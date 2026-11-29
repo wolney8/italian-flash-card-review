@@ -38,24 +38,27 @@ async function main() {
     for (const key of ['gender','number','type']) assert.equal(example[key], record[key]);
     const html = builder.renderInExample(input);
     assert.doesNotMatch(html, /\b(?:undefined|NaN|null)\b/);
+    assert.equal((html.match(/<article class="in-builder-block /g) || []).length, 3, 'Every state retains three tile positions');
     if (record.supported === false) {
       assert.equal(example.supported, false);
       for (const key of ['base','article','result']) assert.equal(example[key], null);
       assert.ok(plain(html).includes('A/an has no plural form'));
       assert.match(html, /data-in-show-partitive/);
+      assert.ok(plain(html).includes('No plural a/an form'));
       continue;
     }
     assert.equal(example.supported, true);
     for (const key of ['base','article','result','noun','ending','english']) assert.equal(example[key], record[key]);
     assert.equal(example.formula, record.base + ' + ' + record.article + ' = ' + record.result);
-    assert.equal((html.match(/<article class="in-builder-block /g) || []).length, 3);
-    assert.ok(plain(html).includes(example.formula));
+    assert.ok(html.includes('aria-label="' + example.formula + '"'), 'The construction needs an accessible formula');
+    const guide = builder.renderInGuide(input);
+    assert.ok(plain(guide).includes(example.formula), 'The full explanation must retain the formula');
     assert.ok(plain(html).includes(record.result + ' ' + record.noun));
     assert.match(html, new RegExp('<span class="noun-stem">' + record.stem + '</span><span class="noun-ending">' + record.ending + '</span>'));
     assert.match(html, /aria-hidden="true" focusable="false"/);
     if (record.type === 'partitive') {
       assert.equal(example.base, 'di', 'Some is formed with di, not in');
-      assert.doesNotMatch(plain(html), /in\s*\+\s*de(?:i|lle)\s*=/i);
+      assert.doesNotMatch(plain(html + guide), /in\s*\+\s*de(?:i|lle)\s*=/i);
     }
   }
   assert.equal(builder.getInExample().result, 'nella');
@@ -94,6 +97,21 @@ async function main() {
   }
 
   const html = builder.renderInBuilder();
+  const panels = [...html.matchAll(/<div\b[^>]*class="[^"]*\bin-builder-example\b[^"]*"[^>]*>/g)].map(match => match[0]);
+  assert.equal(panels.length, 12, 'All examples must exist before the learner changes a setting');
+  assert.equal(panels.filter(panel => /data-active="true"/.test(panel)).length, 1);
+  for (const panel of panels) {
+    const active = /data-active="true"/.test(panel);
+    assert.match(panel, new RegExp('aria-hidden="' + !active + '"'));
+    assert.equal(/(?:^|\s)inert(?:[\s=>]|$)/.test(panel), !active, 'Inactive examples must not accept focus');
+    assert.doesNotMatch(panel, /(?:^|\s)hidden(?:[\s=>]|$)/, 'Inactive panels must keep their layout space');
+  }
+  for (const name of ['in-builder-guide', 'in-builder-comparison-details']) {
+    const disclosure = html.match(new RegExp('<details\\b[^>]*class="' + name + '"[^>]*>'))?.[0];
+    assert.ok(disclosure, 'Missing optional explanation: ' + name);
+    assert.doesNotMatch(disclosure, /\bopen\b/, 'Explanation should start collapsed');
+  }
+  assert.equal((html.match(/class="in-builder-guide-panel"/g) || []).length, 12);
   assert.match(html, /<details class="in-builder-practice">/);
   assert.match(html, /<form data-in-practice novalidate>/);
   assert.match(html, /Type the whole Italian phrase/);
@@ -110,7 +128,7 @@ async function main() {
     if (id === 'in-the') assert.match(rendered, /data-in-builder/);
   }
   assert.equal(snapshot(), before, 'Rendering changed source data');
-  console.log('PASS Reference learning: closed colour keys; all 12 gender/number/type combinations; correct partitive formation and unsupported indefinite plurals; full and partial answers; strict correction for article/number mistakes; optional unscored practice; unchanged source data.');
+  console.log('PASS Reference learning: closed colour keys; all 12 gender/number/type combinations in persistent panels; collapsed explanations; correct partitive formation and unsupported indefinite plurals; full and partial answers; strict correction for article/number mistakes; optional unscored practice; unchanged source data.');
 }
 
 main().catch(error => { console.error(error); process.exitCode = 1; });
