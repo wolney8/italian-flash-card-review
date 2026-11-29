@@ -92,7 +92,7 @@ def sidebar_consistency(page):
     links = page.locator('#reference-links')
     expect(links).to_be_visible()
     assert links.get_attribute('aria-label') == 'Reference sheets'
-    for reference in ['all', 'verb-endings', 'verb-forms', 'articles', 'in-the', 'noun-endings', 'sounds']:
+    for reference in ['all', 'verb-endings', 'verb-forms', 'articles', 'in-the', 'from-the', 'noun-endings', 'sounds']:
         link = links.locator('[data-reference="' + reference + '"]')
         expect(link).to_be_visible()
         target = parse_qs(urlsplit(link.get_attribute('href')).query)
@@ -136,6 +136,8 @@ def check_grammar_reference(page, reference, ending_colours):
     expect(key).to_have_attribute('open', '')
     if reference == 'in-the':
         assert body.locator('.in-builder-practice').get_attribute('open') is None, 'Guided practice should be optional'
+    elif reference == 'from-the':
+        assert body.locator('.in-builder-guide').get_attribute('open') is None, 'The da explanation should start collapsed'
     assert body.locator('.gram .gram').count() == 0, 'Nested semantic labels'
     assert body.locator('[data-grammar-source] .gram').count() == 0, 'Source titles were recoloured'
     for theme in ['light', 'dark']:
@@ -155,6 +157,22 @@ def check_grammar_reference(page, reference, ending_colours):
         assert colour_check(body, '.noun-ending, .noun-spelling', '.noun-stem') == ending_colours[theme]
         if reference == 'in-the':
             check_in_builder(page)
+        elif reference == 'from-the':
+            check_from_builder(page)
+            venire = body.locator('[data-venire-table]')
+            expect(venire).to_have_attribute('data-verb-kind', 'irregular')
+            rows = venire.locator('tbody tr')
+            expect(rows).to_have_count(6)
+            for index, (word, stem, ending) in enumerate([
+                ('vengo','veng','o'), ('vieni','vien','i'), ('viene','vien','e'),
+                ('veniamo','ven','iamo'), ('venite','ven','ite'), ('vengono','veng','ono')
+            ]):
+                expect(rows.nth(index)).to_be_visible()
+                expect(rows.nth(index)).to_have_attribute('data-venire-form', word)
+                expect(rows.nth(index).locator('.from-verb-form')).to_have_text(word)
+                expect(rows.nth(index).locator('.verb-stem')).to_have_text(stem)
+                expect(rows.nth(index).locator('.verb-ending')).to_have_text(ending)
+            assert colour_check(venire) == ending_colours[theme]
         no_overflow(page)
     if reference in ['articles', 'in-the']:
         base = 'di' if reference == 'articles' else 'in'
@@ -169,6 +187,17 @@ def check_grammar_reference(page, reference, ending_colours):
             expect(body).to_contain_text('in uno zaino')
             expect(body).to_contain_text('nel Regno Unito')
             expect(body).to_contain_text('negli Stati Uniti')
+    elif reference == 'from-the':
+        table = body.locator('[data-from-definite-table]')
+        expect(table.locator('tbody tr')).to_have_count(7)
+        assert table.locator('.formation-equation .formation-result').all_text_contents() == ['dal','dallo','dall’','dalla','dai','dagli','dalle']
+        assert table.locator('.formation-article').all_text_contents() == ['il','lo','l’','la','i','gli','le']
+        assert table.locator('.formation-base').all_text_contents() == ['da'] * 7
+        table = body.locator('[data-from-indefinite-table]')
+        expect(table.locator('tbody tr')).to_have_count(4)
+        assert table.locator('.formation-article').all_text_contents() == ['un','uno','una','un’']
+        assert table.locator('.formation-equation .formation-result').all_text_contents() == ['da un','da uno','da una','da un’']
+        assert table.locator('.formation-base').all_text_contents() == ['da'] * 4
     else:
         changed = body.locator('.noun-form:not(.noun-unchanged)').evaluate_all("""elements => elements.map(element => ({
           word:element.textContent, ending:element.querySelector('.noun-ending').textContent,
@@ -380,6 +409,173 @@ def check_in_builder(page):
     no_overflow(page)
 
 
+def check_from_builder(page):
+    """All da constructions preserve the reading position and existing study state."""
+    body = page.locator('#practice-reference-body')
+    builder = body.locator('[data-from-builder]')
+    stage = builder.locator('[data-from-example]')
+    panels = stage.locator('.in-builder-example')
+    example = stage.locator('.in-builder-example[data-active=true]')
+    key = body.locator('.grammar-colour-key')
+    guide = builder.locator('.in-builder-guide')
+    state = page.evaluate("localStorage.getItem('italianDailyPractice.v1')")
+    expect(panels).to_have_count(24)
+    expect(builder.locator('form, input')).to_have_count(0)
+    originals = {panel.get_attribute('data-from-state'):panel for panel in panels.element_handles()}
+    assert len(originals) == 24
+    # Keep the explanation open while changing examples to exercise its persistent panels too.
+    if guide.get_attribute('open') is None:
+        guide.locator('summary').press('Enter')
+    expect(guide).to_have_attribute('open', '')
+
+    def chosen(dimension, value):
+        return builder.locator('[data-from-' + dimension + '="' + value + '"]')
+
+    def geometry_samples():
+        return builder.evaluate(r"""async widget => {
+          const stage=widget.querySelector('[data-from-example]');
+          const active=stage.querySelector('.in-builder-example[data-active="true"]');
+          const rect=element=>{
+            if(!element) throw new Error('A da construction position disappeared');
+            const box=element.getBoundingClientRect();
+            return {left:box.left+scrollX,top:box.top+scrollY,width:box.width,height:box.height};
+          };
+          const anchor=element=>{const {left,top}=rect(element);return {left,top}};
+          const read=()=>({scrollX,scrollY,
+            boxes:{stage:rect(stage),scene:rect(active.querySelector('.in-builder-scene')),
+              blocks:rect(active.querySelector('.in-builder-blocks')),result:rect(active.querySelector('.in-builder-result'))},
+            anchors:{...Object.fromEntries(Array.from(active.querySelectorAll('.in-builder-word')).map((word,i)=>['word'+i,anchor(word)])),
+              whole:anchor(active.querySelector('.in-builder-whole')),sentence:anchor(active.querySelector('.in-builder-sentence'))}
+          });
+          const samples=[read()];
+          for(let frame=0;frame<2;frame++) {
+            await new Promise(resolve=>requestAnimationFrame(resolve));
+            samples.push(read());
+          }
+          return samples;
+        }""")
+
+    page.evaluate('document.fonts.ready')
+    builder.evaluate("element => window.scrollTo({top:element.getBoundingClientRect().top+scrollY-16,behavior:'instant'})")
+    baseline = geometry_samples()[-1]
+    assert len(baseline['anchors']) == 5
+
+    def stable_geometry():
+        for current in geometry_samples():
+            for coordinate in ['scrollX','scrollY']:
+                assert abs(current[coordinate]-baseline[coordinate]) <= 2, ('A da setting scrolled the viewport', coordinate, baseline, current)
+            for group in ['boxes','anchors']:
+                assert current[group].keys() == baseline[group].keys()
+                for name, expected in baseline[group].items():
+                    for coordinate, value in expected.items():
+                        assert abs(current[group][name][coordinate]-value) <= 2, ('Da layout moved', group, name, coordinate, value, current[group][name][coordinate])
+
+    def preserved():
+        expect(key).to_have_attribute('open', '')
+        expect(guide).to_have_attribute('open', '')
+        assert page.evaluate("localStorage.getItem('italianDailyPractice.v1')") == state, 'Da reference changed saved study progress'
+        expect(example).to_have_count(1)
+        states = panels.evaluate_all("elements => elements.map(element => ({active:element.dataset.active,aria:element.getAttribute('aria-hidden'),inert:element.inert,hidden:element.hasAttribute('hidden'),visibility:getComputedStyle(element).visibility}))")
+        assert sum(row['active'] == 'true' for row in states) == 1
+        assert sum(row['inert'] for row in states) == 23
+        for row in states:
+            active = row['active'] == 'true'
+            assert row['aria'] == ('false' if active else 'true') and row['inert'] != active
+            assert not row['hidden'] and row['visibility'] == ('visible' if active else 'hidden')
+        current_key = example.get_attribute('data-from-state')
+        assert originals[current_key].evaluate('element => element.isConnected && element === document.querySelector("[data-from-example] .in-builder-example[data-active=true]")'), 'A da example was replaced instead of retained'
+        expect(guide.locator('.in-builder-guide-panel')).to_have_count(24)
+        expect(guide.locator('.in-builder-guide-panel[data-active=true]')).to_have_count(1)
+        expect(guide.locator('.in-builder-guide-panel[inert]')).to_have_count(23)
+        expect(guide.locator('.in-builder-guide-panel[data-active=true]')).to_have_attribute('data-from-state', current_key)
+        no_overflow(page)
+
+    def activate(control, keyboard=False):
+        box = control.bounding_box()
+        assert box and box['y'] >= 0 and box['y']+box['height'] <= page.evaluate('innerHeight')+1, 'The tested da control must already be in view'
+        if keyboard:
+            control.press('Enter')
+        else:
+            control.click()
+        stable_geometry()
+        preserved()
+
+    def select(gender, number, article_type, beginning):
+        for dimension, value in [('gender',gender),('number',number),('type',article_type),('beginning',beginning)]:
+            button = chosen(dimension, value)
+            if button.get_attribute('aria-pressed') != 'true':
+                activate(button)
+            expect(button).to_have_attribute('aria-pressed', 'true')
+            expect(builder.locator('[data-from-' + dimension + '][aria-pressed=true]')).to_have_count(1)
+
+    defaults = [('gender','masculine'),('number','singular'),('type','definite'),('beginning','consonant')]
+    for dimension, value in defaults:
+        expect(chosen(dimension, value)).to_have_attribute('aria-pressed', 'true')
+    expect(example.locator('.in-builder-whole')).to_have_text('dal ristorante')
+    activate(chosen('beginning', 'special'), keyboard=True)
+    expect(example.locator('.in-builder-whole')).to_have_text('dallo studente')
+    cases = [
+        ('masculine','singular','definite','consonant','il','dal','ristorante','e','dal ristorante'),
+        ('masculine','singular','definite','special','lo','dallo','studente','e','dallo studente'),
+        ('masculine','singular','definite','vowel','l’','dall’','ospedale','e','dall’ospedale'),
+        ('feminine','singular','definite','consonant','la','dalla','scuola','a','dalla scuola'),
+        ('feminine','singular','definite','special','la','dalla','studentessa','a','dalla studentessa'),
+        ('feminine','singular','definite','vowel','l’','dall’','azienda','a','dall’azienda'),
+        ('masculine','plural','definite','consonant','i','dai','ristoranti','i','dai ristoranti'),
+        ('masculine','plural','definite','special','gli','dagli','studenti','i','dagli studenti'),
+        ('masculine','plural','definite','vowel','gli','dagli','ospedali','i','dagli ospedali'),
+        ('feminine','plural','definite','consonant','le','dalle','scuole','e','dalle scuole'),
+        ('feminine','plural','definite','special','le','dalle','studentesse','e','dalle studentesse'),
+        ('feminine','plural','definite','vowel','le','dalle','aziende','e','dalle aziende'),
+        ('masculine','singular','indefinite','consonant','un','da un','ristorante','e','da un ristorante'),
+        ('masculine','singular','indefinite','special','uno','da uno','studente','e','da uno studente'),
+        ('masculine','singular','indefinite','vowel','un','da un','ospedale','e','da un ospedale'),
+        ('feminine','singular','indefinite','consonant','una','da una','scuola','a','da una scuola'),
+        ('feminine','singular','indefinite','special','una','da una','studentessa','a','da una studentessa'),
+        ('feminine','singular','indefinite','vowel','un’','da un’','azienda','a','da un’azienda'),
+        ('masculine','plural','indefinite','consonant',None,None,None,None,None),
+        ('masculine','plural','indefinite','special',None,None,None,None,None),
+        ('masculine','plural','indefinite','vowel',None,None,None,None,None),
+        ('feminine','plural','indefinite','consonant',None,None,None,None,None),
+        ('feminine','plural','indefinite','special',None,None,None,None,None),
+        ('feminine','plural','indefinite','vowel',None,None,None,None,None)
+    ]
+    assert len({row[:4] for row in cases}) == 24
+    for gender, number, article_type, beginning, article, result, noun, ending, phrase in cases:
+        select(gender, number, article_type, beginning)
+        if result is None:
+            expect(example).to_contain_text('A/an has no plural form')
+            expect(example.locator('.in-builder-whole')).to_have_text('No plural a/an form')
+            expect(example.locator('.in-builder-blocks [lang=it]')).to_have_text('da')
+            activate(example.locator('[data-from-show-definite]'))
+            expect(chosen('type', 'definite')).to_have_attribute('aria-pressed', 'true')
+            expect(chosen('type', 'definite')).to_be_focused()
+            for dimension, value in [('gender',gender),('number',number),('beginning',beginning)]:
+                expect(chosen(dimension, value)).to_have_attribute('aria-pressed', 'true')
+        else:
+            expect(example.locator('.in-builder-article .in-builder-word')).to_have_text(article)
+            expect(example.locator('.in-builder-joined .in-builder-word')).to_have_text(result)
+            expect(example.locator('.in-builder-whole')).to_have_text(phrase)
+            expect(example.locator('.in-builder-whole .noun-form')).to_have_text(noun)
+            expect(example.locator('.in-builder-whole .noun-ending')).to_have_text(ending)
+            expect(example.locator('.in-builder-sentence')).to_have_text('Ricevo un messaggio ' + phrase + '.')
+            expect(example.locator('.in-builder-blocks')).to_have_attribute('aria-label', 'da + ' + article + ' = ' + result)
+        stable_geometry()
+        preserved()
+    for gender, number, article_type, beginning, *_ in reversed(cases):
+        select(gender, number, article_type, beginning)
+        stable_geometry()
+        preserved()
+    activate(builder.locator('[data-from-reset]'))
+    for _ in range(3):
+        activate(chosen('beginning', 'vowel'))
+        activate(chosen('beginning', 'consonant'))
+    activate(builder.locator('[data-from-reset]'))
+    for dimension, value in defaults:
+        expect(chosen(dimension, value)).to_have_attribute('aria-pressed', 'true')
+    expect(example.locator('.in-builder-whole')).to_have_text('dal ristorante')
+
+
 def check_practice(page, base, width):
     page.goto(base + '/?page=daily-practice', wait_until='domcontentloaded', timeout=60000)
     page.locator('#exercise .panel').wait_for(timeout=60000)
@@ -398,7 +594,7 @@ def check_practice(page, base, width):
     state = page.evaluate("localStorage.getItem('italianDailyPractice.v1')")
 
     open_reference(page, 'all')
-    for reference in ['verb-endings', 'verb-forms', 'articles', 'in-the', 'noun-endings', 'sounds']:
+    for reference in ['verb-endings', 'verb-forms', 'articles', 'in-the', 'from-the', 'noun-endings', 'sounds']:
         card = page.locator('#practice-reference-body .practice-reference-card[data-reference="' + reference + '"]')
         expect(card).to_be_visible()
         assert card.get_attribute('href') == page.locator('#reference-links [data-reference="' + reference + '"]').get_attribute('href')
@@ -446,6 +642,7 @@ def check_practice(page, base, width):
     check_grammar_reference(page, 'articles', {'light':light, 'dark':dark})
     expect(page.locator('#practice-reference-body')).to_contain_text('il libro')
     check_grammar_reference(page, 'in-the', {'light':light, 'dark':dark})
+    check_grammar_reference(page, 'from-the', {'light':light, 'dark':dark})
     check_grammar_reference(page, 'noun-endings', {'light':light, 'dark':dark})
     page.locator('[data-reference-return]').click()
     assert page.evaluate("localStorage.getItem('italianDailyPractice.v1')") == checked
@@ -473,7 +670,7 @@ def check_practice(page, base, width):
     expect(page.locator('#practice-reference-view')).to_be_visible(timeout=60000)
     six_person_comparison(page.locator('#practice-reference-body'))
     no_overflow(page)
-    for reference in ['in-the', 'noun-endings']:
+    for reference in ['in-the', 'from-the', 'noun-endings']:
         page.goto(base + '/?page=today&tab=practice&reference=' + reference, wait_until='domcontentloaded')
         expect(page.locator('#practice-reference-body .grammar-colour-key')).to_be_visible(timeout=60000)
         assert query(page).get('reference') == reference
@@ -529,6 +726,6 @@ try:
             assert not errors, 'Page errors: ' + json.dumps(errors)
             context.close()
         browser.close()
-        print('PASS Six reference sheets, collapsed colour keys, all 12 persistent grammar panels, stable geometry and scroll, retained drafts and feedback, article/in formation, noun endings, light/dark contrast, all six verb forms, preserved drafts/results and mobile layout')
+        print('PASS Seven reference sheets, collapsed colour keys, 12 in and 24 da persistent panels, stable geometry and scroll, retained drafts and feedback, article/in/da formation, noun endings, light/dark contrast, all six verb and venire forms, preserved drafts/results and mobile layout')
 finally:
     server.shutdown()
