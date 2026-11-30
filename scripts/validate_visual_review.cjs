@@ -220,6 +220,20 @@ async function main() {
       assert.equal(new Set(rounds.map(round=>JSON.stringify(round.articleReview.examples))).size,3,'Fixed contractions need varied full phrase examples: '+id);
     }
   }
+  assert.equal(Object.keys(review.ARTICLE_RECALL_NOUN_FORMS).length,18,'Each plural-recall noun needs authored coloured parts');
+  for(const rounds of variants) {
+    const recall=rounds.find(round=>round.id==='singular-to-plural');
+    const html=recall.rowReview.join('');
+    assert.equal((html.match(/class="noun-stem"/g)||[]).length,12);
+    assert.equal((html.match(/class="noun-ending"/g)||[]).length,12,'Both singular and plural endings should remain visible');
+    for(const tile of recall.tiles)assert.ok(plain(html).includes(tile.text+' → '+tile.answerText));
+  }
+  const recallNoun=noun=>review.renderArticleRowReview({articleReview:{rows:[{entries:[
+    review.articleNounReview(noun,{number:'plural',sourceNumber:'singular',articleType:'definite'})
+  ]}]}},0);
+  assert.match(recallNoun('albergo'),/<span class="noun-stem">alberg<\/span><span class="noun-spelling">h<\/span><span class="noun-ending">i<\/span>/);
+  assert.match(recallNoun('amica'),/<span class="noun-stem">amic<\/span><span class="noun-spelling">h<\/span><span class="noun-ending">e<\/span>/);
+  assert.doesNotMatch(recallNoun('amico'),/class="noun-spelling"/,'Amici must not acquire a spelling-support h');
   assert.deepEqual(factory.createArticleRounds(),variants[0]);
   assert.deepEqual(factory.createArticleRounds(3),variants[0]);
   const isolated=factory.createArticleRounds(0);
