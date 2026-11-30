@@ -269,10 +269,46 @@ def check_score_and_restore(page, base):
 
 def review_contrast(page):
     values=page.locator('.visual-row-review .gram, .visual-row-review .visual-start, #visual-result-detail .gram').evaluate_all(r"""elements=>{
-      const rgba=text=>(text.match(/[\d.]+/g)||[]).map(Number);
+      // Computed colour-mix() values can use unit sRGB channels rather than 0–255 RGB.
+      // Normalise both serialisations before compositing; alpha remains on the 0–1 scale.
+      const rgba=text=>{
+        text=String(text).trim();
+        if(text==='transparent')return [0,0,0,0];
+        const srgb=text.match(/^color\(\s*srgb\s+([^)]*)\)$/i);
+        const match=srgb || text.match(/^rgba?\(([^)]*)\)$/i);
+        if(!match)throw new Error('Unsupported computed colour: '+text);
+        const parts=match[1].replace(/,/g,' ').replace(/\//g,' ').trim().split(/\s+/);
+        if(parts.length<3 || parts.length>4)throw new Error('Invalid computed colour: '+text);
+        const component=(token,scale,maximum)=>{
+          const percent=token.endsWith('%');
+          const value=Number(percent?token.slice(0,-1):token);
+          if(!Number.isFinite(value))throw new Error('Invalid colour channel: '+token);
+          return Math.max(0,Math.min(maximum,value*(percent?maximum/100:scale)));
+        };
+        return [...parts.slice(0,3).map(token=>component(token,srgb?255:1,255)),
+          parts.length===4?component(parts[3],1,1):1];
+      };
       const blend=(fg,bg)=>fg.slice(0,3).map((value,index)=>value*(fg[3]??1)+bg[index]*(1-(fg[3]??1)));
       const luminance=rgb=>rgb.map(value=>{const c=value/255;return c<=.04045?c/12.92:((c+.055)/1.055)**2.4;})
         .reduce((sum,value,index)=>sum+value*[.2126,.7152,.0722][index],0);
+      const colourCases=[
+        ['rgb(255, 128, 0)',[255,128,0,1]],
+        ['rgba(255, 128, 0, 0.25)',[255,128,0,.25]],
+        ['rgb(100% 50% 0% / 25%)',[255,127.5,0,.25]],
+        ['color(srgb 1 0.5 0 / 0.25)',[255,127.5,0,.25]],
+        ['color(srgb .2 .4 .6)',[51,102,153,1]],
+        ['color(srgb 1e-1 0 1 / 50%)',[25.5,0,255,.5]],
+        ['transparent',[0,0,0,0]]
+      ];
+      for(const [input,expected] of colourCases){
+        const actual=rgba(input);
+        if(actual.some((value,index)=>Math.abs(value-expected[index])>1e-9))
+          throw new Error('Colour normalisation failed: '+input+' → '+actual);
+      }
+      const whiteRGB=luminance(rgba('rgb(255, 255, 255)').slice(0,3));
+      const whiteSRGB=luminance(rgba('color(srgb 1 1 1)').slice(0,3));
+      if(Math.abs(whiteRGB-1)>1e-9 || Math.abs(whiteSRGB-whiteRGB)>1e-9)
+        throw new Error('RGB and sRGB luminance must use the same channel scale');
       const vars={masc:'masculine',fem:'feminine',sing:'singular',plur:'plural',definite:'definite',indefinite:'indefinite',partitive:'partitive'};
       return elements.filter(element=>element.getClientRects().length).map(element=>{
         let background=[255,255,255],ancestors=[];
