@@ -1,0 +1,56 @@
+/* The four source columns remain together; only this table scrolls on a phone. */
+.course-practice .numbers-reference { min-width:0; }
+.course-practice .numbers-intro { max-width:74ch; margin:0 0 24px; font-size:1rem; line-height:1.65; }
+.course-practice .number-key-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px 24px; }
+.course-practice .number-key-grid p { margin:0; }
+.course-practice .number-key-grid strong,.course-practice .number-key-grid p > span { display:block; }
+.course-practice .number-key-formality { margin:16px 0 0; }
+.course-practice .numbers-reference .number-word[lang=it] { color:var(--ink); font-style:italic; font-weight:600; }
+.course-practice .numbers-reference .number-join { color:var(--grammar-stem); font-weight:700; text-decoration:underline; text-underline-offset:.16em; }
+.course-practice .numbers-reference .number-accent { color:var(--semantic-masculine); font-weight:700; text-decoration:underline; text-underline-offset:.16em; }
+.course-practice .numbers-reference .number-hundred { color:var(--accent); font-weight:700; }
+.course-practice .numbers-reference .number-thousand { color:var(--grammar-ending); font-weight:700; }
+.course-practice .number-table-scroll { max-width:100%; overflow-x:auto; border:1px solid var(--line); border-radius:14px; background:var(--paper); }
+.course-practice .number-table-scroll:focus-visible { outline:3px solid var(--editorial-focus,var(--green)); outline-offset:3px; }
+.course-practice .number-reference-table { width:100%; min-width:760px; margin:0; border-collapse:collapse; table-layout:fixed; font-size:1rem; }
+.course-practice .number-reference-table caption { padding:18px 16px; color:var(--ink); text-align:left; font-size:1.125rem; font-weight:600; line-height:1.5; }
+.course-practice .number-reference-table caption > span { display:block; color:var(--muted); font-size:.875rem; font-weight:400; }
+.course-practice .number-reference-table :is(th,td) { width:25%; box-sizing:border-box; padding:14px 13px; vertical-align:top; text-align:left; border-bottom:1px solid var(--line); border-right:1px solid var(--line); }
+.course-practice .number-reference-table :is(th,td):last-child { border-right:0; }
+.course-practice .number-reference-table tbody tr:last-child td { border-bottom:0; }
+.course-practice .number-reference-table th { background:var(--paper2); color:var(--ink); font-weight:700; line-height:1.45; }
+.course-practice .number-reference-table th small { display:block; margin-top:4px; color:var(--muted); font-size:.875rem; font-weight:400; }
+.course-practice .number-reference-table tbody tr:nth-child(even) td { background:var(--paper2); }
+.course-practice .number-reference-table .number-value { display:block; margin-bottom:5px; color:var(--muted); font-size:.875rem; font-variant-numeric:tabular-nums; line-height:1.4; }
+.course-practice .number-reference-table .number-word { display:block; font-size:1.125rem; line-height:1.5; overflow-wrap:normal; }
+.course-practice .number-reference-table .reference-pronunciation { margin-top:8px; padding-top:6px; }
+.course-practice .number-reference-table .reference-pron-ipa { font-size:.875rem; }
+.course-practice .number-scroll-hint { display:none; margin:9px 0 20px; color:var(--muted); font-size:.875rem; line-height:1.5; }
+.course-practice .number-pattern-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; }
+.course-practice :is(.number-pattern-grid,.number-age-grid) > article { min-width:0; padding:18px; border:1px solid var(--line); border-radius:12px; background:var(--paper); }
+.course-practice :is(.number-pattern-grid,.number-age-grid) h4 { margin:0 0 12px; color:var(--ink); font-size:1rem; line-height:1.5; }
+.course-practice .number-pattern-grid p { margin:10px 0 0; font-size:1rem; line-height:1.65; }
+.course-practice .number-pattern-grid .number-equation { display:flex; flex-wrap:wrap; align-items:baseline; gap:.2em; margin:8px 0; color:var(--ink); font-size:1.125rem; font-style:italic; line-height:1.6; }
+.course-practice .number-equation .number-operator { color:var(--muted); font-style:normal; }
+.course-practice .number-equation del { color:var(--muted); text-decoration-thickness:2px; }
+.course-practice .number-age-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; }
+.course-practice .number-age-grid > article:last-child { grid-column:1 / -1; }
+.course-practice .number-age-grid p { margin:8px 0; font-size:1rem; line-height:1.6; }
+.course-practice .number-age-grid .number-age-register { margin:0 0 12px; font-size:.875rem; }
+.course-practice .number-age-grid .number-age-italian { font-size:1.25rem; }
+.course-practice .number-age-grid .number-age-literal { color:var(--muted); font-size:.875rem; }
+.course-practice .number-age-tip { max-width:76ch; margin:16px 0 0; font-size:1rem; line-height:1.65; }
+.course-practice .number-related-links { display:flex; flex-wrap:wrap; gap:12px 24px; margin:24px 0; font-size:1rem; line-height:1.5; }
+.course-practice .number-related-links a { text-underline-offset:.2em; }
+.course-practice .numbers-reference .grammar-sources li + li { margin-top:8px; }
+
+@media (max-width:950px) {
+  .course-practice .number-scroll-hint { display:block; }
+}
+@media (max-width:600px) {
+  .course-practice :is(.number-pattern-grid,.number-age-grid) { grid-template-columns:minmax(0,1fr); }
+  .course-practice .number-age-grid > article:last-child { grid-column:1; }
+  .course-practice :is(.number-pattern-grid,.number-age-grid) > article { padding:14px; }
+  .course-practice .number-key-grid { gap:12px 16px; }
+  .course-practice .number-related-links { flex-direction:column; gap:12px; }
+}

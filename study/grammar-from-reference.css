@@ -1,0 +1,63 @@
+/* The From sheet shares the established reference palette and table styles. */
+.course-practice .from-reference { min-width:0; }
+.course-practice .from-intro { margin:0 0 24px; max-width:76ch; font-size:1rem; line-height:1.7; }
+.course-practice .from-reference-section > p { max-width:80ch; line-height:1.65; }
+.course-practice .from-reference :is(.learning-it,.from-noun-phrase) { font-style:italic; }
+.course-practice .from-table-scroll { max-width:100%; }
+.course-practice .from-formation-table th[scope=row] { width:36%; }
+.course-practice .from-formation-table td:nth-child(2) { width:30%; }
+.course-practice .from-table-example { margin:0; line-height:1.5; }
+.course-practice .from-table-example + .from-table-example { margin-top:12px; }
+.course-practice .from-noun-phrase { white-space:nowrap; }
+.course-practice .from-indefinite-table .formation-article { color:var(--semantic-indefinite); }
+.course-practice .from-callout {
+  margin:18px 0; padding:14px 18px; border-left:3px solid var(--accent);
+  border-radius:0 8px 8px 0; background:var(--paper2); color:var(--ink); font-size:1rem; line-height:1.65;
+}
+.course-practice .from-callout > p { margin:0; }
+.course-practice .from-conversation-card > h4 { margin-bottom:4px; }
+.course-practice .from-card-pattern { margin:0 0 12px; font-size:1rem; }
+.course-practice .from-question-meaning { margin:0 0 14px; color:var(--muted); font-size:.94rem; }
+.course-practice .from-dialogue { margin:0; }
+.course-practice .from-dialogue > div + div { margin-top:14px; }
+.course-practice .from-dialogue dt { margin:0 0 4px; color:var(--muted); font-size:.875rem; line-height:1.5; }
+.course-practice .from-dialogue dd { margin:0; font-size:1.125rem; line-height:1.5; }
+.course-practice .from-dialogue-answer { padding-top:12px; border-top:1px solid var(--line); }
+.course-practice .from-dialogue .learning-gloss { display:block; margin-top:4px; color:var(--muted); font-size:.94rem; font-style:normal; }
+.course-practice .from-related-links { display:flex; flex-wrap:wrap; gap:8px 20px; margin:18px 0 0; font-size:1rem; line-height:1.6; }
+.course-practice .from-related-links a { text-underline-offset:.18em; }
+.course-practice .from-model { margin:10px 0; font-size:1.125rem; line-height:1.5; }
+.course-practice .from-model .learning-gloss { display:block; margin-top:5px; color:var(--muted); font-size:.94rem; font-style:normal; }
+.course-practice .from-usage-grid > article > p:last-child { line-height:1.65; }
+.course-practice .from-sources { margin-top:26px; }
+.course-practice .from-sources li + li { margin-top:8px; }
+
+/* All states share three rows, so a setting change does not shift the model. */
+.course-practice .from-builder [data-from-example] {
+  display:grid; grid-template-columns:minmax(0,1fr); grid-template-rows:auto auto auto;
+  align-items:start; gap:12px; min-width:0;
+}
+.course-practice .from-builder [data-from-guides] {
+  display:grid; grid-template-columns:minmax(0,1fr); min-width:0; padding:0 14px 14px;
+}
+.course-practice .from-builder .in-builder-controls { grid-template-columns:repeat(2,minmax(0,1fr)); }
+.course-practice .from-builder .in-builder-control-type { grid-column:auto; }
+.course-practice .from-builder .in-builder-control-type .in-builder-switch { grid-template-columns:repeat(2,minmax(0,1fr)); }
+.course-practice .from-builder .in-builder-control-beginning .in-builder-switch { grid-template-columns:repeat(3,minmax(0,1fr)); }
+.course-practice .from-builder-section > h3 { margin-bottom:8px; }
+.course-practice .from-builder-section > p:first-of-type { margin:0 0 16px; color:var(--muted); line-height:1.6; }
+.course-practice .from-noun-gloss { color:var(--muted); font-style:normal; font-weight:400; }
+.course-practice .from-builder [data-from-show-definite] {
+  min-height:44px; max-width:100%; margin-top:6px; padding:9px 12px;
+  border:1px solid var(--green); border-radius:8px; background:var(--paper); color:var(--ink);
+  font:inherit; font-size:1rem; font-weight:600; line-height:1.4; white-space:normal;
+}
+.course-practice .from-builder [data-from-show-definite]:hover { background:var(--paper2); }
+
+@media (max-width:600px) {
+  .course-practice .from-builder :is(.in-builder-control-type,.in-builder-control-beginning) { grid-column:1 / -1; }
+  .course-practice .from-builder .in-builder-control-type .in-builder-switch { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .course-practice .from-builder .in-builder-control-beginning .in-builder-switch { grid-template-columns:repeat(3,minmax(0,1fr)); }
+  .course-practice .from-callout { padding:12px 14px; }
+  .course-practice .from-related-links { flex-direction:column; gap:10px; }
+}

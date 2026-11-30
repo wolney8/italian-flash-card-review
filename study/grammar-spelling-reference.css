@@ -1,0 +1,85 @@
+/* The editable name uses a stable reading frame with its own scrollable list. */
+.course-practice .spelling-reference { min-width:0; }
+.course-practice .spelling-reference .grammar-section { margin-top:32px; }
+.course-practice .spelling-reference .grammar-section > h3 { margin:0 0 10px; }
+.course-practice .spelling-reference .grammar-section > p { margin:0 0 18px; line-height:1.65; }
+.course-practice .spelling-reference :is(.learning-it,[lang=it]) { color:var(--grammar-stem); font-style:italic; }
+.course-practice .spelling-intro { max-width:76ch; margin:0 0 20px; line-height:1.7; }
+.course-practice .spelling-gloss { display:block; margin-top:5px; color:var(--muted); font-size:1rem; line-height:1.5; }
+.course-practice .spelling-reference .spelling-letter-name { color:var(--accent); font-weight:700; }
+.course-practice .spelling-reference .spelling-code-word { color:var(--grammar-stem); font-weight:700; }
+.course-practice .spelling-building-blocks { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; }
+.course-practice .spelling-building-blocks > div { min-width:0; padding:16px; border:1px solid var(--line); border-top:3px solid var(--accent); border-radius:12px; background:var(--paper); }
+.course-practice .spelling-building-blocks > div:nth-child(3) { border-top-color:var(--green); }
+.course-practice .spelling-building-blocks span { display:block; color:var(--muted); font-size:.875rem; line-height:1.5; }
+.course-practice .spelling-building-blocks strong { display:block; margin-top:7px; font-size:1.5rem; line-height:1.5; }
+.course-practice .spelling-feature { margin:14px 0 28px; padding:18px; border:1px solid var(--line); border-left:4px solid var(--green); border-radius:12px; background:var(--paper2); }
+.course-practice .spelling-feature > p { margin:0; font-size:1.5rem; }
+.course-practice .spelling-builder { border:1px solid var(--line); border-radius:16px; padding:20px; background:var(--paper); min-width:0; }
+.course-practice .spelling-builder label { display:block; margin-bottom:7px; font-size:1rem; font-weight:600; }
+.course-practice .spelling-input-row { display:flex; gap:12px; min-width:0; }
+.course-practice .spelling-input-row input { width:100%; min-width:0; min-height:46px; box-sizing:border-box; padding:10px 12px; border:1px solid var(--line); border-radius:8px; background:var(--paper2); color:var(--ink); font:inherit; font-size:1.125rem; }
+.course-practice .spelling-input-row input[aria-invalid=true] { border-color:var(--accent); }
+.course-practice .spelling-builder button { min-height:44px; padding:10px 14px; border:1px solid var(--line); border-radius:8px; background:var(--paper); color:var(--ink); font:inherit; font-size:.9375rem; font-weight:600; line-height:1.45; cursor:pointer; }
+.course-practice .spelling-input-row button { flex:none; background:var(--green); color:var(--paper); }
+.course-practice .spelling-builder button:hover { border-color:var(--green); }
+.course-practice .spelling-builder :is(button,input,[tabindex]):focus-visible { outline:3px solid var(--editorial-focus,var(--green)); outline-offset:3px; }
+.course-practice .spelling-input-help { margin:8px 0 14px; color:var(--muted); font-size:.875rem; line-height:1.5; }
+.course-practice .spelling-presets { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:14px 0; }
+.course-practice .spelling-presets > span { margin-right:4px; font-size:.875rem; color:var(--muted); }
+.course-practice .spelling-mode-switch { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:4px; padding:4px; border:1px solid var(--line); border-radius:10px; background:var(--paper2); }
+.course-practice .spelling-mode-switch button { min-width:0; border-color:transparent; background:transparent; }
+.course-practice .spelling-mode-switch button[aria-pressed=true] { border-color:var(--green); background:var(--paper); box-shadow:0 0 0 1px var(--green); }
+.course-practice .spelling-name-status { min-height:3em; margin:12px 0 6px; color:var(--muted); font-size:.875rem; line-height:1.5; overflow-wrap:anywhere; }
+.course-practice .spelling-output { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); align-content:start; gap:12px; height:28rem; overflow:auto; scrollbar-gutter:stable; overscroll-behavior:contain; border:1px solid var(--line); border-radius:10px; padding:14px; background:var(--paper2); min-width:0; }
+/* Each mode shares the same card cells, so the longest version reserves space. */
+.course-practice :is(.spelling-output-panel,.spelling-token-list) { display:contents; }
+.course-practice .spelling-output-panel[data-active=false] { visibility:hidden; pointer-events:none; }
+.course-practice .spelling-output-panel[data-active=true] { visibility:visible; }
+.course-practice .spelling-token-list { list-style:none; margin:0; padding:0; }
+.course-practice .spelling-token { grid-column:var(--spelling-column); grid-row:var(--spelling-row); min-width:0; padding:14px; border:1px solid var(--line); border-radius:10px; background:var(--paper); overflow-wrap:anywhere; }
+.course-practice .spelling-token-letter { display:flex; align-items:center; justify-content:center; width:fit-content; min-width:40px; min-height:40px; padding:0 7px; border:1px solid var(--line); border-radius:7px; color:var(--accent); font-size:1.25rem; font-weight:700; }
+.course-practice .spelling-token-text { display:block; margin:10px 0 0; font-size:1.125rem; line-height:1.5; }
+.course-practice .spelling-empty { grid-column:1/-1; grid-row:1; padding:20px 8px; color:var(--muted); line-height:1.6; }
+.course-practice .spelling-double-note { margin:16px 0 0; font-size:1rem; line-height:1.6; }
+.course-practice .spelling-double-note > p { margin:0; }
+.course-practice .spelling-double-note .reference-pronunciation { margin-top:8px; }
+.course-practice .spelling-table-scroll { max-width:100%; overflow-x:auto; border:1px solid var(--line); border-radius:12px; background:var(--paper); }
+.course-practice .spelling-table-scroll:focus-visible { outline:3px solid var(--editorial-focus,var(--green)); outline-offset:3px; }
+.course-practice .spelling-table { min-width:650px; width:100%; margin:0; border-collapse:collapse; table-layout:fixed; }
+.course-practice .spelling-table caption { padding:16px; color:var(--ink); text-align:left; font-size:1rem; font-weight:600; line-height:1.5; }
+.course-practice .spelling-table :is(th,td) { padding:14px 16px; border-bottom:1px solid var(--line); vertical-align:top; text-align:left; }
+.course-practice .spelling-table thead th { background:var(--paper2); color:var(--ink); font-size:1rem; line-height:1.5; }
+.course-practice .spelling-table tbody tr:last-child :is(th,td) { border-bottom:0; }
+.course-practice .spelling-table tbody tr:nth-child(even) :is(th,td) { background:var(--paper2); }
+.course-practice .spelling-table th:first-child { width:9%; }
+.course-practice .spelling-table :is(th,td):nth-child(2) { width:29%; }
+.course-practice .spelling-table :is(th,td):nth-child(3) { width:62%; }
+.course-practice .spelling-scroll-hint { display:none; margin:9px 0 0; color:var(--muted); font-size:.875rem; line-height:1.5; }
+.course-practice .spelling-letter { display:block; font-size:1.375rem; color:var(--ink); font-style:normal; }
+.course-practice .spelling-code { margin:0 0 6px; font-size:1.125rem; }
+.course-practice .spelling-variant-note { padding:14px; background:var(--paper2); border-left:3px solid var(--accent); border-radius:0 8px 8px 0; line-height:1.65; }
+.course-practice .spelling-reference .grammar-example-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; }
+.course-practice .spelling-reference .grammar-example-card { min-width:0; padding:18px; border:1px solid var(--line); border-radius:12px; background:var(--paper); }
+.course-practice .spelling-reference .grammar-example-card h4 { margin:0 0 12px; color:var(--ink); font-size:1rem; line-height:1.5; }
+.course-practice .spelling-reference .grammar-example-card p { margin:8px 0; font-size:1rem; line-height:1.65; }
+.course-practice .spelling-request-grid > article:last-child { grid-column:1/-1; }
+.course-practice .spelling-request-grid article > p { font-size:1.125rem; line-height:1.6; }
+.course-practice .spelling-related { display:flex; flex-wrap:wrap; gap:12px 22px; margin:26px 0; line-height:1.5; }
+.course-practice .spelling-related a { text-underline-offset:.2em; }
+.course-practice .spelling-reference .grammar-sources { line-height:1.65; }
+.course-practice .spelling-reference .grammar-sources li + li { margin-top:10px; }
+@media (max-width:950px) {
+  .course-practice .spelling-scroll-hint { display:block; }
+}
+@media (max-width:600px) {
+  .course-practice .spelling-building-blocks { gap:7px; }
+  .course-practice .spelling-building-blocks > div { padding:12px 9px; }
+  .course-practice .spelling-building-blocks strong { font-size:1.25rem; }
+  .course-practice .spelling-builder { padding:14px; }
+  .course-practice .spelling-input-row { flex-direction:column; gap:8px; }
+  .course-practice .spelling-output { grid-template-columns:minmax(0,1fr); padding:10px; }
+  .course-practice .spelling-token { grid-column:1; grid-row:var(--spelling-index); }
+  .course-practice .spelling-reference .grammar-example-grid { grid-template-columns:minmax(0,1fr); }
+  .course-practice .spelling-related { flex-direction:column; }
+}

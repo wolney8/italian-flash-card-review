@@ -1,0 +1,18 @@
+/* Keep pronunciation legible and separate from Italian/English meaning colours. */
+.course-practice .reference-pronunciation { display:grid; gap:4px; margin-top:10px; padding-top:8px; border-top:1px dashed var(--line); min-width:0; color:var(--ink); font-style:normal; text-align:left; }
+.course-practice .reference-pronunciation :is(.reference-pron-guide,.reference-pron-ipa,.reference-pron-note) { display:block; margin:0; color:var(--ink); font-size:.875rem; font-style:normal; font-weight:400; line-height:1.55; overflow-wrap:anywhere; }
+.course-practice .reference-pronunciation .reference-pron-label { color:var(--muted); font-style:normal; font-weight:500; }
+.course-practice .reference-pronunciation .reference-pron-guide strong { color:var(--ink); font-weight:700; }
+.course-practice .reference-pronunciation .reference-pron-ipa [lang="it-fonipa"] { color:var(--ink); font-family:Arial,"Noto Sans",sans-serif; font-style:normal; letter-spacing:.015em; }
+.course-practice .reference-pronunciation .reference-pron-note { color:var(--muted); }
+.course-practice .reference-pronunciation-key { margin:0 0 20px; border:1px solid var(--line); border-radius:10px; background:var(--paper2); color:var(--ink); }
+.course-practice .reference-pronunciation-key > summary { min-height:44px; box-sizing:border-box; padding:12px 16px; cursor:pointer; color:var(--green); font-size:1rem; font-weight:600; line-height:1.5; }
+.course-practice .reference-pronunciation-key > summary span { display:inline; margin-left:8px; color:var(--muted); font-size:.875rem; font-weight:400; }
+.course-practice .reference-pronunciation-key > summary:focus-visible { outline:3px solid var(--editorial-focus,var(--green)); outline-offset:3px; }
+.course-practice .reference-pronunciation-help { padding:0 16px 16px; font-size:1rem; line-height:1.65; }
+.course-practice .reference-pronunciation-help p { margin:4px 0 12px; }
+.course-practice .reference-pronunciation-help ul { margin:0; padding-left:22px; }
+.course-practice .reference-pronunciation-help li + li { margin-top:8px; }
+@media (max-width:600px) {
+  .course-practice .reference-pronunciation-key > summary span { display:block; margin-left:0; }
+}
