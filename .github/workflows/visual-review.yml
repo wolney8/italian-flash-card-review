@@ -1,0 +1,46 @@
+name: Visual exercise review
+on:
+  pull_request:
+    paths: &visual_paths
+      - 'study/visual-*.js'
+      - 'study/visual-exercises.css'
+      - 'study/visual-exercises.html'
+      - 'study/grammar-reference-*.js'
+      - 'study/grammar-reference.css'
+      - 'study/verb-reference-view.*'
+      - 'study/daily-verbs.js'
+      - 'study/daily-practice.css'
+      - 'index.html'
+      - 'course-practice-routes-v1.js'
+      - 'scripts/validate_visual_review.cjs'
+      - 'scripts/validate_visual_review_browser.py'
+      - '.github/workflows/visual-review.yml'
+  push:
+    branches: [main]
+    paths: *visual_paths
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: visual-review-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+jobs:
+  review:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Check grammar metadata, noun variants and skip boundaries
+        run: node scripts/validate_visual_review.cjs
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install Playwright and Chromium
+        run: |
+          python -m pip install playwright==1.57.0
+          python -m playwright install --with-deps chromium
+      - name: Check review feedback, timing, saved drafts and responsive layout
+        run: python scripts/validate_visual_review_browser.py

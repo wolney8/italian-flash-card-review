@@ -3,10 +3,10 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <script src="/course-practice-routes-v1.js?v=1"></script>
+  <script src="/course-practice-routes-v1.js?v=20261130review1"></script>
   <title>Visual exercises | Italian for Beginners</title>
   <link rel="stylesheet" href="daily-practice.css">
-  <link rel="stylesheet" href="visual-exercises.css">
+  <link rel="stylesheet" href="visual-exercises.css?v=20261130review1">
 </head>
 <body>
   <main class="course-practice visual-page">
@@ -29,15 +29,22 @@
       <p class="tile-guide" lang="en-GB">Choose a tile, then a box. You can also drag the tile. Choose it again to move it.</p>
       <div id="visual-tiles" lang="en-GB" data-ui-no-translate role="group" aria-label="Tiles"></div>
       <div id="visual-boxes" lang="en-GB" data-ui-no-translate role="group" aria-label="Answer boxes"></div>
-      <details id="visual-hint"><summary>Hint</summary><p lang="en-GB" data-ui-no-translate></p></details>
+      <details id="visual-hint"><summary lang="en-GB" data-ui-no-translate>Hint</summary><div id="visual-hint-content" lang="en-GB" data-ui-no-translate></div></details>
       <p id="visual-score" lang="en-GB" data-ui-no-translate hidden></p>
       <p id="visual-feedback" lang="en-GB" data-ui-no-translate role="status" aria-live="polite" aria-atomic="true"></p>
+      <div id="visual-result-detail" lang="en-GB" data-ui-no-translate hidden></div>
       <div class="controls">
         <button type="button" class="primary" id="visual-check">Check answer</button>
-        <button type="button" class="secondary" id="visual-reveal" hidden>Show solution</button>
+        <div class="visual-skip-control" id="visual-skip-control">
+          <button type="button" class="secondary" id="visual-skip" disabled aria-describedby="visual-skip-help">Skip</button>
+          <span id="visual-skip-countdown" lang="en-GB" data-ui-no-translate aria-hidden="true">Available in 0:30</span>
+        </div>
         <button type="button" class="primary" id="visual-next" hidden>Next round</button>
         <button type="button" class="secondary" id="visual-reset">Reset tiles</button>
+        <button type="button" class="secondary" id="visual-new-nouns" hidden>Try different nouns</button>
       </div>
+      <p class="visual-skip-help" id="visual-skip-help" lang="en-GB" data-ui-no-translate>Try for 30 seconds. Skip then shows all answers for review.</p>
+      <span class="visual-screen-reader" id="visual-skip-ready" role="status" aria-live="polite" aria-atomic="true"></span>
     </section>
     <noscript>Enable JavaScript to use the exercises.</noscript>
   </main>
