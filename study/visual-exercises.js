@@ -1,4 +1,8 @@
 import './daily-verbs.js';
+import {createArticleRounds, ARTICLE_VARIANT_COUNT} from './visual-article-rounds.js?v=20261130review1';
+import {createSkipDeadline, normaliseSkipDeadline, remainingSkipSeconds, canSkip} from './visual-skip-policy.js?v=20261130review1';
+import {renderRoundExamples, renderResultDetail} from './visual-result-review.js?v=20261130review1';
+import {escapeHTML as esc} from './grammar-reference-format.js?v=20261129stable1';
 
 export function mountPractice(main, signal) {
 
@@ -24,7 +28,7 @@ export function mountPractice(main, signal) {
     return {
       id:name, title:'Match the endings of ' + name, task:'Complete each present-tense form of ' + name + ' (' + verb.meaning + ').',
       boxes,boxLang:'it',tiles:indices.map((i,box) => ({text:'-' + verb.parts[i].ending,box})),
-      hint,model:indices.map(i => subjects[i] + ' ' + verb.forms[i]).join(' · '),modelLang:'it'
+      hint,model:indices.map(i => subjects[i] + ' ' + verb.forms[i]).join(' · '),modelLang:'it',verbName:name,people:indices
     };
   });
 
@@ -77,7 +81,7 @@ export function mountPractice(main, signal) {
 
   function sentenceRound(id,english,parts,boxes,hint,punctuation = '.') {
     return {id,title:'Build the Italian sentence',task:'Build “' + english + '” in Italian. Follow the order shown in the boxes.',
-      boxes,tiles:parts.map((text,box) => ({text,box})),hint,model:parts.join(' ') + punctuation,modelLang:'it'};
+      boxes,tiles:parts.map((text,box) => ({text,box})),hint,model:parts.join(' ') + punctuation,modelLang:'it',english};
   }
   // Session 6 classroom expressions, Session 7 model sentences and the Session 8 workplace reminder.
   const sentenceRounds = [
@@ -157,8 +161,8 @@ export function mountPractice(main, signal) {
   function formRound(id,name,people,hint) {
     const verb = verbs.find(v => v.name === name);
     const pairs = people.map(([subject,index]) => [subject,verb.forms[index]]);
-    return matchingRound(id,'Match the forms of ' + name,
-      'Match each whole form of ' + name + ' (' + verb.meaning + ') to its subject.',pairs,hint,'it');
+    return {...matchingRound(id,'Match the forms of ' + name,
+      'Match each whole form of ' + name + ' (' + verb.meaning + ') to its subject.',pairs,hint,'it'),verbName:name,people:people.map(([,index]) => index)};
   }
   const singular = [['io',0],['tu',1],['lui / lei / Lei',2]];
   const plural = [['noi',3],['voi',4],['loro',5]];
@@ -177,49 +181,7 @@ export function mountPractice(main, signal) {
     formRound('andare','andare',singular,'Think of the greeting Come va? and the example Vado a Roma from the avere homework.')
   ];
 
-  // Article sorting uses nouns from the handouts. Each noun has one valid box
-  // for the specified meaning. For the contractions the starting words are shown.
-  function articleSort(id,title,task,groups,hint) {
-    const names = groups.map(([article]) => article);
-    return {id,title,task,hint,boxes:names,boxLang:'it',many:true,
-      tiles:groups.flatMap(([,nouns],box) => nouns.map(text => ({text,box}))),
-      model:groups.flatMap(([article,nouns]) => nouns.map(noun => article + (article.endsWith('’') ? '' : ' ') + noun)).join(' · '),modelLang:'it'};
-  }
-  const articleRounds = [
-    articleSort('definite','Choose the singular article for “the”','Put each noun under its singular article meaning “the”.',
-      [['il',['telefono','libro']],['lo',['stivale']],['la',['macchina','porta']],['l’',['orologio','isola']]],
-      'Look at gender first. A vowel and a start like st- can change the article.'),
-    articleSort('indefinite','Choose the article for “a” or “an”','Put each noun under the article that makes it mean “a” or “an”.',
-      [['un',['divano','aereo']],['uno',['specchio','stadio']],['una',['sedia','cravatta']],['un’',['aula','onda']]],
-      'Aereo is masculine. Aula and onda are feminine. Only the feminine form loses a vowel and takes an apostrophe.'),
-    articleSort('plural-the','Choose the plural article for “the”','Sort the plural nouns under i, gli or le.',
-      [['i',['telefoni','fiori']],['gli',['orologi','stivali']],['le',['macchine','isole']]],
-      'The plural of il is i. Lo becomes gli. For a noun starting with a vowel, check its gender.'),
-    articleSort('some-plural','Choose the plural article for “some”','Use Laura’s group exercise. Put each plural noun under the article meaning “some”.',
-      [['dei',['divani','ponti']],['degli',['aerei','specchi']],['delle',['cravatte','aule']]],
-      'Use dei or degli for masculine plurals. Delle goes with feminine plurals, including those starting with a vowel.'),
-    matchingRound('singular-to-plural','Match singular and plural phrases','Match each plural phrase to its singular form. Use the article and the noun.',
-      [['il telefono','i telefoni'],['la nave','le navi'],['l’albergo','gli alberghi'],['lo stivale','gli stivali']],
-      'Both phrases mean “the”. Look for the same noun, then check which article it takes in the plural.','it'),
-    articleSort('some-food','Ask for some food','Put each food under the article that means an unspecified amount of it.',
-      [['del',['pane']],['dello',['zucchero']],['della',['pasta']],['dell’',['olio']]],
-      'Imagine ordering some bread, sugar, pasta or oil. Use the form that matches each noun.'),
-    matchingRound('di','Form the partitive with di','Match di and each definite article to the combined Italian form.',
-      [['di + la','della'],['di + i','dei'],['di + gli','degli'],['di + le','delle']],
-      'These forms can express “some”. With another meaning, the same spelling can mean “of the”.','it'),
-    matchingRound('in','Build “in the”','Match in and each article to their combined form.',
-      [['in + il','nel'],['in + la','nella'],['in + gli','negli'],['in + le','nelle']],
-      'Use the definite article of the noun. The forms start with ne-.','it'),
-    matchingRound('su','Build “on the”','Match su and each article to their combined form.',
-      [['su + il','sul'],['su + la','sulla'],['su + l’','sull’'],['su + i','sui']],
-      'Keep the article for gender and number. The apostrophe stays in the form used before a singular vowel.','it'),
-    matchingRound('da','Build “from the”','Match da and each definite article to the form meaning “from the”.',
-      [['da + il','dal'],['da + lo','dallo'],['da + la','dalla'],['da + gli','dagli']],
-      'The starting preposition is da. The article tells you whether to use the l, ll or gli form.','it'),
-    matchingRound('from-a','Choose “from a” or “from the”','Match each English phrase to the Italian phrase that gives the same source.',
-      [['from a shop','da un negozio'],['from the shop','dal negozio'],['from a school','da una scuola'],['from the school','dalla scuola']],
-      'Keep da separate before un or una. Da combines with the definite article in “from the”.')
-  ];
+  const articleRounds = createArticleRounds(0);
 
   // Lesson 4 counts from zero to twenty. The Numeri 20+ handout introduces
   // the twenties, tens, hundreds, thousands and an age example with 34.
@@ -247,38 +209,95 @@ export function mountPractice(main, signal) {
     forms:formRounds,articles:articleRounds,numbers:numberRounds};
   const storeKey = 'italianVisualExercises.v1';
   let saved = {};
-  try {const json = JSON.parse(sessionStorage.getItem(storeKey)); if (json && typeof json === 'object') saved = json;} catch {}
+  try {
+    const json = JSON.parse(sessionStorage.getItem(storeKey));
+    if (json && typeof json === 'object' && !Array.isArray(json)) saved = json;
+  } catch {}
   let activity;
   let stateKey;
   let scoped;
   let round;
   let state;
+  let activeVariant = 0;
   let selected = null;
   let dragging = null;
   let tiles = [];
   let targets = [];
+  let skipTimer = null;
+  let readyAnnouncement = '';
+  let helpKey = '';
   const save = () => {try {sessionStorage.setItem(storeKey,JSON.stringify(saved));} catch {}};
   const correctCount = () => round.tiles.filter((tile,i) => state.assignments[i] === tile.box).length;
+  const questionKey = item => JSON.stringify([item.id,item.boxes,item.tiles.map(tile => [tile.text,tile.box,tile.answerText || ''])]);
+  const validVariant = value => Number.isInteger(value) && value >= 0 && value < ARTICLE_VARIANT_COUNT;
+
+  function useArticleVariant(variant) {
+    activeVariant = validVariant(variant) ? variant : 0;
+    activities.articles = createArticleRounds(activeVariant);
+    saved.articleVariant = activeVariant;
+  }
   function blank(index) {
-    return {index,assignments:activities[activity][index].tiles.map(() => -1),first:null,marked:false,finished:false,revealed:false};
+    const item = activities[activity][index];
+    return {index,assignments:item.tiles.map(() => -1),first:null,marked:false,finished:false,
+      revealed:false,skipped:false,assisted:false,skipReadyAt:createSkipDeadline(),
+      variant:activity === 'articles' ? activeVariant : 0,questionKey:questionKey(item),schema:2};
   }
   function notify(message,style) {
     const feedback = get('feedback');
     feedback.textContent = message;
     feedback.dataset.state = style || '';
   }
-  function model(prefix) {
-    notify(prefix,'success');
-    const answer = document.createElement('span');
-    answer.lang = round.modelLang;
-    answer.textContent = round.model;
-    get('feedback').append(' ',answer);
+  function completionMessage() {
+    if (state.skipped) return 'Skipped. All answers are shown for review.';
+    if (state.revealed) return 'Solution shown for review.';
+    return state.assisted ? 'Correct after practising with the solution.' : 'Correct. All answers are in place.';
+  }
+  function showCompletion() {
+    notify(completionMessage(),state.revealed || state.assisted ? 'review' : 'success');
   }
   function button(className) {
     const el = document.createElement('button');
     el.type = 'button';
     el.className = className;
     return el;
+  }
+  function stopSkipTimer() {
+    if (skipTimer !== null) clearInterval(skipTimer);
+    skipTimer = null;
+  }
+  function refreshSkip() {
+    if (signal.aborted || !main.isConnected) {stopSkipTimer();return;}
+    const seconds = remainingSkipSeconds(state.skipReadyAt);
+    const available = canSkip(state);
+    get('skip').disabled = !available;
+    get('skip-control').hidden = state.finished;
+    get('skip-help').hidden = state.finished;
+    get('skip-countdown').textContent = available ? 'Ready to show all answers' :
+      'Available in 0:' + String(seconds).padStart(2,'0');
+    const announcement = stateKey + ':' + state.skipReadyAt;
+    if (available && readyAnnouncement !== announcement) {
+      get('skip-ready').textContent = 'Skip is now available. It shows every answer for review.';
+      readyAnnouncement = announcement;
+    }
+    if (!available) get('skip-ready').textContent = '';
+    if (state.finished || available) stopSkipTimer();
+  }
+  function startSkipTimer() {
+    stopSkipTimer();
+    refreshSkip();
+    if (!signal.aborted && !state.finished && !canSkip(state)) skipTimer = setInterval(refreshSkip,250);
+  }
+  function updateHelp() {
+    const key = state.questionKey + ':' + state.finished;
+    if (helpKey !== key) {
+      get('hint').querySelector('summary').textContent = state.finished ? 'Examples' : 'Hint';
+      get('hint-content').innerHTML = state.finished ? renderRoundExamples(round,activity,verbs) : '<p>' + esc(round.hint) + '</p>';
+      helpKey = key;
+    }
+    const detail = get('result-detail');
+    detail.innerHTML = renderResultDetail(round,activity,state,verbs);
+    detail.hidden = !detail.innerHTML;
+    detail.dataset.state = !state.finished ? 'retry' : state.revealed || state.assisted ? 'review' : 'success';
   }
   function update() {
     round.tiles.forEach((tile,i) => {
@@ -287,31 +306,39 @@ export function mountPractice(main, signal) {
       item.el.disabled = state.finished;
       item.el.setAttribute('aria-pressed',String(selected === i));
       item.el.dataset.placed = String(box >= 0);
-      const result = state.marked && box >= 0 ? (tile.box === box ? 'right' : 'wrong') : '';
+      const result = state.revealed ? 'shown' : state.marked && box >= 0 ? (tile.box === box ? 'right' : 'wrong') : '';
       item.el.dataset.result = result;
-      item.status.textContent = box < 0 ? '' : (result === 'wrong' ? 'Check' : result === 'right' ? 'Correct' : 'Placed');
-      item.el.setAttribute('aria-label',tile.text + (box < 0 ? ', unplaced' : ', placed in ' + round.boxes[box]) + (result ? ', ' + item.status.textContent : ''));
+      item.status.textContent = result === 'shown' ? 'Shown' : box < 0 ? '' :
+        result === 'wrong' ? 'Check' : result === 'right' ? 'Correct' : 'Placed';
+      item.el.setAttribute('aria-label',tile.text + (box < 0 ? ', unplaced' : ', placed in ' + round.boxes[box]) +
+        (result ? ', ' + item.status.textContent : ''));
     });
-    targets.forEach(({el,value},i) => {
-      const words = round.tiles.filter((_,j) => state.assignments[j] === i).map(tile => tile.text);
+    targets.forEach(({el,value,review},i) => {
+      const words = round.tiles.filter((_,j) => state.assignments[j] === i)
+        .map(tile => state.finished ? tile.answerText || tile.text : tile.text);
       value.textContent = words.length ? words.join(' · ') : 'Empty';
       value.lang = words.length ? 'it' : 'en';
       el.dataset.empty = String(!words.length);
       el.disabled = state.finished;
+      if (review) {
+        review.hidden = !state.finished;
+        review.innerHTML = state.finished ? round.rowReview[i] : '';
+      }
     });
     get('score').hidden = state.first === null;
     get('score').textContent = state.first === null ? '' : 'First check · ' + state.first + ' of ' + round.tiles.length + ' correct.';
     get('check').hidden = state.finished;
-    get('reveal').hidden = state.first === null || state.finished;
     get('next').hidden = !state.finished;
     get('next').textContent = state.index + 1 === activities[activity].length ? 'Play again' : 'Next round';
+    get('new-nouns').hidden = activity !== 'articles' || !round.variesNouns || !state.finished;
+    updateHelp();refreshSkip();
   }
   function select(i,keyboard) {
     if (state.finished) return;
     selected = selected === i ? null : i;
     update();
     notify(selected === null ? 'Selection cleared.' : 'Selected ' + round.tiles[i].text + '. Choose a box.');
-    if (keyboard && selected !== null) targets[0].el.focus();
+    if (keyboard && selected !== null) targets[0].el.focus({preventScroll:true});
   }
   function place(box) {
     if (state.finished) return;
@@ -330,17 +357,18 @@ export function mountPractice(main, signal) {
     notify(round.tiles[index].text + ' placed in ' + round.boxes[box] + '.' + remaining);
   }
   function render() {
+    stopSkipTimer();
     const rounds = activities[activity];
     round = rounds[state.index];
     selected = null;
     dragging = null;
+    helpKey = '';
     get('activity').value = activity;
     get('count').textContent = 'Round ' + (state.index + 1) + ' of ' + rounds.length;
     get('title').textContent = round.title;
     get('instruction').textContent = round.task;
     get('hint').open = false;
-    get('hint').querySelector('p').textContent = round.hint;
-    get('tiles').replaceChildren(); get('boxes').replaceChildren();
+    get('tiles').replaceChildren();get('boxes').replaceChildren();
     tiles = round.tiles.map((tile,i) => {
       const el = button('visual-tile');
       const word = document.createElement('span');
@@ -349,6 +377,7 @@ export function mountPractice(main, signal) {
       el.append(word,status);
       el.addEventListener('click',event => select(i,event.detail === 0));
       el.addEventListener('dragstart',event => {
+        if (state.finished) {event.preventDefault();return;}
         selected = i;dragging = i;update();
         event.dataTransfer.setData('text/plain',tile.text);
         event.dataTransfer.effectAllowed = 'move';
@@ -356,26 +385,35 @@ export function mountPractice(main, signal) {
       el.addEventListener('dragend',() => {dragging=null;targets.forEach(t => t.el.classList.remove('hover'));});
       return {el,status};
     });
-    // Vary the initial tile order without changing the stable saved tile IDs.
+    // Vary the visible order without changing stable saved tile identities.
     const displayed = tiles.map((_,i) => i).reverse();
-    const shift = (state.index + 1) % displayed.length;
+    const shift = (state.index + 1 + (state.variant || 0)) % displayed.length;
     get('tiles').append(...displayed.slice(shift).concat(displayed.slice(0,shift)).map(i => tiles[i].el));
     targets = round.boxes.map((name,i) => {
+      const row = document.createElement('div');
+      row.className = 'visual-answer-row';
       const el = button('visual-target');
       const label = document.createElement('strong');
       label.lang = round.boxLang || 'en';label.textContent = name;
       const value = document.createElement('span');
-      el.append(label,value);
+      el.append(label,value);row.append(el);
+      let review = null;
+      if (round.rowReview?.[i]) {
+        review = document.createElement('aside');
+        review.className = 'visual-row-review';review.hidden = true;
+        review.setAttribute('aria-label','Grammar for ' + name);
+        row.append(review);
+      }
       el.addEventListener('click',event => {
         const before = selected;
         place(i);
         if (before !== null && event.detail === 0) {
           const next = state.assignments.indexOf(-1);
-          (next < 0 ? get('check') : tiles[next].el).focus();
+          (next < 0 ? get('check') : tiles[next].el).focus({preventScroll:true});
         }
       });
       function acceptDrag(event) {
-        if (dragging === null) return;
+        if (dragging === null || state.finished) return;
         event.preventDefault();
         event.dataTransfer.dropEffect = 'move';
         el.classList.add('hover');
@@ -384,29 +422,41 @@ export function mountPractice(main, signal) {
       el.addEventListener('dragover',acceptDrag);
       el.addEventListener('dragleave',() => el.classList.remove('hover'));
       el.addEventListener('drop',event => {
-        if (dragging === null) return;
+        if (dragging === null || state.finished) return;
         event.preventDefault();el.classList.remove('hover');selected=dragging;dragging=null;place(i);
       });
-      get('boxes').append(el);
-      return {el,value};
+      get('boxes').append(row);
+      return {el,value,review};
     });
-    update();
-    if (state.finished) model(state.revealed ? 'Solution.' : 'Correct.');
-    else if (state.marked) notify(correctCount() + ' of ' + round.tiles.length + ' correct. Move a tile marked “Check” and try again.');
+    update();startSkipTimer();
+    if (state.finished) showCompletion();
+    else if (state.marked) notify(correctCount() + ' of ' + round.tiles.length + ' correct. Move a tile marked “Check” and try again.','retry');
     else notify('');
   }
-  function activate(id, roundId) {
+  function activate(id,roundId) {
     activity = Object.hasOwn(activities,id) ? id : 'verbs';
     const requested = activities[activity].findIndex(item => item.id === roundId);
     scoped = requested >= 0;
-    // A worksheet link may open a specific round without disturbing the ongoing mixed activity.
     stateKey = scoped ? activity + ':' + roundId : activity;
     const previous = saved[stateKey];
+    if (activity === 'articles') useArticleVariant(validVariant(previous?.variant) ? previous.variant :
+      previous ? 0 : validVariant(saved.articleVariant) ? saved.articleVariant : 0);
     const existing = previous && activities[activity][previous.index];
-    if (existing && (!scoped || previous.index === requested) && Array.isArray(previous.assignments) && previous.assignments.length === existing.tiles.length &&
-        previous.assignments.every(i => Number.isInteger(i) && i >= -1 && i < existing.boxes.length)) state = previous;
-    else state = saved[stateKey] = blank(scoped ? requested : 0);
-    render();
+    const sameQuestion = existing && (previous.questionKey ? previous.questionKey === questionKey(existing) :
+      !(activity === 'articles' && existing.id === 'singular-to-plural'));
+    if (sameQuestion && (!scoped || previous.index === requested) && Array.isArray(previous.assignments) &&
+        previous.assignments.length === existing.tiles.length && previous.assignments.every(i => Number.isInteger(i) && i >= -1 && i < existing.boxes.length)) {
+      state = saved[stateKey] = {...previous,questionKey:questionKey(existing),schema:2,
+        first:Number.isInteger(previous.first) && previous.first >= 0 && previous.first <= existing.tiles.length ? previous.first : null,
+        skipped:Boolean(previous.skipped),assisted:Boolean(previous.assisted || previous.revealed),
+        variant:activity === 'articles' ? activeVariant : 0,
+        skipReadyAt:normaliseSkipDeadline(previous.skipReadyAt)};
+    } else {
+      // If one task has changed, retain its position while starting its new wording cleanly.
+      const index = scoped ? requested : existing ? previous.index : 0;
+      state = saved[stateKey] = blank(index);
+    }
+    render();save();
   }
   get('activity').addEventListener('change',event => {
     const url = new URL(location.href);
@@ -414,56 +464,75 @@ export function mountPractice(main, signal) {
     url.searchParams.delete('round');
     history.pushState(null,'',url);
     activate(event.target.value);
-  });
+  },{signal});
   function openFromAddress() {
     const query = new URL(location.href).searchParams;
-    activate(query.get('activity'), query.get('round'));
+    activate(query.get('activity'),query.get('round'));
   }
   window.addEventListener('popstate',() => {
     if (new URL(location.href).searchParams.get('page') === 'visual-exercises') openFromAddress();
-  }, {signal});
+  },{signal});
+  document.addEventListener('visibilitychange',refreshSkip,{signal});
+  signal.addEventListener('abort',stopSkipTimer,{once:true});
   document.addEventListener('keydown',event => {
     if (event.key === 'Escape' && selected !== null) {
-      const i = selected;selected = null;update();notify('Selection cleared.');tiles[i].el.focus();
+      const i = selected;selected=null;update();notify('Selection cleared.');tiles[i].el.focus({preventScroll:true});
     }
-  }, {signal});
+  },{signal});
   get('check').addEventListener('click',() => {
+    if (state.finished) return;
     const left = state.assignments.filter(box => box < 0).length;
     if (left) {notify('Place ' + (left === 1 ? 'the last tile' : 'the remaining ' + left + ' tiles') + ' before checking.');return;}
     const right = correctCount(), total = round.tiles.length;
-    if (state.first === null) state.first = right;
+    if (state.first === null && !state.assisted) state.first = right;
     state.marked = true;
     state.finished = right === total;
     selected = null;update();save();
-    if (state.finished) {model('Correct.');get('next').focus();}
-    else notify(right + ' of ' + total + ' correct. Move a tile marked “Check” and try again.');
-  });
-  get('reveal').addEventListener('click',() => {
+    if (state.finished) {showCompletion();get('next').focus({preventScroll:true});}
+    else notify(right + ' of ' + total + ' correct. Use the pattern below, then try the matches marked “Check”.','retry');
+  },{signal});
+  get('skip').addEventListener('click',() => {
+    // The state check also guards keyboard/programmatic events while disabled.
+    if (!canSkip(state)) return;
     state.assignments = round.tiles.map(tile => tile.box);
-    state.marked = false;state.finished = true;state.revealed = true;selected = null;
-    update();save();model('Solution.');get('next').focus();
-  });
+    state.marked = false;state.finished = true;state.revealed = true;state.skipped = true;state.assisted = true;
+    selected = null;dragging = null;
+    update();save();showCompletion();get('next').focus({preventScroll:true});
+  },{signal});
   get('reset').addEventListener('click',() => {
-    const first = state.first;
-    state = saved[stateKey] = blank(state.index);
-    state.first = first;
-    render();save();notify('Tiles reset.');tiles[0].el.focus();
-  });
+    const previous = state;
+    state = saved[stateKey] = blank(previous.index);
+    state.first = previous.first;
+    state.assisted = Boolean(previous.assisted || previous.revealed);
+    if (!previous.finished) state.skipReadyAt = previous.skipReadyAt;
+    render();save();notify('Tiles reset.');tiles[0].el.focus({preventScroll:true});
+  },{signal});
+  get('new-nouns').addEventListener('click',() => {
+    if (activity !== 'articles' || !round.variesNouns || !state.finished) return;
+    const index = state.index;
+    useArticleVariant((activeVariant + 1) % ARTICLE_VARIANT_COUNT);
+    state = saved[stateKey] = blank(index);
+    render();save();notify('New nouns. Use the same pattern with these examples.');get('title').focus({preventScroll:true});
+  },{signal});
   get('next').addEventListener('click',() => {
-    const next = (state.index+1) % activities[activity].length;
+    if (!state.finished) return;
+    const next = (state.index + 1) % activities[activity].length;
+    if (activity === 'articles' && next === 0) useArticleVariant((activeVariant + 1) % ARTICLE_VARIANT_COUNT);
     if (scoped) {
       const url = new URL(location.href);
       const nextId = activities[activity][next].id;
       url.searchParams.set('round',nextId);
       history.replaceState(null,'',url);
       const nextKey = activity + ':' + nextId;
-      if (next === 0 && saved[nextKey]?.finished) delete saved[nextKey];
+      // A completed destination starts afresh on replay; an unfinished draft
+      // still keeps its own nouns, placements and original skip deadline.
+      if (saved[nextKey]?.finished) delete saved[nextKey];
       activate(activity,nextId);
     } else {
       state = saved[stateKey] = blank(next);
       render();
     }
     save();get('title').focus();
-  });
+  },{signal});
   openFromAddress();
 }
