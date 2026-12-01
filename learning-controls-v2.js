@@ -278,6 +278,10 @@ let flashScope='',repeatState=null;
 function flashKey(){const s=flash()?.getState();return 'italianFlashPracticeV2:'+s?.lesson+':'+s?.deck+':'+(s?.practiceRetry?'daily-retry:'+s.retryRun:s?.reviewOnly?'review':'all');}
 function currentKey(){return flash()?.currentCard()?.key;}
 function schedule(){const a=flash(),s=a?.getState();if(!s||s.page!=='card'||s.finished)return null;const key=flashKey();if(flashScope!==key){flashScope=key;repeatState=get(key,{seen:[],pending:[],tick:0,history:[]});}
+ // A new PRACTICE round must also get a fresh recall queue. Its saved identity
+ // stays unchanged during reload, unfinished resume and the same retry run.
+ const roundId=a.practiceRoundId?.();
+ if(roundId&&repeatState.practiceRoundId!==roundId){repeatState={seen:[],pending:[],tick:0,history:[],practiceRoundId:roundId};put(key,repeatState);}
  repeatState.seen=repeatState.seen||[];repeatState.pending=repeatState.pending||[];repeatState.history=repeatState.history||[];repeatState.tick=repeatState.tick||0;
  // Rendering and asynchronous content decoration are not learner actions.
  return repeatState;}

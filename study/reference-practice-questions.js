@@ -7,6 +7,8 @@ import {spellingAlphabet, extraSpellingLetters}
 import {escapeHTML, grammarLabel, grammarText, italian, nounForm, unchangedNoun}
   from './grammar-reference-format.js?v=20261129stable1';
 import {pronunciationGuide} from './reference-pronunciation.js?v=20261129phonetics1';
+import {ARTICLE_NOUNS, ARTICLE_RECALL_NOUN_FORMS}
+  from './visual-article-review.js?v=20261130review1';
 
 export const referencePracticeTopics = Object.freeze([
   Object.freeze({id:'noun-endings',title:'Noun endings',
@@ -20,6 +22,25 @@ const plainId = word => word.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toL
 const it = (text,label) => ({text,lang:'it',...(label ? {label} : {})});
 const en = (text,label) => ({text,lang:'en',...(label ? {label} : {})});
 
+const additionalNounKeys = Object.freeze([
+  'telefono','fiore','albergo','stivale','nave','isola','ponte','zaino',
+  'scuola','divano','letto','aereo','stadio','torre','aula'
+]);
+function checkedNounPair(key) {
+  const noun = ARTICLE_NOUNS[key], forms = ARTICLE_RECALL_NOUN_FORMS[key];
+  const singularArticle = noun.start === 'vowel' ? 'l’' : noun.gender === 'feminine' ? 'la' : noun.start === 'special' ? 'lo' : 'il';
+  const pluralArticle = noun.gender === 'feminine' ? 'le' : noun.start === 'consonant' ? 'i' : 'gli';
+  const rule = forms.plural.spelling
+    ? 'For this noun, add h to keep the hard sound before the plural ending.'
+    : 'For this noun, the singular ending -' + forms.singular.ending + ' becomes -' + forms.plural.ending + ' in the plural.';
+  return {
+    gender:noun.gender,meaning:noun.singularMeaning + ' / ' + noun.pluralMeaning,rule,
+    singular:{...forms.singular,article:singularArticle,word:noun.singular},
+    plural:{...forms.plural,article:pluralArticle,word:noun.plural},
+    sourceFile:'visual-article-review.js'
+  };
+}
+
 // The reference explicitly supplies each stem, ending, spelling letter and
 // complete word. Unchanged nouns get no invented ending or stem.
 const nounPairs = [
@@ -28,7 +49,8 @@ const nounPairs = [
   ...unchangedNouns.map(row => ({gender:row.gender,meaning:row.meaning,rule:row.reason,unchanged:true,
     singular:{article:row.singularArticle,word:row.word},
     plural:{article:row.pluralArticle,word:row.word}})),
-  ...nounSpelling
+  ...nounSpelling,
+  ...additionalNounKeys.map(checkedNounPair)
 ];
 
 function colouredNounPhrase(pair,number) {
@@ -43,16 +65,20 @@ function nounQuestions() {
     const sourceNumber = number === 'plural' ? 'singular' : 'plural';
     const from = phrase(pair[sourceNumber]), answer = phrase(pair[number]);
     const rule = pair.rule || '';
-    const nounMeaning = pair.meaning.split(' / ')[sourceNumber === 'singular' ? 0 : 1];
+    const meanings = pair.meaning.split(' / ');
+    const nounMeaning = meanings[sourceNumber === 'singular' ? 0 : 1];
+    const targetMeaning = meanings[number === 'singular' ? 0 : 1];
+    const meaningChange = 'the ' + nounMeaning + ' → the ' + targetMeaning;
     // A bare unchanged word cannot show whether the learner chose one or many.
     const answers = pair.unchanged ? [] : [pair[number].word];
     if (answer.includes('’')) answers.push(answer.replaceAll('’',"'"));
     const instruction = pair.unchanged
       ? 'Write the whole ' + number + ' phrase. Include the article; the noun itself stays the same.'
       : 'Write the whole ' + number + ' phrase, including the article. The complete noun is also accepted.';
-    const explanation = from + ' → ' + answer + '. ' + rule + ' The noun remains ' + pair.gender + '.';
+    const explanation = from + ' → ' + answer + ' (' + meaningChange + '). ' + rule + ' The noun remains ' + pair.gender + '.';
     return {
       id:'noun-endings-' + plainId(pair.singular.word) + '-to-' + number,
+      practiceWord:pair.singular.word,
       type:'text',skill:'whole',answerLang:'it',task:instruction,
       stimulus:[it(from,sourceNumber === 'singular' ? 'Singular' : 'Plural'),en(nounMeaning,'Meaning')],
       answer,answers,
@@ -60,10 +86,11 @@ function nounQuestions() {
         'The noun is ' + pair.gender + '. Change both its article and its ending; watch for a spelling-support h.',
       explanation,
       explanationHTML:'<div class="reference-practice-explanation"><p class="reference-practice-pair">' +
-        colouredNounPhrase(pair,sourceNumber) + ' → ' + colouredNounPhrase(pair,number) + '</p><p>' +
+        colouredNounPhrase(pair,sourceNumber) + ' → ' + colouredNounPhrase(pair,number) + '</p>' +
+        '<p><span class="learning-gloss" lang="en-GB">' + escapeHTML(meaningChange) + '</span></p><p>' +
         grammarLabel(pair.gender) + ' · ' + grammarLabel(sourceNumber) + ' → ' + grammarLabel(number) +
         ' · ' + grammarLabel('definite') + '</p><p>' + grammarText(rule) + '</p></div>',
-      source:{kind:'reference',label:'Noun endings reference',file:'grammar-reference-data.js',
+      source:{kind:'reference',label:'Noun endings reference',file:pair.sourceFile || 'grammar-reference-data.js',
         url:pair.unchanged || !pair.plural.spelling ? grammarSources.plurals.url : grammarSources.spelling.url}
     };
   }));

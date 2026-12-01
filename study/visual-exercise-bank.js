@@ -1,6 +1,27 @@
 import './daily-verbs.js';
 import {createArticleRounds, ARTICLE_VARIANT_COUNT} from './visual-article-rounds.js?v=20261130review1';
 
+// The pronunciation words come from the course's sound columns. These glosses
+// explain the vocabulary without giving away its hard/soft sound category.
+export const VISUAL_SOUND_MEANINGS = Object.freeze({
+  ghiro:'dormouse',chiave:'key',cena:'dinner',giro:'turn / round',casa:'house',cubo:'cube',chilo:'kilo',cibo:'food',
+  gatto:'cat',gufo:'owl',ghepardo:'cheetah',gelato:'ice cream',corso:'course',amiche:'female friends',barche:'boats',
+  amici:'friends',funghi:'mushrooms',pagine:'pages',chela:'pincer',bruschetta:'bruschetta / toasted bread',
+  perché:'why / because',certo:'certain / sure',pace:'peace',aceto:'vinegar',chiodo:'nail',parchi:'parks',
+  chiamarsi:'to be called',cipolla:'onion',cinema:'cinema',noci:'walnuts',streghe:'witches',margherita:'daisy',
+  alghe:'seaweed / algae',gennaio:'January',piogge:'rains',agenda:'diary / planner',ghiaccio:'ice',preghiera:'prayer',
+  maghi:'magicians',rifugi:'shelters',regina:'queen',orologi:'clocks'
+});
+const numberMeanings = Object.freeze({
+  zero:'zero',tre:'three',sei:'six',otto:'eight',dieci:'ten',undici:'eleven',quattordici:'fourteen',sedici:'sixteen',
+  diciotto:'eighteen',venti:'twenty',ventuno:'twenty-one',ventidue:'twenty-two',ventitré:'twenty-three',ventotto:'twenty-eight',
+  trenta:'thirty',quaranta:'forty',sessanta:'sixty',settanta:'seventy',novanta:'ninety',cento:'one hundred',
+  duecento:'two hundred',cinquecento:'five hundred',novecento:'nine hundred',mille:'one thousand',duemila:'two thousand',
+  cinquemila:'five thousand',diecimila:'ten thousand',
+  'Ho diciannove anni.':'I am nineteen years old.','Ho vent’anni.':'I am twenty years old.',
+  'Ho venticinque anni.':'I am twenty-five years old.','Ho trentaquattro anni.':'I am thirty-four years old.'
+});
+
 // The same authored questions feed the activity and the full-topic denominator.
 export function createVisualActivities(articleVariant = 0) {
   const subjects = ['io','tu','lui / lei','noi','voi','loro'];
@@ -32,7 +53,7 @@ export function createVisualActivities(articleVariant = 0) {
   const allSounds = ['K as in key','Ch as in chip','G as in go','J as in jam'];
   function soundRound(id,title,task,boxes,groups,hint,model) {
     return {id,title,task,boxes,many:true,hint,model,modelLang:'en',
-      tiles:groups.flatMap((words,box) => words.map(text => ({text,box})))};
+      tiles:groups.flatMap((words,box) => words.map(text => ({text,box,meaning:VISUAL_SOUND_MEANINGS[text]})))};
   }
   // Words used in the pronunciation practice and the Lesson 8 sound cards.
   const soundRounds = [
@@ -174,7 +195,24 @@ export function createVisualActivities(articleVariant = 0) {
     formRound('fare-plural','fare',plural,'The first person plural means we. Use voi when speaking to several people.'),
     formRound('stare','stare',singular,'Compare how you ask a friend and how you ask someone politely about their wellbeing.'),
     formRound('stare-plural','stare',plural,'State and stanno sound similar. Decide whether you are talking to the group or about them.'),
-    formRound('andare','andare',singular,'Think of the greeting Come va? and the example Vado a Roma from the avere homework.')
+    formRound('andare','andare',singular,'Think of the greeting Come va? and the example Vado a Roma from the avere homework.'),
+    formRound('chiamarsi-plural','chiamarsi',plural,'Use ci with noi, vi with voi and si with loro. Keep the short pronoun with the whole verb.'),
+    formRound('venire-plural','venire',plural,'Compare veniamo, venite and vengono. The loro form changes the stem.'),
+    formRound('andare-plural','andare',plural,'Noi and voi use and-. The loro form starts with v-.'),
+    formRound('potere','potere',singular,'This is the verb in requests such as Può ripetere? Formal Lei uses the same form as lui and lei.'),
+    formRound('potere-plural','potere',plural,'Match we can, you all can and they can. Read the whole form; the stem changes.'),
+    formRound('volere','volere',singular,'This verb means to want. Compare what I want, you want and he or she wants.'),
+    formRound('volere-plural','volere',plural,'Use noi for what we want, voi for what you all want and loro for what they want.'),
+    formRound('capire','capire',singular,'The singular forms add isc before the ending. Read the subject before choosing the last letter.'),
+    formRound('capire-plural','capire',plural,'Noi and voi leave out isc. Loro keeps it before -ono.'),
+    formRound('finire','finire',singular,'Keep finisc- and choose the ending for io, tu or lui / lei / Lei.'),
+    formRound('finire-plural','finire',plural,'Noi and voi use fin-. Loro uses finisc-. All three endings mark plural people.'),
+    formRound('leggere','leggere',singular,'The -ere endings are -o for io, -i for tu and -e for lui / lei / Lei.'),
+    formRound('leggere-plural','leggere',plural,'Compare the -ere plural endings: -iamo, -ete and -ono.'),
+    formRound('dormire','dormire',singular,'Dormire is an ordinary -ire verb. It does not add isc.'),
+    formRound('dormire-plural','dormire',plural,'Look for -iamo with noi, -ite with voi and -ono with loro.'),
+    formRound('prendere','prendere',singular,'Prendere uses the regular -ere endings. Its meaning depends on the phrase: take, get or have.'),
+    formRound('prendere-plural','prendere',plural,'Keep prend- and choose the -ere ending for we, you all or they.')
   ];
 
   const articleRounds = createArticleRounds(articleVariant);
@@ -201,6 +239,8 @@ export function createVisualActivities(articleVariant = 0) {
       [['19','Ho diciannove anni.'],['20','Ho vent’anni.'],['25','Ho venticinque anni.'],['34','Ho trentaquattro anni.']],
       'Every sentence begins with “I have”. Read the number before anni.')
   ];
+  // The English number is an answer, so show it in feedback and Examples only.
+  numberRounds.forEach(round => round.tiles.forEach(tile => {tile.answerMeaning = numberMeanings[tile.text];}));
   const activities = {verbs:verbRounds,sounds:soundRounds,sentence:sentenceRounds,
     forms:formRounds,articles:articleRounds,numbers:numberRounds};
   return activities;
@@ -284,4 +324,38 @@ export function visualAssessmentRecords(activity, round, state, {indices, shown 
       meta:{roundId:round.id,variant:state.variant || 0,tileIndex:index,assisted:Boolean(shown || state.assisted)}});
   }
   return records;
+}
+
+// A round has its own assessed outcomes. Moving tiles is not a new check;
+// supplied retry context and previous rounds do not pull this round's balance.
+export function visualRoundOutcomes(activity, round, state, {indices} = {}) {
+  const selected = new Set(indices === undefined ? round.tiles.map((_,index) => index) : indices);
+  const results = {};
+  const existing = state?.roundResults;
+  const legacyShown = Boolean(state?.revealed || state?.skipped || state?.assisted);
+  const legacyChecked = !legacyShown && Boolean(state?.marked || state?.finished);
+  const checked = new Set(state?.checkedCorrect || []);
+  for (const index of selected) {
+    if (!Number.isInteger(index) || !round.tiles[index]) continue;
+    const id = visualItemId(activity,round,index);
+    if (existing && typeof existing === 'object' && !Array.isArray(existing)) {
+      if (['correct','wrong','shown'].includes(existing[id])) results[id] = existing[id];
+    } else if (Array.isArray(state?.assignments) && (legacyChecked || legacyShown)) {
+      // Restore only an old draft's known check or reveal. Unchecked placement
+      // and its original first-check count cannot identify the latest outcome.
+      const correct = state.assignments[index] === round.tiles[index].box;
+      results[id] = legacyShown ? correct && checked.has(index) ? 'correct' : 'shown' : correct ? 'correct' : 'wrong';
+    }
+  }
+  return results;
+}
+
+export function visualRoundSummary(activity, round, state, {indices} = {}) {
+  const selected = new Set(indices === undefined ? round.tiles.map((_,index) => index) : indices);
+  const ids = [...selected].filter(index => Number.isInteger(index) && round.tiles[index])
+    .map(index => visualItemId(activity,round,index));
+  const results = visualRoundOutcomes(activity,round,state,{indices});
+  const correct = ids.filter(id => results[id] === 'correct').length;
+  const wrong = ids.filter(id => ['wrong','shown'].includes(results[id])).length;
+  return {total:ids.length,correct,wrong,attempted:correct + wrong,unattempted:ids.length - correct - wrong};
 }

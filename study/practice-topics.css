@@ -89,17 +89,16 @@
 .course-practice .practice-topic-actions a.button:not(.secondary) { border: 1px solid var(--primary); background: var(--primary); color: var(--primary-ink); }
 .course-practice .practice-topic-actions a.button.secondary { border: 1px solid var(--practice-control-border); background: var(--paper); color: var(--green); }
 .course-practice .practice-topic-actions a.button.secondary:hover { border-color: var(--green); background: var(--paper2); }
-:is(.course-practice, .practice-flashcard-progress) :is(.practice-topic-back, .practice-topics-back) { display: inline-flex; align-items: center; min-height: 44px; margin: 0 0 12px; color: var(--green); font-size: .94rem; font-weight: 600; line-height: 1.5; text-underline-offset: .2em; }
-:is(.course-practice, .practice-flashcard-progress) .practice-topic-retry { display: inline-flex; align-items: center; min-height: 44px; margin-top: 6px; color: var(--green); font-size: .94rem; font-weight: 600; line-height: 1.5; text-decoration: underline; text-underline-offset: .2em; }
+:is(.course-practice, .practice-flashcard-progress, .practice-flashcard-round) :is(.practice-topic-back, .practice-topics-back) { display: inline-flex; align-items: center; min-height: 44px; margin: 0 0 12px; color: var(--green); font-size: .94rem; font-weight: 600; line-height: 1.5; text-underline-offset: .2em; }
+:is(.course-practice, .practice-flashcard-progress, .practice-flashcard-round) .practice-topic-retry { display: inline-flex; align-items: center; min-height: 44px; margin-top: 6px; color: var(--green); font-size: .94rem; font-weight: 600; line-height: 1.5; text-decoration: underline; text-underline-offset: .2em; }
 .course-practice :is(.practice-primary-nav a, .practice-shortcuts summary, .practice-topic-actions a, .practice-topic-back, .reference-practice-button, .reference-random-verb):focus-visible {
   outline: 3px solid var(--editorial-focus, var(--green));
   outline-offset: 3px;
 }
 
-/* One scale: correct fills from the left, retry from the right, with neutral
-   unattempted space between. Written counts are always shown alongside it. */
-:is(.course-practice, .practice-flashcard-progress) .practice-topic-progress { min-width: 0; color: var(--ink); }
-:is(.course-practice, .practice-flashcard-progress) .practice-progress-caption {
+/* Both sides fill the whole rope. Only checked answers pull its dividing point. */
+:is(.course-practice, .practice-flashcard-progress, .practice-flashcard-round) .practice-topic-progress { min-width: 0; color: var(--ink); }
+:is(.course-practice, .practice-flashcard-progress, .practice-flashcard-round) .practice-progress-caption {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
@@ -111,22 +110,24 @@
   font-variant-numeric: tabular-nums;
   line-height: 1.5;
 }
-:is(.course-practice, .practice-flashcard-progress) .practice-progress-caption strong { color: var(--ink); font-weight: 600; }
-:is(.course-practice, .practice-flashcard-progress) .practice-progress-track {
+:is(.course-practice, .practice-flashcard-progress, .practice-flashcard-round) .practice-progress-caption strong { color: var(--ink); font-weight: 600; }
+:is(.course-practice, .practice-flashcard-progress, .practice-flashcard-round) .practice-progress-track {
   position: relative;
   min-width: 0;
-  height: 14px;
+  height: 24px;
   border: 1px solid var(--line);
   border-radius: 8px;
   overflow: hidden;
-  background: var(--paper2);
+  background: var(--wrong);
 }
-:is(.course-practice, .practice-flashcard-progress) :is(.practice-progress-correct, .practice-progress-wrong) { position: absolute; top: 0; bottom: 0; }
-:is(.course-practice, .practice-flashcard-progress) .practice-progress-correct { left: 0; width: clamp(0%, var(--correct-width, 0%), 100%); background: var(--correct); }
-:is(.course-practice, .practice-flashcard-progress) .practice-progress-wrong { right: 0; width: clamp(0%, var(--wrong-width, 0%), 100%); background: var(--wrong); }
-:is(.course-practice, .practice-flashcard-progress) .practice-progress-counts {
+:is(.course-practice, .practice-flashcard-progress, .practice-flashcard-round) :is(.practice-progress-correct, .practice-progress-wrong) { position: absolute; top: 0; bottom: 0; transition: width 280ms ease; }
+:is(.course-practice, .practice-flashcard-progress, .practice-flashcard-round) .practice-progress-correct { left: 0; width: clamp(0%, var(--correct-width, 0%), 100%); background: var(--correct); }
+:is(.course-practice, .practice-flashcard-progress, .practice-flashcard-round) .practice-progress-wrong { right: 0; width: clamp(0%, var(--wrong-width, 0%), 100%); background: var(--wrong); }
+:is(.course-practice, .practice-flashcard-progress, .practice-flashcard-round) .practice-progress-centre { position: absolute; top: 0; bottom: 0; left: 50%; border-left: 1px dashed var(--paper); opacity: .8; }
+:is(.course-practice, .practice-flashcard-progress, .practice-flashcard-round) .practice-progress-knot { position: absolute; top: 3px; bottom: 3px; left: clamp(5px, var(--correct-width, 50%), calc(100% - 5px)); width: 6px; border: 1px solid var(--ink); border-radius: 3px; background: var(--paper); transform: translateX(-50%); box-sizing: border-box; transition: left 280ms ease; }
+:is(.course-practice, .practice-flashcard-progress, .practice-flashcard-round) .practice-progress-counts {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
   margin: 9px 0 0;
   color: var(--muted);
@@ -134,13 +135,22 @@
   font-variant-numeric: tabular-nums;
   line-height: 1.5;
 }
-:is(.course-practice, .practice-flashcard-progress) .practice-progress-counts > span { min-width: 0; }
-:is(.course-practice, .practice-flashcard-progress) .practice-progress-counts b { color: var(--ink); font-weight: 700; }
-:is(.course-practice, .practice-flashcard-progress) .practice-progress-empty { margin: 8px 0 0; color: var(--muted); font-size: .875rem; line-height: 1.5; }
+:is(.course-practice, .practice-flashcard-progress, .practice-flashcard-round) .practice-progress-counts > span { display:flex; flex-wrap:wrap; align-items:baseline; gap:0 4px; min-width: 0; }
+:is(.course-practice, .practice-flashcard-progress, .practice-flashcard-round) .practice-progress-counts > span:last-child { justify-content:flex-end; text-align:right; }
+:is(.course-practice, .practice-flashcard-progress, .practice-flashcard-round) .practice-progress-counts b { color: var(--ink); font-weight: 700; }
+:is(.course-practice, .practice-flashcard-progress, .practice-flashcard-round) .practice-score-share { margin-left:3px; color:var(--muted); font:inherit; }
+:is(.course-practice, .practice-flashcard-progress, .practice-flashcard-round) .practice-score-dot { display:inline-block; width:8px; height:8px; margin-right:2px; border-radius:50%; flex-shrink:0; background:var(--correct); }
+:is(.course-practice, .practice-flashcard-progress, .practice-flashcard-round) .practice-score-dot.wrong { background:var(--wrong); }
+:is(.course-practice, .practice-flashcard-progress, .practice-flashcard-round) .practice-progress-balance { min-height:3em; margin:5px 0 0; color:var(--muted); font-size:.875rem; line-height:1.5; }
+:is(.course-practice, .practice-flashcard-progress, .practice-flashcard-round) [data-progress-scope="round"] { margin:14px 0 20px; padding:14px 16px; border:1px solid var(--line); border-radius:10px; background:var(--paper2); }
+@media (prefers-reduced-motion: reduce) {
+  :is(.course-practice, .practice-flashcard-progress, .practice-flashcard-round) :is(.practice-progress-correct, .practice-progress-wrong, .practice-progress-knot) { transition:none; }
+}
+:is(.course-practice, .practice-flashcard-progress, .practice-flashcard-round) .practice-progress-empty { margin: 8px 0 0; color: var(--muted); font-size: .875rem; line-height: 1.5; }
 .course-practice :is(#practice-daily-progress, #photo-daily-progress, #visual-topic-progress) { margin: 18px 0 22px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 10px; background: var(--paper); }
 .practice-flashcard-progress { margin: 16px 0; min-width: 0; }
-:is(.course-practice, .practice-flashcard-progress) .practice-progress-actions { display:flex; align-items:center; min-height:44px; margin-top:6px; color:var(--muted); font-size:.875rem; }
-:is(.course-practice, .practice-flashcard-progress) .practice-progress-actions .practice-topic-retry { margin-top:0; }
+:is(.course-practice, .practice-flashcard-progress, .practice-flashcard-round) .practice-progress-actions { display:flex; align-items:center; min-height:44px; margin-top:6px; color:var(--muted); font-size:.875rem; }
+:is(.course-practice, .practice-flashcard-progress, .practice-flashcard-round) .practice-progress-actions .practice-topic-retry { margin-top:0; }
 .practice-flashcard-progress .practice-topic-unit { margin: 8px 0 0; color: var(--muted); font-size: .875rem; line-height: 1.6; }
 .course-practice .photo-practice-mode { margin: 0 0 12px; color: var(--muted); font-size: .94rem; line-height: 1.6; }
 .course-practice .practice-retry-notice { margin: 0 0 16px; color: var(--muted); font-size: .94rem; line-height: 1.6; }
@@ -154,6 +164,14 @@
 .course-practice #visual-retry-complete .controls { margin-top: 10px; }
 .course-practice .visual-tile[data-locked="true"] { cursor: default; }
 .course-practice #photo-complete .practice-topic-actions { margin-top: 16px; }
+
+/* Keep the English meaning beside the word while preserving the recall task. */
+:is(.course-practice, #guidedMain) .practice-word-meaning { margin:12px 0; padding:10px 14px; border-left:3px solid var(--green); border-radius:6px; background:var(--paper2); color:var(--ink); font-size:1rem; line-height:1.55; }
+:is(.course-practice, #guidedMain) .practice-word-meaning > strong { margin-right:8px; font-size:.875rem; }
+:is(.course-practice, #guidedMain) details.practice-word-meaning > summary { min-height:44px; box-sizing:border-box; padding:9px 0; cursor:pointer; font-weight:600; }
+:is(.course-practice, #guidedMain) .practice-word-meaning p { margin:8px 0; }
+:is(.course-practice, #guidedMain) .practice-word-meaning .learning-gloss { color:var(--accent); font-style:italic; }
+.course-practice .visual-word-meaning { display:block; margin-top:3px; color:var(--accent); font-size:.875rem; font-style:italic; font-weight:400; line-height:1.5; }
 
 .course-practice.daily-page .reference-practice-cta {
   display: flex;

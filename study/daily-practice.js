@@ -90,7 +90,22 @@ export function mountPractice(main, signal) {
   function start(round = 0, ids) {
     const count = Math.min(size, pool.length);
     const first = (dayNumber + round) * size;
-    const current = ids || Array.from({length:count}, (_,i) => pool[(first+i) % pool.length].id);
+    const candidates = Array.from({length:pool.length}, (_,i) => pool[(first+i) % pool.length]);
+    const current = ids || [];
+    if (!ids) {
+      // Practise the pattern across different words before repeating the same
+      // noun or verb with another task. A single-verb filter still fills a round.
+      const words = new Set();
+      for (const question of candidates) {
+        const word = question.practiceWord || question.verbName || question.word || question.id;
+        if (current.length === count) break;
+        if (!words.has(word)) {current.push(question.id);words.add(word);}
+      }
+      for (const question of candidates) {
+        if (current.length === count) break;
+        if (!current.includes(question.id)) current.push(question.id);
+      }
+    }
     session = {round, ids:current, results:[], index:0, retry:retryMode,draft:''};
     state.sessions[idForSession()] = session;
     save();
@@ -185,13 +200,15 @@ export function mountPractice(main, signal) {
       const missed = session.ids.filter((id,i) => !session.results[i]?.correct);
       const heading = retryMode ? session.ids.length ? 'Retry round complete' : 'Nothing to retry today' : 'Round complete';
       const score = session.ids.length ? '<p>'+correct+' of '+session.ids.length+' correct '+(retryMode ? 'on this retry.' : 'on the first attempt.')+'</p>' : '<p>There are no answers to retry in this topic today.</p>';
-      box.innerHTML = '<div class="panel finished"><h3 tabindex="-1" class="question-title">'+heading+'</h3>'+score+'<div class="controls">'+(missed.length ? '<button class="primary" data-action="retry">Practise these '+missed.length+' again</button>' : '')+'<button class="'+(missed.length?'secondary':'primary')+'" data-action="more">'+(retryMode?'Practise the full topic':'Another round')+'</button><a class="practice-topic-back" data-practice-browse href="'+practiceTopicsHref+'">All practice topics</a></div></div>';
+      box.innerHTML = '<div class="panel finished">'+renderRoundProgress()+'<h3 tabindex="-1" class="question-title">'+heading+'</h3>'+score+'<div class="controls">'+(missed.length ? '<button class="primary" data-action="retry">Practise these '+missed.length+' again</button>' : '')+'<button class="'+(missed.length?'secondary':'primary')+'" data-action="more">'+(retryMode?'Practise the full topic':'Another round')+'</button><a class="practice-topic-back" data-practice-browse href="'+practiceTopicsHref+'">All practice topics</a></div></div>';
       if(focus)focusCurrent(box,oldTop,'h3');
       return;
     }
     const result = session.results[session.index];
     const answerPolicy = window.ItalianTypedAnswers.describe(q);
     const stim = q.stimulus.map(s => '<p>'+(s.label ? '<strong>'+esc(s.label)+'</strong> ' : '')+'<span'+(s.lang==='it'?' class="learning-it"':['Meaning','In English'].includes(s.label)?' class="learning-gloss"':'')+' lang="'+(s.lang==='it'?'it':'en')+'">'+esc(s.text)+'</span></p>').join('');
+    const verb = verbs.find(row => row.name === q.verbName);
+    const verbMeaning = verb ? '<p class="practice-word-meaning"><strong>Verb meaning</strong> <span class="learning-it" lang="it">'+esc(verb.name)+'</span> <span class="learning-gloss" lang="en-GB">'+esc(verb.meaning)+'</span></p>' : '';
     const meaningParts = q.skill === 'phrase' ? (q.explanation || '').split(' = ') : [];
     const explanation = q.explanationHTML || '<p>'+(meaningParts.length === 2 ? language.formatItalian(meaningParts[0])+' = '+language.formatMeaning(meaningParts[1]) : explain(q.explanation,q.verbName))+'</p>';
     const audioWord = state.topic === 'sounds' && (result || q.id.startsWith('sounds-read-')) ? q.word : '';
@@ -201,9 +218,9 @@ export function mountPractice(main, signal) {
     const entryValue = result?.value ?? session.draft ?? '';
     const inputs = choices ? '<fieldset class="choice-list"><legend class="sr">Choose one answer</legend>'+q.choices.map(c => '<label data-ui-no-translate lang="'+answerLang+'"><input type="radio" required name="answer" value="'+esc(c)+'"'+(entryValue===c?' checked':'')+'>'+esc(c)+'</label>').join('')+'</fieldset>'
       : '<label class="entry">Your answer<input type="text" name="answer" lang="'+answerLang+'"'+(answerPolicy.guidance?' aria-describedby="practiceAnswerGuidance"':'')+' required autocomplete="off" autocapitalize="none" spellcheck="false" value="'+esc(entryValue)+'"></label>'+(answerPolicy.guidance?'<p id="practiceAnswerGuidance" class="typed-answer-guidance" lang="en-GB" data-ui-no-translate>'+esc(answerPolicy.guidance)+'</p>':'');
-    box.innerHTML = '<article class="panel"><div class="meter"><progress value="'+session.index+'" max="'+session.ids.length+'"></progress>Question '+(session.index+1)+' of '+session.ids.length+'</div><h3 class="question-title" tabindex="-1" lang="en-GB" data-ui-no-translate>'+explain(answerPolicy.task,q.verbName)+'</h3><div class="stimulus" lang="en-GB" data-ui-no-translate>'+stim+'</div>'+(audioWord ? '<button type="button" class="listen" data-action="listen" data-word="'+esc(audioWord)+'"'+(italianVoice()?'':' hidden')+'>Hear the Italian</button>' : '')+
+    box.innerHTML = '<article class="panel">'+renderRoundProgress()+'<div class="meter">Question '+(session.index+1)+' of '+session.ids.length+'</div><h3 class="question-title" tabindex="-1" lang="en-GB" data-ui-no-translate>'+explain(answerPolicy.task,q.verbName)+'</h3><div class="stimulus" lang="en-GB" data-ui-no-translate>'+stim+(q.answerLang !== 'en' ? verbMeaning : '')+'</div>'+(audioWord ? '<button type="button" class="listen" data-action="listen" data-word="'+esc(audioWord)+'"'+(italianVoice()?'':' hidden')+'>Hear the Italian</button>' : '')+
       '<form>'+inputs+(result ? '' : '<details><summary>Hint</summary><p lang="en-GB" data-ui-no-translate>'+explain(q.hint,q.verbName)+'</p></details><div class="controls"><button class="primary" type="submit">Check answer</button><button type="button" class="secondary" data-action="reveal">Show answer</button></div>')+'</form>'+
-      (result ? '<div role="status" lang="en-GB" data-ui-no-translate class="feedback '+(result.correct?'':'review')+'"><p><b>'+(result.correct?'Correct.':result.revealed?'Answer':'The answer is')+'</b> <span class="'+(answerLang==='it'?'learning-it':'learning-gloss')+'" lang="'+answerLang+'">'+modelMarkup+'</span></p>'+explanation+'</div><div class="controls"><button class="primary" data-action="next">'+(session.index+1===session.ids.length?'Finish round':'Next question')+'</button></div>' : '')+'</article>';
+      (result ? '<div role="status" lang="en-GB" data-ui-no-translate class="feedback '+(result.correct?'':'review')+'"><p><b>'+(result.correct?'Correct.':result.revealed?'Answer':'The answer is')+'</b> <span class="'+(answerLang==='it'?'learning-it':'learning-gloss')+'" lang="'+answerLang+'">'+modelMarkup+'</span></p>'+explanation+verbMeaning+'</div><div class="controls"><button class="primary" data-action="next">'+(session.index+1===session.ids.length?'Finish round':'Next question')+'</button></div>' : '')+'</article>';
     if (result) box.querySelectorAll('input').forEach(el => {el.disabled=true;});
     if(focus)focusCurrent(box,oldTop,result?'[data-action="next"]':'h3');
   }
@@ -241,8 +258,15 @@ export function mountPractice(main, signal) {
 
   function renderDailyProgress() {
     const summary = progress.summary('daily:' + state.topic, dailyPracticeExercises(state.topic).map(q => q.id));
-    byId('practice-daily-progress').innerHTML = progressView.render(summary,{unit:'questions',label:'Today · whole topic'}) +
+    byId('practice-daily-progress').innerHTML = progressView.render(summary,{unit:'questions',label:'Today · overall',scope:'topic'}) +
       '<div class="practice-progress-actions">'+(summary.wrong ? '<a class="practice-topic-retry" data-daily-practice href="'+esc(dailyTopicHref(state.topic,{retry:'wrong'}))+'">Redo wrong ('+summary.wrong+')</a>' : '<span>No answers need another try today.</span>')+'</div>';
+  }
+
+  function renderRoundProgress() {
+    const results = session.ids.map((_,index) => session.results[index]).filter(Boolean);
+    const correct = results.filter(result => result.correct && !result.revealed).length;
+    return progressView.render({total:session.ids.length,correct,wrong:results.length-correct},
+      {unit:'questions',label:retryMode?'This retry round':'This round',scope:'round',id:'practice-round-progress'});
   }
 
   function cardIds() {

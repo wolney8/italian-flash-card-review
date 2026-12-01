@@ -12,6 +12,34 @@ const ledgerSource = fs.readFileSync(path.join(root,'study/practice-progress.js'
 const plain = value => JSON.parse(JSON.stringify(value));
 const key = 'italianPracticeProgress.v1';
 
+function checkTugOfWar() {
+  const {balance,render}=require(path.join(root,'study/practice-progress-view.js'));
+  for(const [summary,expected] of [
+    [{total:8,correct:0,wrong:0},[50,50]],
+    [{total:8,correct:6,wrong:2},[75,25]],
+    [{total:1000,correct:6,wrong:2},[75,25]],
+    [{total:8,correct:1,wrong:0},[100,0]],
+    [{total:8,correct:0,wrong:1},[0,100]],
+    [{total:8,correct:2,wrong:2},[50,50]]
+  ]) {
+    const actual=balance(summary);
+    assert.deepEqual([actual.green,actual.red],expected);
+    assert.equal(actual.green+actual.red,100,'Unanswered items created a neutral gap');
+  }
+  assert.deepEqual(balance({total:8,correct:-1,wrong:99}),
+    {total:8,correct:0,wrong:8,assessed:8,unattempted:0,green:0,red:100});
+  const empty=render({total:8,correct:0,wrong:0},{scope:'round',label:'This round'});
+  assert.match(empty,/No answers yet/);
+  assert.match(empty,/data-progress-scope="round"/);
+  assert.match(empty,/0 \/ 8 questions checked/);
+  assert.equal((empty.match(/<b>/g)||[]).length,2,'Scores should have only correct and retry columns');
+  const topic=render({total:1000,correct:6,wrong:2});
+  assert.match(topic,/6 correct \(75%\), 2 to retry \(25%\)/);
+  assert.match(topic,/8 of 1000 questions checked in the full topic today/);
+  const escaped=render({total:2,correct:1,wrong:1},{label:'<b>Unsafe</b>',unit:'<script>'});
+  assert.ok(!escaped.includes('<script>')&&!escaped.includes('<b>Unsafe</b>'));
+}
+
 function fixture(shared = new Map(), initial = Date.parse('2026-12-01T12:00:00Z')) {
   const clock = {at:initial}, events = new Map(), timers = [], failures = {read:false,write:false};
   class ClockDate extends Date {
@@ -163,7 +191,7 @@ async function checkVisual() {
   global.window={};
   const bank=await import(pathToFileURL(path.join(root,'study/visual-exercise-bank.js')).href);
   const {createVisualActivities,visualItemId,getVisualItems,createVisualRetryQueue,visualAssessmentRecords}=bank;
-  const expected={verbs:[12,36,36],forms:[11,33,33],articles:[11,57,129],numbers:[7,31,31],sounds:[9,47,47],sentence:[27,91,91]};
+  const expected={verbs:[12,36,36],forms:[28,84,84],articles:[11,57,213],numbers:[7,31,31],sounds:[9,47,47],sentence:[27,91,91]};
   const base=createVisualActivities();
   assert.deepEqual(Object.keys(base).sort(),Object.keys(expected).sort());
   for(const [activity,[rounds,tiles,unique]] of Object.entries(expected)) {
@@ -177,7 +205,7 @@ async function checkVisual() {
       assert.equal(visualItemId(activity,round,item.tileIndex),item.id,'Catalogue item cannot be recovered for retry');
     }
   }
-  assert.equal(Object.keys(expected).reduce((sum,activity)=>sum+getVisualItems(activity).length,0),367);
+  assert.equal(Object.keys(expected).reduce((sum,activity)=>sum+getVisualItems(activity).length,0),502);
   assert.deepEqual(base.articles.map(round=>round.id),['definite','indefinite','plural-the','some-plural','singular-to-plural','some-food','di','in','su','da','from-a']);
   const version1=createVisualActivities(1),version2=createVisualActivities(2);
   for(const roundId of ['di','in','su','da']) {
@@ -256,8 +284,9 @@ async function checkVisual() {
 
 async function main() {
   if(process.argv.includes('--timezone')) {timezoneFixture();return;}
+  checkTugOfWar();
   checkLedger();
   await checkVisual();
-  console.log('PASS Practice progress: local calendar days and DST; latest unique assessments; shown versus earned results; safe explicit denominators; cross-tab writes; singleton updates; bounded/malformed/unavailable storage; 367 stable visual matches; preserved question identities; variant-aware wrong queues; retained correct anchors; assisted reset cannot earn credit.');
+  console.log('PASS Practice progress: full-width tug-of-war proportions; local calendar days and DST; latest unique assessments; shown versus earned results; safe explicit denominators; cross-tab writes; singleton updates; bounded/malformed/unavailable storage; 502 stable visual matches; preserved question identities; variant-aware wrong queues; retained correct anchors; assisted reset cannot earn credit.');
 }
 main().catch(error=>{console.error(error);process.exitCode=1;});

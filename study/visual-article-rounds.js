@@ -1,4 +1,4 @@
-/* Three deterministic vocabulary sets for the existing article exercises.
+/* Six deterministic vocabulary sets for the existing article exercises.
  * Variant 0 preserves the original rounds' box/tile order, except the former
  * singular/plural text-matching round now asks for recall of a plural article.
  * New examples reuse the course vocabulary; no source lesson is rewritten. */
@@ -7,7 +7,7 @@ import {
   renderArticleRowReview, renderArticleExamples
 } from './visual-article-review.js?v=20261130review1';
 
-export const ARTICLE_VARIANT_COUNT = 3;
+export const ARTICLE_VARIANT_COUNT = 6;
 
 function join(article,noun) {
   return article + (article.endsWith('’') ? '' : ' ') + noun;
@@ -34,7 +34,7 @@ function sortRound(id,title,task,groups,hint,number,articleType,variant,note) {
   const examples = groups.flatMap(([article,keys]) => keys.map(key => nounExample(key,article,number,meaning)));
   const round = {
     id,title,task,hint,boxes:groups.map(([article]) => article),boxLang:'it',many:true,
-    tiles:groups.flatMap(([,keys],box) => keys.map(key => ({text:ARTICLE_NOUNS[key][number],box}))),
+    tiles:groups.flatMap(([,keys],box) => keys.map(key => ({text:ARTICLE_NOUNS[key][number],meaning:ARTICLE_NOUNS[key][number + 'Meaning'],box}))),
     model:examples.map(example => example.italian).join(' · '),modelLang:'it'
   };
   const rows = groups.map(([,keys]) => ({entries:keys.map(key => articleNounReview(key,{number,articleType}))}));
@@ -56,27 +56,42 @@ function joinedRound(id,title,task,pairs,hint,articles,examples,note,variant,art
 const singularSets = [
   [['il',['telefono','libro']],['lo',['stivale']],['la',['macchina','porta']],['l’',['orologio','isola']]],
   [['il',['letto','tavolo']],['lo',['zaino']],['la',['sedia','scuola']],['l’',['albero','amica']]],
-  [['il',['ponte','sapone']],['lo',['specchio']],['la',['casa','notte']],['l’',['amico','aula']]]
+  [['il',['ponte','sapone']],['lo',['specchio']],['la',['casa','notte']],['l’',['amico','aula']]],
+  [['il',['divano','fiore']],['lo',['studente']],['la',['nave','torre']],['l’',['albergo','onda']]],
+  [['il',['parco','negozio']],['lo',['studio']],['la',['banca','cravatta']],['l’',['ufficio','acqua']]],
+  [['il',['tavolo','sapone']],['lo',['stadio']],['la',['pasta','mela']],['l’',['aereo','aula']]]
 ];
 const indefiniteSets = [
   [['un',['divano','aereo']],['uno',['specchio','stadio']],['una',['sedia','cravatta']],['un’',['aula','onda']]],
   [['un',['libro','albero']],['uno',['zaino','studente']],['una',['scuola','torre']],['un’',['amica','isola']]],
-  [['un',['letto','amico']],['uno',['stivale','specchio']],['una',['casa','notte']],['un’',['aula','onda']]]
+  [['un',['letto','amico']],['uno',['stivale','specchio']],['una',['casa','notte']],['un’',['aula','onda']]],
+  [['un',['telefono','orologio']],['uno',['studio','stivale']],['una',['macchina','porta']],['un’',['isola','amica']]],
+  [['un',['fiore','albergo']],['uno',['studente','stadio']],['una',['nave','torre']],['un’',['aula','onda']]],
+  [['un',['parco','ufficio']],['uno',['zaino','studio']],['una',['banca','mela']],['un’',['amica','isola']]]
 ];
 const pluralSets = [
   [['i',['telefono','fiore']],['gli',['orologio','stivale']],['le',['macchina','isola']]],
   [['i',['libro','letto']],['gli',['amico','zaino']],['le',['scuola','amica']]],
-  [['i',['ponte','tavolo']],['gli',['albero','specchio']],['le',['notte','aula']]]
+  [['i',['ponte','tavolo']],['gli',['albero','specchio']],['le',['notte','aula']]],
+  [['i',['divano','negozio']],['gli',['aereo','studente']],['le',['porta','onda']]],
+  [['i',['parco','sapone']],['gli',['albergo','studio']],['le',['nave','banca']]],
+  [['i',['fiore','tavolo']],['gli',['ufficio','stadio']],['le',['sedia','mela']]]
 ];
 const someSets = [
   [['dei',['divano','ponte']],['degli',['aereo','specchio']],['delle',['cravatta','aula']]],
   [['dei',['libro','tavolo']],['degli',['amico','zaino']],['delle',['scuola','amica']]],
-  [['dei',['letto','telefono']],['degli',['albero','studente']],['delle',['torre','onda']]]
+  [['dei',['letto','telefono']],['degli',['albero','studente']],['delle',['torre','onda']]],
+  [['dei',['telefono','fiore']],['degli',['orologio','stivale']],['delle',['macchina','isola']]],
+  [['dei',['parco','negozio']],['degli',['albergo','studio']],['delle',['porta','banca']]],
+  [['dei',['sapone','ponte']],['degli',['ufficio','stadio']],['delle',['sedia','notte']]]
 ];
 const recallSets = [
   [['i',['telefono','fiore']],['gli',['albergo','stivale']],['le',['nave','isola']]],
   [['i',['libro','ponte']],['gli',['amico','zaino']],['le',['scuola','amica']]],
-  [['i',['divano','letto']],['gli',['aereo','stadio']],['le',['torre','aula']]]
+  [['i',['divano','letto']],['gli',['aereo','stadio']],['le',['torre','aula']]],
+  [['i',['negozio','parco']],['gli',['orologio','studente']],['le',['sedia','casa']]],
+  [['i',['tavolo','sapone']],['gli',['ufficio','studio']],['le',['macchina','notte']]],
+  [['i',['telefono','fiore']],['gli',['albero','specchio']],['le',['porta','banca']]]
 ];
 const foodSets = [
   [['del',['pane']],['dello',['zucchero']],['della',['pasta']],['dell’',['olio']]],
@@ -97,7 +112,7 @@ function pluralRecallRound(variant) {
     hint:'Recall the noun’s gender, then its plural article. Both masculine vowels and special beginnings use gli; feminine plurals use le.',
     boxes:groups.map(([article]) => article),boxLang:'it',many:true,
     tiles:groups.flatMap(([,keys],box) => keys.map(key => ({
-      text:ARTICLE_NOUNS[key].singular,answerText:ARTICLE_NOUNS[key].plural,box
+      text:ARTICLE_NOUNS[key].singular,meaning:ARTICLE_NOUNS[key].singularMeaning,answerText:ARTICLE_NOUNS[key].plural,box
     }))),
     model:examples.map(example => example.italian).join(' · '),modelLang:'it'
   };
@@ -108,16 +123,18 @@ function pluralRecallRound(variant) {
 }
 
 function fromARound(variant) {
-  const sourcePairs = [['negozio','scuola'],['parco','banca'],['ufficio','aula']];
+  const sourcePairs = [['negozio','scuola'],['parco','banca'],['ufficio','aula'],
+    ['albergo','isola'],['studio','scuola'],['ufficio','banca']];
   const [masculine,feminine] = sourcePairs[variant];
   const m = ARTICLE_NOUNS[masculine], f = ARTICLE_NOUNS[feminine];
   const indefiniteF = f.start === 'vowel' ? 'un’' : 'una';
-  const definiteM = m.start === 'vowel' ? 'dall’' : 'dal';
+  const indefiniteM = m.start === 'special' ? 'uno' : 'un';
+  const definiteM = m.start === 'vowel' ? 'dall’' : m.start === 'special' ? 'dallo' : 'dal';
   const definiteF = f.start === 'vowel' ? 'dall’' : 'dalla';
   const aM = /^[aeiou]/i.test(m.singularMeaning) ? 'an' : 'a';
   const aF = /^[aeiou]/i.test(f.singularMeaning) ? 'an' : 'a';
   const pairs = [
-    ['from ' + aM + ' ' + m.singularMeaning,'da ' + join('un',m.singular)],
+    ['from ' + aM + ' ' + m.singularMeaning,'da ' + join(indefiniteM,m.singular)],
     ['from the ' + m.singularMeaning,join(definiteM,m.singular)],
     ['from ' + aF + ' ' + f.singularMeaning,'da ' + join(indefiniteF,f.singular)],
     ['from the ' + f.singularMeaning,join(definiteF,f.singular)]
@@ -136,23 +153,35 @@ function contractionRounds(variant) {
   const diExamples = [
     [['pasta','della','singular'],['libro','dei','plural'],['studente','degli','plural'],['amico','degli','plural'],['mela','delle','plural']],
     [['pasta','della','singular'],['tavolo','dei','plural'],['aereo','degli','plural'],['zaino','degli','plural'],['amica','delle','plural']],
-    [['pasta','della','singular'],['letto','dei','plural'],['specchio','degli','plural'],['albero','degli','plural'],['aula','delle','plural']]
+    [['pasta','della','singular'],['letto','dei','plural'],['specchio','degli','plural'],['albero','degli','plural'],['aula','delle','plural']],
+    [['pasta','della','singular'],['fiore','dei','plural'],['orologio','degli','plural'],['stivale','degli','plural'],['isola','delle','plural']],
+    [['pasta','della','singular'],['negozio','dei','plural'],['albergo','degli','plural'],['studio','degli','plural'],['banca','delle','plural']],
+    [['pasta','della','singular'],['sapone','dei','plural'],['ufficio','degli','plural'],['stadio','degli','plural'],['notte','delle','plural']]
   ][variant].map(([key,article,number]) => nounExample(key,article,number,'some'));
   diExamples.push({italian:'Il prezzo della pasta.',english:'The price of the pasta. Here della means “of the”, not “some”.'});
   const inExamples = [
     [['parco','nel','singular'],['casa','nella','singular'],['ufficio','negli','plural'],['zaino','negli','plural'],['casa','nelle','plural']],
     [['negozio','nel','singular'],['scuola','nella','singular'],['albergo','negli','plural'],['studio','negli','plural'],['aula','nelle','plural']],
-    [['libro','nel','singular'],['banca','nella','singular'],['aereo','negli','plural'],['stadio','negli','plural'],['scuola','nelle','plural']]
+    [['libro','nel','singular'],['banca','nella','singular'],['aereo','negli','plural'],['stadio','negli','plural'],['scuola','nelle','plural']],
+    [['negozio','nel','singular'],['casa','nella','singular'],['ufficio','negli','plural'],['studio','negli','plural'],['banca','nelle','plural']],
+    [['parco','nel','singular'],['scuola','nella','singular'],['albergo','negli','plural'],['stadio','negli','plural'],['casa','nelle','plural']],
+    [['libro','nel','singular'],['banca','nella','singular'],['aereo','negli','plural'],['zaino','negli','plural'],['aula','nelle','plural']]
   ][variant].map(([key,article,number]) => nounExample(key,article,number,'in the'));
   const suExamples = [
     [['libro','sul','singular'],['sedia','sulla','singular'],['albero','sull’','singular'],['isola','sull’','singular'],['libro','sui','plural']],
     [['tavolo','sul','singular'],['porta','sulla','singular'],['aereo','sull’','singular'],['onda','sull’','singular'],['letto','sui','plural']],
-    [['letto','sul','singular'],['macchina','sulla','singular'],['albero','sull’','singular'],['isola','sull’','singular'],['tavolo','sui','plural']]
+    [['letto','sul','singular'],['macchina','sulla','singular'],['albero','sull’','singular'],['isola','sull’','singular'],['tavolo','sui','plural']],
+    [['ponte','sul','singular'],['nave','sulla','singular'],['aereo','sull’','singular'],['onda','sull’','singular'],['tavolo','sui','plural']],
+    [['tavolo','sul','singular'],['sedia','sulla','singular'],['albero','sull’','singular'],['isola','sull’','singular'],['libro','sui','plural']],
+    [['libro','sul','singular'],['porta','sulla','singular'],['aereo','sull’','singular'],['onda','sull’','singular'],['ponte','sui','plural']]
   ][variant].map(([key,article,number]) => nounExample(key,article,number,'on the'));
   const daExamples = [
     [['negozio','dal','singular'],['stadio','dallo','singular'],['scuola','dalla','singular'],['ufficio','dagli','plural'],['studio','dagli','plural']],
     [['parco','dal','singular'],['studio','dallo','singular'],['banca','dalla','singular'],['albergo','dagli','plural'],['stadio','dagli','plural']],
-    [['ponte','dal','singular'],['zaino','dallo','singular'],['casa','dalla','singular'],['ufficio','dagli','plural'],['studio','dagli','plural']]
+    [['ponte','dal','singular'],['zaino','dallo','singular'],['casa','dalla','singular'],['ufficio','dagli','plural'],['studio','dagli','plural']],
+    [['negozio','dal','singular'],['studio','dallo','singular'],['banca','dalla','singular'],['albergo','dagli','plural'],['stadio','dagli','plural']],
+    [['parco','dal','singular'],['stadio','dallo','singular'],['casa','dalla','singular'],['ufficio','dagli','plural'],['studio','dagli','plural']],
+    [['ponte','dal','singular'],['studio','dallo','singular'],['scuola','dalla','singular'],['albergo','dagli','plural'],['stadio','dagli','plural']]
   ][variant].map(([key,article,number]) => nounExample(key,article,number,'from the'));
   return [
     joinedRound('di','Form the partitive with di','Match di and each definite article to the combined Italian form.',
@@ -201,7 +230,7 @@ export function createArticleRounds(variant=0) {
       'Use dei or degli for masculine plurals. Delle goes with feminine plurals, including those starting with a vowel.','plural','partitive',variant,
       'For an unspecified number, i becomes dei, gli becomes degli, and le becomes delle. These partitive forms mean “some” here. They are useful when changing an a/an phrase to the plural.'),
     pluralRecallRound(variant),
-    sortRound('some-food','Ask for some food','Put each food under the article that means an unspecified amount of it.',foodSets[variant],
+    sortRound('some-food','Ask for some food','Put each food under the article that means an unspecified amount of it.',foodSets[variant % foodSets.length],
       variant === 0 ? 'Imagine ordering some bread, sugar, pasta or oil. Use the form that matches each noun.' :
         'Imagine ordering an unspecified amount. Choose the form using the food’s gender and first sound.',
       'singular','partitive',variant,

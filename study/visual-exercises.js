@@ -1,4 +1,4 @@
-import {createVisualActivities, visualItemId, getVisualItems, createVisualRetryQueue, visualAssessmentRecords} from './visual-exercise-bank.js?v=20261201topics1';
+import {createVisualActivities, visualItemId, getVisualItems, createVisualRetryQueue, visualAssessmentRecords, visualRoundSummary, visualRoundOutcomes} from './visual-exercise-bank.js?v=20261201topics1';
 import './practice-progress.js?v=20261201topics1';
 import './practice-progress-view.js?v=20261201topics1';
 import {createArticleRounds, ARTICLE_VARIANT_COUNT} from './visual-article-rounds.js?v=20261130review1';
@@ -45,6 +45,10 @@ export function mountPractice(main, signal) {
     '<div class="controls"><button type="button" class="primary" id="visual-retry-again">Retry remaining matches</button>' +
     '<a href="/?page=today&amp;tab=practice">Return to practice topics</a></div></div></section>';
   panel.before(topicContext);
+  const roundProgress = document.createElement('div');
+  roundProgress.id = 'visual-round-progress';
+  roundProgress.className = 'practice-round-progress';
+  get('tiles').before(roundProgress);
   const catalogue = new Map(Object.keys(activities).map(id => [id,getVisualItems(id).map(item => item.id)]));
   const save = () => {try {sessionStorage.setItem(storeKey,JSON.stringify(saved));} catch {}};
   const correctCount = () => round.tiles.filter((tile,i) => state.assignments[i] === tile.box).length;
@@ -65,12 +69,15 @@ export function mountPractice(main, signal) {
     return {index,assignments:item.tiles.map(() => -1),first:null,marked:false,finished:false,
       revealed:false,skipped:false,assisted:false,skipReadyAt:createSkipDeadline(),
       variant:activity === 'articles' ? activeVariant : 0,questionKey:questionKey(item),schema:2,
-      checkedCorrect:[],progressDay:progress.dayKey()};
+      checkedCorrect:[],progressDay:progress.dayKey(),roundResults:{}};
   }
   function updateProgress() {
     if (!activity || signal.aborted) return;
     get('topic-progress').innerHTML = window.ItalianPracticeProgressView.render(
-      progress.summary('visual:' + activity,catalogue.get(activity)),{unit:'matches'});
+      progress.summary('visual:' + activity,catalogue.get(activity)),{unit:'matches',label:'Today · overall'});
+    if (round && state) roundProgress.innerHTML = window.ItalianPracticeProgressView.render(
+      visualRoundSummary(activity,round,state,{indices:assessedIndices()}),
+      {unit:'matches',label:'This round',scope:'round'});
     get('retry').hidden = !retryMode;
     if (!retryMode) return;
     const ids = retryGroups.flatMap(group => group.itemIds);
@@ -98,6 +105,8 @@ export function mountPractice(main, signal) {
       state.checkedCorrect = assessedIndices().filter(index => state.assignments[index] === round.tiles[index].box);
       state.progressDay = today;
     }
+    state.roundResults ||= {};
+    for (const record of records) state.roundResults[record.id] = record.status;
     progress.recordMany('visual:' + activity,records);
   }
   function retryCurrentDay() {
@@ -233,6 +242,12 @@ export function mountPractice(main, signal) {
   function update() {
     round.tiles.forEach((tile,i) => {
       const item = tiles[i], box = state.assignments[i];
+      if (tile.answerMeaning && state.finished && !item.el.querySelector('.visual-word-meaning')) {
+        const meaning = document.createElement('span');
+        meaning.className = 'learning-gloss visual-word-meaning';
+        meaning.lang = 'en-GB';meaning.textContent = tile.answerMeaning;
+        item.status.before(meaning);
+      }
       const locked = isLocked(i);
       item.el.draggable = !state.finished && !locked;
       item.el.disabled = state.finished || locked;
@@ -244,7 +259,8 @@ export function mountPractice(main, signal) {
       item.el.dataset.result = result;
       item.status.textContent = locked ? retryAnchors.get(itemId(i)) ? 'Already correct' : 'Given for context' : result === 'shown' ? 'Shown' : box < 0 ? '' :
         result === 'wrong' ? 'Check' : result === 'right' ? 'Correct' : 'Placed';
-      item.el.setAttribute('aria-label',tile.text + (box < 0 ? ', unplaced' : ', placed in ' + round.boxes[box]) +
+      const meaning = tile.meaning || (state.finished ? tile.answerMeaning : '');
+      item.el.setAttribute('aria-label',tile.text + (meaning ? ', ' + meaning : '') + (box < 0 ? ', unplaced' : ', placed in ' + round.boxes[box]) +
         (result ? ', ' + item.status.textContent : ''));
     });
     targets.forEach(({el,value,review},i) => {
@@ -298,6 +314,7 @@ export function mountPractice(main, signal) {
     stopSkipTimer();
     const rounds = activities[activity];
     round = rounds[state.index];
+    state.roundResults = visualRoundOutcomes(activity,round,state,{indices:assessedIndices()});
     selected = null;
     dragging = null;
     helpKey = '';
@@ -314,7 +331,14 @@ export function mountPractice(main, signal) {
       const word = document.createElement('span');
       word.lang = 'it';word.textContent = tile.text;
       const status = document.createElement('small');
-      el.append(word,status);
+      el.append(word);
+      if (tile.meaning) {
+        const meaning = document.createElement('span');
+        meaning.className = 'learning-gloss visual-word-meaning';
+        meaning.lang = 'en-GB';meaning.textContent = tile.meaning;
+        el.append(meaning);
+      }
+      el.append(status);
       el.addEventListener('click',event => select(i,event.detail === 0));
       el.addEventListener('dragstart',event => {
         if (state.finished || isLocked(i)) {event.preventDefault();return;}
@@ -451,6 +475,7 @@ export function mountPractice(main, signal) {
     const previous = state;
     state = saved[stateKey] = blank(previous.index);
     state.first = previous.first;
+    state.roundResults = {...previous.roundResults};
     if (retryMode) {
       state.firstTotal = previous.firstTotal;
       round.tiles.forEach((tile,i) => {if (isLocked(i)) state.assignments[i] = tile.box;});

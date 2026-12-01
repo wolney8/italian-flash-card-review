@@ -90,12 +90,23 @@ def topic_card(page, topic):
     return page.locator('[data-practice-topic="' + topic + '"]')
 
 
-def progress_counts(scope, total, correct=0, wrong=0):
+def progress_counts(scope, total, correct=0, wrong=0, round_score=False):
     expect(scope.locator('.practice-progress-counts b')).to_have_text(
-        [str(correct), str(wrong), str(total - correct - wrong)])
+        [str(correct), str(wrong)])
+    score = scope.locator('.practice-topic-progress')
+    expect(score).to_have_attribute('data-total', str(total))
+    expect(score).to_have_attribute('data-progress-scope', 'round' if round_score else 'topic')
     track = scope.locator('.practice-progress-track')
     expect(track).to_have_attribute('role', 'img')
-    expect(track).to_have_attribute('aria-label', re.compile(r'\b' + str(total) + r'\b.*full topic'))
+    expect(track).to_have_attribute('aria-label', re.compile(r'\b' + str(total) + r'\b.*' + ('this round' if round_score else 'full topic')))
+    if not correct + wrong:
+        expect(track).to_have_attribute('aria-label', re.compile('No answers yet'))
+    shares = track.evaluate("""node => {
+      const style=getComputedStyle(node);
+      return [parseFloat(style.getPropertyValue('--correct-width')),parseFloat(style.getPropertyValue('--wrong-width'))];
+    }""")
+    expected_green = 100 * correct / (correct + wrong) if correct + wrong else 50
+    assert abs(shares[0] - expected_green) < .001 and abs(sum(shares) - 100) < .001, ('Tug of war has the wrong balance or a neutral gap', shares)
     colours = scope.evaluate("""node => {
       const find = selector => getComputedStyle(node.querySelector(selector)).backgroundColor;
       return {correct:find('.practice-progress-correct'),wrong:find('.practice-progress-wrong')};
@@ -175,38 +186,53 @@ def check_daily(browser, base):
     expect(page.locator('.practice-primary-nav a')).to_have_count(2)
     expect(page.locator('#reference-links a')).to_have_count(10)
     assert page.locator('.practice-shortcuts').get_attribute('open') is None
-    progress_counts(topic_card(page, 'daily:articles'), 70)
+    progress_counts(topic_card(page, 'daily:articles'), 205)
     topic_card(page, 'daily:articles').locator('[data-topic-start]').click()
     expect(page.locator('#practice-drill')).to_be_visible()
     first = current_daily(page)
     assert len(first['session']['ids']) == 8, 'Normal daily rounds should remain short'
-    progress_counts(page.locator('#practice-daily-progress'), 70)
+    round_words = page.evaluate("""async ids => {
+      const {dailyPracticeExercises} = await import('/study/practice-topic-catalogue.js?v=20261201topics1');
+      const bank = dailyPracticeExercises('articles');
+      return ids.map(id => bank.find(question => question.id === id).practiceWord);
+    }""", first['session']['ids'])
+    assert len(set(round_words)) == 8, 'The short article round repeated nouns before using available alternatives'
+    meaning = next(item['text'] for item in first['question']['stimulus'] if item.get('label') == 'Meaning')
+    expect(page.locator('#exercise .stimulus .learning-gloss')).to_have_text(meaning)
+    progress_counts(page.locator('#exercise'), 8, round_score=True)
+    progress_counts(page.locator('#practice-daily-progress'), 205)
     assert not entries(page, 'daily:articles'), 'Opening a question counted as an attempt'
     answer_daily(page, first['question'], correct=False)
     wrong_id = first['question']['id']
     original = entries(page, 'daily:articles')
     assert len(original) == 1 and original[0]['id'] == wrong_id and original[0]['status'] == 'wrong'
-    progress_counts(page.locator('#practice-daily-progress'), 70, wrong=1)
+    progress_counts(page.locator('#exercise'), 8, wrong=1, round_score=True)
+    progress_counts(page.locator('#practice-daily-progress'), 205, wrong=1)
     page.reload(wait_until='domcontentloaded')
     expect(page.locator('#exercise .feedback.review')).to_be_visible(timeout=60000)
+    progress_counts(page.locator('#exercise'), 8, wrong=1, round_score=True)
     assert entries(page, 'daily:articles') == original, 'Reload counted the same attempt twice'
     catalogue(page, base)
-    progress_counts(topic_card(page, 'daily:articles'), 70, wrong=1)
+    progress_counts(topic_card(page, 'daily:articles'), 205, wrong=1)
     topic_card(page, 'daily:articles').locator('[data-topic-retry]').click()
     expect(page.locator('#practice-retry-notice')).to_be_visible()
     retry = current_daily(page)
     assert retry['session']['ids'] == [wrong_id], 'Retry includes questions that were not wrong'
+    progress_counts(page.locator('#exercise'), 1, round_score=True)
     answer_daily(page, retry['question'])
+    progress_counts(page.locator('#exercise'), 1, correct=1, round_score=True)
     records = entries(page, 'daily:articles')
     assert len(records) == 1 and records[0]['status'] == 'correct', records
-    progress_counts(page.locator('#practice-daily-progress'), 70, correct=1)
+    progress_counts(page.locator('#practice-daily-progress'), 205, correct=1)
     page.locator('#exercise [data-action=next]').click()
     expect(page.locator('#exercise .question-title')).to_have_text('Retry round complete')
+    progress_counts(page.locator('#exercise'), 1, correct=1, round_score=True)
     catalogue(page, base)
     expect(topic_card(page, 'daily:articles').locator('[data-topic-retry]')).to_be_hidden()
     topic_card(page, 'daily:articles').locator('[data-topic-start]').click()
     # Continue returns to the original, incomplete round and its saved feedback.
     expect(page.locator('#exercise [data-action=next]')).to_be_visible()
+    progress_counts(page.locator('#exercise'), 8, wrong=1, round_score=True)
     page.locator('#exercise [data-action=next]').click()
     second = current_daily(page)
     assert second['question']['id'] != wrong_id
@@ -214,10 +240,11 @@ def check_daily(browser, base):
     expect(page.locator('#exercise .feedback.review')).to_be_visible()
     shown = next(row for row in entries(page, 'daily:articles') if row['id'] == second['question']['id'])
     assert shown['status'] == 'shown', shown
-    progress_counts(page.locator('#practice-daily-progress'), 70, correct=1, wrong=1)
+    progress_counts(page.locator('#exercise'), 8, wrong=2, round_score=True)
+    progress_counts(page.locator('#practice-daily-progress'), 205, correct=1, wrong=1)
     page.reload(wait_until='domcontentloaded')
     expect(page.locator('#exercise .feedback.review')).to_be_visible(timeout=60000)
-    progress_counts(page.locator('#practice-daily-progress'), 70, correct=1, wrong=1)
+    progress_counts(page.locator('#practice-daily-progress'), 205, correct=1, wrong=1)
     page.locator('#practice-daily-progress [data-daily-practice]').click()
     assert current_daily(page)['session']['ids'] == [shown['id']], 'Shown answers must stay in the retry queue'
 
@@ -230,7 +257,7 @@ def check_daily(browser, base):
     draft = page.locator('#exercise input[name=answer]')
     draft.fill('my unfinished answer')
     draft.evaluate('node => window.__midnightInput = node')
-    progress_counts(page.locator('#practice-daily-progress'), 26, wrong=1)
+    progress_counts(page.locator('#practice-daily-progress'), 56, wrong=1)
     page.evaluate("""() => {
       __setPracticeClock(Date.parse('2026-12-01T23:59:50+01:00'));
       __advancePracticeClock(20000);
@@ -239,15 +266,15 @@ def check_daily(browser, base):
     }""")
     assert page.evaluate('ItalianPracticeProgress.dayKey()') == '2026-12-02'
     assert page.evaluate('new Date().toISOString().slice(0,10)') == '2026-12-01'
-    progress_counts(page.locator('#practice-daily-progress'), 26)
+    progress_counts(page.locator('#practice-daily-progress'), 56)
     expect(draft).to_have_value('my unfinished answer')
     assert draft.evaluate('node => node === window.__midnightInput'), 'Midnight replaced the active answer field'
     assert not entries(page, 'daily:noun-endings')
     stored = page.evaluate("JSON.parse(localStorage.getItem('italianPracticeProgress.v1'))")
     assert 'daily:articles' in stored['days']['2026-12-01'], 'Midnight erased previous-day history'
     catalogue(page, base)
-    progress_counts(topic_card(page, 'daily:articles'), 70)
-    progress_counts(topic_card(page, 'daily:noun-endings'), 26)
+    progress_counts(topic_card(page, 'daily:articles'), 205)
+    progress_counts(topic_card(page, 'daily:noun-endings'), 56)
     no_overflow(page)
     assert not errors, errors
     context.close()
@@ -334,10 +361,11 @@ def check_reference_routes(browser, base):
 def check_new_questions(browser, base):
     context, page, errors = new_page(browser, 390)
     catalogue(page, base)
-    progress_counts(topic_card(page, 'daily:noun-endings'), 26)
+    progress_counts(topic_card(page, 'daily:noun-endings'), 56)
     progress_counts(topic_card(page, 'daily:spelling'), 52)
     no_overflow(page)
     seed_daily(page, base, 'noun-endings', ['noun-endings-amica-to-plural', 'noun-endings-foto-to-plural'])
+    expect(page.locator('#exercise .stimulus .learning-gloss')).to_contain_text('female friend')
     answer_daily(page, current_daily(page)['question'], value='amiche')
     expect(page.locator('#exercise .feedback > p:first-child > .learning-it')).to_have_text('le amiche')
     expect(page.locator('#exercise .noun-spelling')).to_have_text('h')
@@ -350,7 +378,7 @@ def check_new_questions(browser, base):
     retry = current_daily(page)
     assert retry['session']['ids'] == ['noun-endings-foto-to-plural']
     answer_daily(page, retry['question'], value='le foto')
-    progress_counts(page.locator('#practice-daily-progress'), 26, correct=2)
+    progress_counts(page.locator('#practice-daily-progress'), 56, correct=2)
     no_overflow(page)
     seed_daily(page, base, 'spelling', ['spelling-letter-v', 'spelling-code-r'])
     answer_daily(page, current_daily(page)['question'], value='vi')
@@ -382,12 +410,14 @@ def check_visual(browser, base):
     context, page, errors = new_page(browser)
     page.goto(base + '/?page=visual-exercises&activity=verbs&round=parlare', wait_until='domcontentloaded')
     expect(visual_tile(page, '-o')).to_be_visible(timeout=60000)
+    expect(page.locator('#visual-instruction')).to_contain_text('to speak')
     total = page.evaluate("""async () => {
       const {getVisualItems} = await import('/study/visual-exercise-bank.js?v=20261201topics1');
       return getVisualItems('verbs').length;
     }""")
     assert total > 3, 'Visual progress denominator is only one round'
     progress_counts(page.locator('#visual-topic-progress'), total)
+    progress_counts(page.locator('#visual-round-progress'), 3, round_score=True)
     anchor_id = visual_tile(page, '-iamo').get_attribute('data-item-id')
     wrong_ids = {visual_tile(page, ending).get_attribute('data-item-id') for ending in ['-o', '-i']}
     place_tile(page, '-o', 'tu parl…')
@@ -396,6 +426,7 @@ def check_visual(browser, base):
     assert not entries(page, 'visual:verbs'), 'Moving a tile counted as a checked answer'
     page.locator('#visual-check').click()
     progress_counts(page.locator('#visual-topic-progress'), total, correct=1, wrong=2)
+    progress_counts(page.locator('#visual-round-progress'), 3, correct=1, wrong=2, round_score=True)
     initial = {row['id']: row for row in entries(page, 'visual:verbs')}
     assert set(initial) == wrong_ids | {anchor_id}
     assert all(initial[key]['status'] == 'wrong' for key in wrong_ids)
@@ -408,12 +439,14 @@ def check_visual(browser, base):
     expect(locked).to_be_disabled()
     expect(locked).to_have_attribute('data-item-id', anchor_id)
     expect(locked).to_contain_text('Already correct')
+    progress_counts(page.locator('#visual-round-progress'), 2, round_score=True)
     editable = page.locator('#visual-tiles .visual-tile:not([data-locked=true])')
     assert set(editable.evaluate_all('nodes => nodes.map(node => node.dataset.itemId)')) == wrong_ids
     place_tile(page, '-o', 'io parl…')
     place_tile(page, '-i', 'tu parl…')
     page.locator('#visual-check').click()
     progress_counts(page.locator('#visual-topic-progress'), total, correct=3)
+    progress_counts(page.locator('#visual-round-progress'), 2, correct=2, round_score=True)
     corrected = {row['id']: row for row in entries(page, 'visual:verbs')}
     assert len(corrected) == 3 and all(row['status'] == 'correct' for row in corrected.values())
     assert corrected[anchor_id] == initial[anchor_id], 'Retry re-assessed the fixed correct anchor'
@@ -423,15 +456,18 @@ def check_visual(browser, base):
 
     page.goto(base + '/?page=visual-exercises&activity=verbs&round=lavorare', wait_until='domcontentloaded')
     expect(visual_tile(page, '-a')).to_be_visible(timeout=60000)
+    progress_counts(page.locator('#visual-round-progress'), 3, round_score=True)
     shown_ids = set(page.locator('#visual-tiles .visual-tile').evaluate_all('nodes => nodes.map(node => node.dataset.itemId)'))
     expect(page.locator('#visual-skip')).to_be_disabled()
     page.evaluate('__advancePracticeClock(31000)')
     expect(page.locator('#visual-skip')).to_be_enabled()
     page.locator('#visual-skip').click()
+    progress_counts(page.locator('#visual-round-progress'), 3, wrong=3, round_score=True)
     progress_counts(page.locator('#visual-topic-progress'), total, correct=3, wrong=3)
     assert all(row['status'] == 'shown' for row in entries(page, 'visual:verbs') if row['id'] in shown_ids)
     page.reload(wait_until='domcontentloaded')
     expect(page.locator('#visual-feedback')).to_contain_text('Skipped', timeout=60000)
+    progress_counts(page.locator('#visual-round-progress'), 3, wrong=3, round_score=True)
     progress_counts(page.locator('#visual-topic-progress'), total, correct=3, wrong=3)
     no_overflow(page)
     assert not errors, errors
@@ -451,6 +487,7 @@ def check_photos(browser, base):
     page.goto(base + '/?page=jobs-in-photos', wait_until='domcontentloaded')
     expect(page.locator('#photo-daily-progress')).to_be_visible(timeout=60000)
     assert not entries(page, 'photos:jobs')
+    progress_counts(page.locator('#photo-round-progress'), 3, round_score=True)
     wrong_ids = set()
     for index in range(3):
         file = current_photo(page)
@@ -463,10 +500,21 @@ def check_photos(browser, base):
         page.locator('#job-options input[name=job]').nth(values.index(chosen)).check()
         page.locator('#check-job').click()
         expect(page.locator('#job-feedback')).to_be_visible()
+        expect(page.locator('#job-feedback')).to_contain_text('English meaning:')
+        progress_counts(page.locator('#photo-round-progress'), 3, correct=1 if index == 2 else 0, wrong=min(index+1,2), round_score=True)
+        if index == 0:
+            assessed = entries(page, 'photos:jobs')
+            page.reload(wait_until='domcontentloaded')
+            expect(page.locator('#job-feedback')).to_contain_text('English meaning:', timeout=60000)
+            assert urlsplit(page.locator('#job-photo').get_attribute('src')).path.rsplit('/', 1)[-1] == file
+            expect(page.locator('#job-choices')).to_have_js_property('disabled', True)
+            progress_counts(page.locator('#photo-round-progress'), 3, wrong=1, round_score=True)
+            assert entries(page, 'photos:jobs') == assessed, 'Reload recorded the photograph result twice'
         page.locator('#next-photo').click()
     expect(page.locator('#photo-complete')).to_be_visible()
     progress_counts(page.locator('#photo-daily-progress'), 3, correct=1, wrong=2)
     page.locator('#retry-wrong-photos').click()
+    progress_counts(page.locator('#photo-round-progress'), 2, round_score=True)
     seen = set()
     for index in range(2):
         file = current_photo(page)
@@ -477,6 +525,7 @@ def check_photos(browser, base):
         page.locator('#job-options input[name=job]').nth(values.index(photos[file]['role'])).check()
         page.locator('#check-job').click()
         progress_counts(page.locator('#photo-daily-progress'), 3, correct=index + 2, wrong=1 - index)
+        progress_counts(page.locator('#photo-round-progress'), 2, correct=index+1, round_score=True)
         assert len(entries(page, 'photos:jobs')) == 3
         expect(page.locator('#photo-count')).to_have_text('Photograph ' + str(index + 1) + ' of 2')
         page.locator('#next-photo').click()
@@ -521,15 +570,20 @@ def check_flashcards(browser, base):
     all_cards = page.evaluate("ItalianFlashcards.cardList('PRACTICE').map(card => ({key:card.key,deck:card.deck,lesson:card.lesson}))")
     assert len(all_cards) == 333 and len({card['key'] for card in all_cards}) == 333
     first = page.evaluate('ItalianFlashcards.currentCard()')
+    first_round_total = page.evaluate('ItalianFlashcards.activeCardList().length')
+    progress_counts(page.locator('#practice-card-round-progress'), first_round_total, round_score=True)
     reveal_flash(page)
     assert not entries(page, 'cards:verbs'), 'Revealing a card counted as successful recall'
     progress_counts(page.locator('.practice-flashcard-progress'), 333)
     page.locator('[data-guide-rate=again]').click()
     page.wait_for_function("key => ItalianPracticeProgress.entries('cards:verbs').some(row => row.id === key && row.status === 'wrong')", arg=first['key'])
+    progress_counts(page.locator('#practice-card-round-progress'), first_round_total, wrong=1, round_score=True)
     second_deck = next(card['deck'] for card in all_cards if card['deck'] != first['deck'])
     page.locator('#guidedSubdeckSelect').select_option(second_deck)
     flash_ready(page)
     second = page.evaluate('ItalianFlashcards.currentCard()')
+    second_round_total = page.evaluate('ItalianFlashcards.activeCardList().length')
+    progress_counts(page.locator('#practice-card-round-progress'), second_round_total, round_score=True)
     assert second['deck'] != first['deck']
     reveal_flash(page)
     page.locator('[data-guide-rate=unsure]').click()
@@ -557,6 +611,7 @@ def check_flashcards(browser, base):
     assert state['retryRun'] and query(page)['retryRun'] == state['retryRun']
     queued = page.evaluate('ItalianFlashcards.activeCardList().map(card => card.key)')
     assert set(queued) == {first['key'], second['key']}, 'Daily card retry was restricted to one subdeck'
+    progress_counts(page.locator('#practice-card-round-progress'), 2, round_score=True)
     # Recover a queue saved empty by an older early-loading renderer. The real
     # ledger still contains both wrong assessments, so no learner data is seeded.
     stale_token = 'ci-stale-empty'
@@ -582,6 +637,7 @@ def check_flashcards(browser, base):
     page.wait_for_function('key => ItalianFlashcards.currentCard()?.key !== key', arg=rated)
     assert page.evaluate('ItalianFlashcards.activeCardList().map(card => card.key)') == queued, 'Grading shrank the active retry snapshot'
     progress_counts(page.locator('.practice-flashcard-progress'), 333, correct=1, wrong=1)
+    progress_counts(page.locator('#practice-card-round-progress'), 2, correct=1, round_score=True)
     active_key = page.evaluate('ItalianFlashcards.currentCard().key')
     token = query(page)['retryRun']
     page.reload(wait_until='domcontentloaded')
@@ -589,6 +645,7 @@ def check_flashcards(browser, base):
     assert query(page)['retryRun'] == token
     assert page.evaluate('ItalianFlashcards.activeCardList().map(card => card.key)') == queued
     assert page.evaluate('ItalianFlashcards.currentCard().key') == active_key
+    progress_counts(page.locator('#practice-card-round-progress'), 2, correct=1, round_score=True)
     page.locator('[data-flow-flash-quit]').click()
     page.wait_for_function("ItalianFlashcards.getState().page === 'lessons'")
     saved = page.evaluate("JSON.parse(sessionStorage.getItem('italianGuidedResumeV1'))")
@@ -602,6 +659,7 @@ def check_flashcards(browser, base):
     assert query(page)['retryRun'] == token
     assert page.evaluate('ItalianFlashcards.currentCard().key') == active_key
     assert page.evaluate('ItalianFlashcards.activeCardList().map(card => card.key)') == queued
+    progress_counts(page.locator('#practice-card-round-progress'), 2, correct=1, round_score=True)
     reveal_flash(page)
     page.locator('[data-guide-rate=known]').click()
     page.wait_for_function('ItalianFlashcards.getState().finished')
@@ -610,10 +668,45 @@ def check_flashcards(browser, base):
     catalogue(page, base)
     progress_counts(topic_card(page, 'cards:verbs'), 333, correct=2)
     expect(topic_card(page, 'cards:verbs').locator('[data-topic-retry]')).to_be_hidden()
+    # Finish the smallest real subdeck, then reopen it from the catalogue.
+    # Its saved scheduler must begin a fresh round rather than treating every
+    # card as already seen and finishing after the first new rating.
+    decks = {card['deck'] for card in all_cards}
+    smallest_deck = min(decks, key=lambda deck: sum(card['deck'] == deck for card in all_cards))
+    smallest_total = sum(card['deck'] == smallest_deck for card in all_cards)
+    assert smallest_total > 1
+    topic_card(page, 'cards:verbs').locator('[data-topic-start]').click()
+    flash_ready(page)
+    page.locator('#guidedSubdeckSelect').select_option(smallest_deck)
+    flash_ready(page)
+    progress_counts(page.locator('#practice-card-round-progress'), smallest_total, round_score=True)
+    completed_keys = set()
+    for index in range(smallest_total):
+        key = page.evaluate('ItalianFlashcards.currentCard().key')
+        assert key not in completed_keys, 'A known card unexpectedly repeated in the fresh round'
+        completed_keys.add(key)
+        reveal_flash(page)
+        page.locator('[data-guide-rate=known]').click()
+        if index + 1 < smallest_total:
+            page.wait_for_function('key => !ItalianFlashcards.getState().finished && ItalianFlashcards.currentCard()?.key !== key', arg=key)
+    page.wait_for_function('ItalianFlashcards.getState().finished')
+    progress_counts(page.locator('#practice-card-round-progress'), smallest_total, correct=smallest_total, round_score=True)
+    catalogue(page, base)
+    topic_card(page, 'cards:verbs').locator('[data-topic-start]').click()
+    flash_ready(page)
+    page.locator('#guidedSubdeckSelect').select_option(smallest_deck)
+    flash_ready(page)
+    progress_counts(page.locator('#practice-card-round-progress'), smallest_total, round_score=True)
+    reopened_key = page.evaluate('ItalianFlashcards.currentCard().key')
+    reveal_flash(page)
+    page.locator('[data-guide-rate=known]').click()
+    page.wait_for_function('key => !ItalianFlashcards.getState().finished && ItalianFlashcards.currentCard()?.key !== key', arg=reopened_key)
+    flash_ready(page)
+    progress_counts(page.locator('#practice-card-round-progress'), smallest_total, correct=1, round_score=True)
     no_overflow(page)
     assert not errors, errors
     context.close()
-    print('PASS flashcards: 333 canonical IDs, self-assessment only, cold-load/stale-empty recovery, cross-deck retry and stable resumable snapshots', flush=True)
+    print('PASS flashcards: 333 canonical IDs, self-assessment only, cold-load/stale-empty recovery, cross-deck retry, stable resumable snapshots and completed-topic reopening', flush=True)
 
 
 def main():

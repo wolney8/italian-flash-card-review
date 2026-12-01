@@ -25,6 +25,10 @@ export function mountPractice(main, signal) {
   let roundComplete = false;
   let retryMode = false;
   let loadingCollection = false;
+  let results = {};
+  let draft = '';
+  let roundToken = '';
+  const roundStorageKey = 'italianPhotoPracticeRound.v1';
   const validIds = () => photos.map(photo => photo.file);
   const shuffle = array => {
     const copy = [...array];
@@ -56,6 +60,17 @@ export function mountPractice(main, signal) {
   modeNote.className = 'photo-practice-mode';
   modeNote.lang = 'en-GB';modeNote.setAttribute('data-ui-no-translate','');
   modeNote.hidden = true;dailyProgress.after(modeNote);
+  const roundProgress = document.createElement('section');
+  roundProgress.id = 'photo-round-progress';roundProgress.className = 'practice-round-progress';
+  roundProgress.lang = 'en-GB';roundProgress.setAttribute('data-ui-no-translate','');
+  roundProgress.setAttribute('aria-label','This photo round');
+  byId('photo-state').before(roundProgress);
+  const meanings = document.createElement('details');
+  meanings.id = 'photo-word-meanings';meanings.className = 'practice-word-meaning';
+  meanings.lang = 'en-GB';meanings.setAttribute('data-ui-no-translate','');
+  const meaningsTitle = document.createElement('summary');meaningsTitle.textContent = 'English meanings';
+  const meaningsList = document.createElement('div');
+  meanings.append(meaningsTitle,meaningsList);byId('hint').after(meanings);
   const completeActions = document.createElement('div');
   completeActions.className = 'practice-topic-actions';
   const restart = byId('restart-photos');
@@ -69,11 +84,49 @@ export function mountPractice(main, signal) {
   function refreshProgress() {
     if (signal.aborted || !main.isConnected || !photos.length) return;
     const summary = progress.summary(topicId,validIds());
-    const markup = progressView.render(summary,{unit:'photographs',label:'Today',id:'photo-progress-summary'});
+    const markup = progressView.render(summary,{unit:'photographs',label:'Today · overall',id:'photo-progress-summary'});
     if (dailyProgress.innerHTML !== markup) dailyProgress.innerHTML = markup;
     dailyProgress.hidden = false;
     retryWrong.hidden = !summary.wrong;
     retryWrong.textContent = 'Redo wrong ('+summary.wrong+')';
+    const answered=round.filter(photo=>results[photo.file]);
+    const correct=answered.filter(photo=>results[photo.file].correct).length;
+    roundProgress.innerHTML=progressView.render({total:round.length,correct,wrong:answered.length-correct},{unit:'photographs',label:'This round',scope:'round'});
+  }
+  function readRounds() {
+    try {
+      const saved=JSON.parse(sessionStorage.getItem(roundStorageKey)||'null');
+      if(saved?.day===progress.dayKey()&&saved.rounds&&typeof saved.rounds==='object'&&!Array.isArray(saved.rounds))return saved;
+    } catch { /* A round still works if browser storage is unavailable. */ }
+    return {day:progress.dayKey(),rounds:{}};
+  }
+  function saveRound() {
+    if(!roundToken)return;
+    const saved=readRounds();
+    saved.rounds[roundToken]={ids:round.map(photo=>photo.file),position,results,draft,retry:retryMode};
+    for(const token of Object.keys(saved.rounds).slice(0,-6))delete saved.rounds[token];
+    try { sessionStorage.setItem(roundStorageKey,JSON.stringify(saved)); } catch {}
+    const previous=history.state&&typeof history.state==='object'?history.state:{};
+    history.replaceState({...previous,italianPhotoPracticeRound:roundToken},'',location.href);
+  }
+  function restoreRound(retry) {
+    const token=history.state?.italianPhotoPracticeRound;
+    const saved=token&&readRounds().rounds[token];
+    const byFile=new Map(photos.map(photo=>[photo.file,photo]));
+    if(!saved||saved.retry!==retry||!Array.isArray(saved.ids)||new Set(saved.ids).size!==saved.ids.length||
+      saved.ids.some(id=>!byFile.has(id))||!Number.isInteger(saved.position)||saved.position<0||saved.position>saved.ids.length||
+      !saved.results||typeof saved.results!=='object'||Array.isArray(saved.results))return false;
+    const checked={};
+    for(const [file,result] of Object.entries(saved.results)){
+      const photo=byFile.get(file);
+      if(!saved.ids.includes(file)||!photo||!result||typeof result.correct!=='boolean'||
+        ![photo.role,...photo.distractors].includes(result.choice)||result.correct!==(result.choice===photo.role))return false;
+      checked[file]=result;
+    }
+    roundToken=token;round=saved.ids.map(id=>byFile.get(id));position=saved.position;results=checked;
+    draft=typeof saved.draft==='string'?saved.draft:'';
+    score=Object.values(results).filter(result=>result.correct).length;
+    return true;
   }
   function setRetryAddress(retry) {
     const url = new URL(location.href);
@@ -98,7 +151,7 @@ export function mountPractice(main, signal) {
     const photo = round[position];
     if (!photo || signal.aborted) return;
     const request = ++photoRequest;
-    graded = false;photoReady = false;
+    graded = !!results[photo.file];photoReady = false;
     byId('photo-complete').hidden = true;
     byId('photo-question').hidden = true;
     byId('photo-state').hidden = false;
@@ -106,12 +159,18 @@ export function mountPractice(main, signal) {
     byId('retry-photos').hidden = true;
     byId('photo-count').textContent = 'Photograph '+(position+1)+' of '+round.length;
     byId('job-options').replaceChildren();
+    meaningsList.replaceChildren();meanings.open=false;
     for (const role of shuffle([photo.role,...photo.distractors])) {
       const input = document.createElement('input');
       input.name = 'job';input.type = 'radio';input.value = role;input.required = true;
       const label = document.createElement('label');
       label.lang = 'it';label.append(input,roles[role].italian);
       byId('job-options').append(label);
+      input.checked=(results[photo.file]?.choice||draft)===role;
+      const meaning=document.createElement('p');
+      const italian=document.createElement('span');italian.lang='it';italian.className='learning-it';italian.textContent=roles[role].italian;
+      const english=document.createElement('span');english.lang='en-GB';english.className='learning-gloss';english.textContent=roles[role].english;
+      meaning.append(italian,' = ',english);meaningsList.append(meaning);
     }
     byId('hint').open = false;
     byId('hint').querySelector('p').textContent = photo.hint;
@@ -126,9 +185,10 @@ export function mountPractice(main, signal) {
     image.onload = () => {
       if (signal.aborted || request !== photoRequest || roundComplete) return;
       photoReady = true;
-      byId('job-choices').disabled = false;
+      byId('job-choices').disabled = graded;
       byId('photo-state').hidden = true;
       byId('photo-question').hidden = false;
+      if(graded)showResult(photo,results[photo.file].correct);
       if (moveFocus) byId('photo-prompt').focus({preventScroll:true});
     };
     image.onerror = () => {
@@ -136,21 +196,45 @@ export function mountPractice(main, signal) {
     };
     image.src = new URL('job-photos/'+photo.file,import.meta.url).href;
   }
-  function start({retry=false,updateURL=false,moveFocus=false} = {}) {
+  function start({retry=false,updateURL=false,moveFocus=false,restore=false} = {}) {
     if (signal.aborted || !photos.length) return;
     retryMode = retry;
-    position = 0;score = 0;roundComplete = false;
+    position = 0;score = 0;roundComplete = false;results={};draft='';
     if (updateURL) setRetryAddress(retry);
     // Take one snapshot. Correcting an answer must not shrink this round's
     // queue, change its denominator or skip the next photograph.
-    const wrongIds = retry ? new Set(progress.wrongItems(topicId,validIds()).map(item => item.id)) : null;
-    round = shuffle(retry ? photos.filter(photo => wrongIds.has(photo.file)) : photos);
+    if(!restore||!restoreRound(retry)){
+      roundToken=Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8);
+      const wrongIds = retry ? new Set(progress.wrongItems(topicId,validIds()).map(item => item.id)) : null;
+      round = shuffle(retry ? photos.filter(photo => wrongIds.has(photo.file)) : photos);
+    }
+    saveRound();
     modeNote.hidden = !retry;
     modeNote.textContent = retry ? 'Retrying '+round.length+' photograph'+(round.length === 1 ? '' : 's')+' that needed another try today.' : '';
     restart.textContent = retry ? 'Practise all photographs' : 'Practise again';
     refreshProgress();
     if (!round.length) {emptyRetry(moveFocus);return;}
+    if(position===round.length){finishRound(moveFocus);return;}
     renderPhoto(moveFocus);
+  }
+  function showResult(photo,correct) {
+    byId('job-choices').disabled = true;
+    byId('check-job').hidden = true;
+    const job = document.createElement('strong');job.lang = 'it';job.className='learning-it';job.textContent = roles[photo.role].italian;
+    const meaning=document.createElement('span');meaning.lang='en-GB';meaning.className='learning-gloss';meaning.textContent=roles[photo.role].english;
+    byId('job-feedback').replaceChildren(correct ? 'Correct. ' : 'The job is ',job,'. English meaning: ',meaning,'. '+photo.evidence);
+    byId('next-photo').textContent = position+1 === round.length ? 'Finish round' : 'Next photograph';
+    byId('next-photo').hidden = false;
+  }
+  function finishRound(moveFocus=true) {
+    roundComplete = true;photoReady = false;
+    byId('photo-state').hidden=true;byId('retry-photos').hidden=true;
+    byId('photo-question').hidden = true;
+    byId('photo-complete').hidden = false;
+    byId('photo-complete').querySelector('h2').textContent = retryMode ? 'Retry complete' : 'Round complete';
+    byId('photo-score').textContent = score+' of '+round.length+' correct.';
+    saveRound();refreshProgress();
+    if(moveFocus)byId('photo-complete').querySelector('h2').focus({preventScroll:true});
   }
   function showError(message) {
     photoReady = false;
@@ -174,7 +258,7 @@ export function mountPractice(main, signal) {
         !Array.isArray(photo.distractors) || photo.distractors.some(role => !roles[role])) ||
         new Set(data.map(photo => photo.file)).size !== data.length) throw Error('Invalid photo collection');
       photos = data;
-      start({retry:new URL(location.href).searchParams.get('retry') === 'wrong'});
+      start({retry:new URL(location.href).searchParams.get('retry') === 'wrong',restore:true});
     } catch { if (!signal.aborted) showError('The photograph collection could not be loaded.'); }
     finally { loadingCollection = false; }
   }
@@ -188,29 +272,22 @@ export function mountPractice(main, signal) {
     const correct = answer.value === photo.role;
     graded = true;
     if (correct) score++;
+    results[photo.file]={correct,choice:answer.value};draft='';saveRound();
     progress.record(topicId,photo.file,correct ? 'correct' : 'wrong',{
       file:photo.file,role:photo.role,title:photo.title,source:photo.source
     });
     refreshProgress();
-    byId('job-choices').disabled = true;
-    byId('check-job').hidden = true;
-    const job = document.createElement('strong');job.lang = 'it';job.textContent = roles[photo.role].italian;
-    byId('job-feedback').replaceChildren(correct ? 'Correct. ' : 'The job is ',job,' ('+roles[photo.role].english+'). '+photo.evidence);
-    byId('next-photo').textContent = position+1 === round.length ? 'Finish round' : 'Next photograph';
-    byId('next-photo').hidden = false;
+    showResult(photo,correct);
     byId('next-photo').focus({preventScroll:true});
   },{signal});
   byId('next-photo').addEventListener('click',() => {
     if (!graded || roundComplete) return;
-    position++;
+    position++;draft='';saveRound();
     if (position < round.length) {renderPhoto(true);return;}
-    roundComplete = true;photoReady = false;
-    byId('photo-question').hidden = true;
-    byId('photo-complete').hidden = false;
-    byId('photo-complete').querySelector('h2').textContent = retryMode ? 'Retry complete' : 'Round complete';
-    byId('photo-score').textContent = score+' of '+round.length+' correct.';
-    refreshProgress();
-    byId('photo-complete').querySelector('h2').focus({preventScroll:true});
+    finishRound();
+  },{signal});
+  byId('job-options').addEventListener('change',event=>{
+    if(!graded&&event.target.name==='job'){draft=event.target.value;saveRound();}
   },{signal});
   restart.addEventListener('click',() => start({updateURL:true,moveFocus:true}),{signal});
   retryWrong.addEventListener('click',() => start({retry:true,updateURL:true,moveFocus:true}),{signal});

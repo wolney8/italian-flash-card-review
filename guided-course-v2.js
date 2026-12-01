@@ -105,6 +105,49 @@
   function confidenceData(){
     return sessionRead(PROGRESS_KEY,{}).flashcards?.confidence||{};
   }
+  function practiceRoundScope(next=state){
+    return next.lesson+'::'+next.deck+'::'+(next.practiceRetry?'retry:'+next.retryRun:next.reviewOnly?'review':'all');
+  }
+  function practiceRound(selected, reset=false){
+    const day=window.ItalianPracticeProgress.dayKey();
+    if(!ready||state.lesson!==PRACTICE_COLLECTION?.id)return {day,results:{},seen:[],complete:false};
+    const saved=sessionRead(PROGRESS_KEY,{});
+    saved.flashcards=saved.flashcards||{viewed:{}};
+    const rounds=saved.flashcards.practiceRounds=saved.flashcards.practiceRounds||{};
+    const scope=practiceRoundScope();
+    let round=rounds[scope];
+    if(reset||!round||round.day!==day||!round.results||typeof round.results!=='object'||Array.isArray(round.results)||(round.complete&&!state.finished)){
+      round={day,results:{},seen:[],complete:false};
+      rounds[scope]=round;
+      for(const key of Object.keys(rounds).slice(0,-24))delete rounds[key];
+      sessionWrite(PROGRESS_KEY,saved);
+    }
+    if(!round.id){round.id=Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8);sessionWrite(PROGRESS_KEY,saved);}
+    if(state.finished&&!round.complete){round.complete=true;sessionWrite(PROGRESS_KEY,saved);}
+    const valid=new Set(selected.map(card=>card.key));
+    return {...round,seen:Array.isArray(round.seen)?round.seen.filter(key=>valid.has(key)):[],results:Object.fromEntries(Object.entries(round.results).filter(([key,rating])=>valid.has(key)&&['again','unsure','known'].includes(rating)))};
+  }
+  function practiceRoundId(){
+    if(!ready||state.page!=='card'||state.finished||state.lesson!==PRACTICE_COLLECTION?.id)return '';
+    const selected=activeCardList();
+    return selected.length?practiceRound(selected).id:'';
+  }
+  function resetPracticeRound(next=state){
+    if(next.lesson!==PRACTICE_COLLECTION?.id)return;
+    const saved=sessionRead(PROGRESS_KEY,{});
+    if(saved.flashcards?.practiceRounds){delete saved.flashcards.practiceRounds[practiceRoundScope(next)];sessionWrite(PROGRESS_KEY,saved);}
+  }
+  function recordPracticeRound(card,rating){
+    if(state.lesson!==PRACTICE_COLLECTION?.id)return;
+    const round=practiceRound(activeCardList());
+    if(rating)round.results[card.key]=rating;
+    else if(!round.seen.includes(card.key))round.seen.push(card.key);
+    const saved=sessionRead(PROGRESS_KEY,{});
+    saved.flashcards=saved.flashcards||{viewed:{}};
+    saved.flashcards.practiceRounds=saved.flashcards.practiceRounds||{};
+    saved.flashcards.practiceRounds[practiceRoundScope()]=round;
+    sessionWrite(PROGRESS_KEY,saved);
+  }
   function reviewQueueKey(){return state.lesson+'::'+state.deck;}
   function dailyCardQueue(){
     // Shared controls can ask for the current card during the initial loading
@@ -159,6 +202,7 @@
     progress.flashcards.confidence=progress.flashcards.confidence||{};
     progress.flashcards.confidence[card.key]=rating;
     sessionWrite(PROGRESS_KEY,progress);
+    recordPracticeRound(card,rating);
     if(cardList(PRACTICE_COLLECTION?.id).some(row=>row.key===card.key)){
       window.ItalianPracticeProgress.record('cards:verbs',card.key,rating==='known'?'correct':'wrong',{rating,deck:card.deck});
     }
@@ -167,7 +211,7 @@
   }
   function startReviewAgain(){
     if(state.practiceRetry){navigate({...state,retryRun:'',index:0,finished:false});return;}
-    const confidence=confidenceData();
+    const confidence=state.lesson===PRACTICE_COLLECTION?.id?practiceRound(activeCardList()).results:confidenceData();
     const keys=window.ItalianLearningSession.reviewKeys(cardList(state.lesson,state.deck),confidence);
     if(!keys.length)return;
     const progress=sessionRead(PROGRESS_KEY,{});
@@ -175,6 +219,7 @@
     progress.flashcards.reviewQueues=progress.flashcards.reviewQueues||{};
     progress.flashcards.reviewQueues[reviewQueueKey()]=keys;
     sessionWrite(PROGRESS_KEY,progress);
+    resetPracticeRound({...state,reviewOnly:true});
     navigate({...state,reviewOnly:true,index:0,finished:false});
   }
   function nextDestination(){
@@ -335,13 +380,31 @@
     const summary=window.ItalianPracticeProgress.summary('cards:verbs',cardList(PRACTICE_COLLECTION.id).map(card=>card.key));
     return '<section class="practice-flashcard-progress" lang="en-GB" data-ui-no-translate aria-label="Today’s verb flashcard progress">'+
       '<a class="practice-topic-back" href="/?page=today&tab=practice">All practice topics</a>'+
-      window.ItalianPracticeProgressView.render(summary,{unit:'cards',label:'Today · all verb flashcards',selfAssessed:true})+
+      window.ItalianPracticeProgressView.render(summary,{unit:'cards',label:'Today · overall',selfAssessed:true})+
       '<p class="practice-topic-unit">Rate your recall after revealing. Got it moves a card to green; Again and Not sure keep it in red.</p>'+
       '<div class="practice-progress-actions">'+(summary.wrong?'<a class="practice-topic-retry" href="/?page=card&lesson=PRACTICE&retry=wrong">Redo wrong ('+summary.wrong+')</a>':'<span>No cards need another try today.</span>')+'</div></section>';
+  }
+  function practiceCardRoundProgress(selected=activeCardList()){
+    const round=practiceRound(selected);
+    const ratings=Object.values(round.results);
+    const correct=ratings.filter(rating=>rating==='known').length;
+    const wrong=ratings.length-correct;
+    return '<section id="practice-card-round-progress" class="practice-round-progress practice-flashcard-round" lang="en-GB" data-ui-no-translate aria-label="This flashcard round">'+
+      window.ItalianPracticeProgressView.render({total:selected.length,correct,wrong},{unit:'cards',label:'This round',scope:'round',selfAssessed:true})+'</section>';
+  }
+  function practiceCardMeaning(card){
+    if(!card.meaning)return '';
+    const prompt=String(card.prompt||'').replace(/<[^>]+>/g,' ');
+    const production=card.answerLang==='it'||(/say[\s\S]*in italian|use[\s\S]*to say|introduce yourself in italian/i.test(prompt)&&card.answerLang!=='en');
+    const content='<div class="learning-gloss" lang="en-GB">'+card.meaning+'</div>';
+    return production?'<aside class="practice-word-meaning" lang="en-GB" data-ui-no-translate><strong>English meaning</strong>'+content+'</aside>':
+      '<details class="practice-word-meaning" lang="en-GB" data-ui-no-translate><summary>English meaning</summary>'+content+'</details>';
   }
   function refreshCardProgress(){
     const panel=root?.querySelector('.practice-flashcard-progress');
     if(panel&&state.page==='card'&&state.lesson===PRACTICE_COLLECTION?.id)panel.outerHTML=practiceCardProgress();
+    const roundPanel=root?.querySelector('#practice-card-round-progress');
+    if(roundPanel&&state.page==='card'&&state.lesson===PRACTICE_COLLECTION?.id)roundPanel.outerHTML=practiceCardRoundProgress();
   }
   function cardPage() {
     const lesson=state.lesson;
@@ -376,8 +439,9 @@
       '<button class="guided-secondary" data-guide-all-cards>Return to all cards</button></section></main>';
     const next=nextDestination();
     const viewed=sessionRead(PROGRESS_KEY,{}).flashcards?.viewed||{};
-    const confidence=confidenceData();
-    const shown=selected.filter(c=>!!viewed[c.key]).length;
+    const round=isPractice?practiceRound(selected):null;
+    const confidence=round?round.results:confidenceData();
+    const shown=round?round.seen.length:selected.filter(c=>!!viewed[c.key]).length;
     const confidenceSummary=window.ItalianLearningSession.confidenceSummary(selected,confidence);
     const {known,again,unsure=0,rated}=confidenceSummary;
     if(state.finished){
@@ -385,6 +449,7 @@
         crumbs(collectionCrumbs)+
         (isPractice?practiceCardProgress():'')+
         '<section class="guided-complete editorial-complete">'+
+        (isPractice?practiceCardRoundProgress(selected):'')+
         '<span class="guided-big-icon" aria-hidden="true">✓</span>'+
         '<h1 class="guided-title" tabindex="-1">'+
         (state.reviewOnly?'Targeted review finished':labelPair('Argomento completato','Topic complete'))+'</h1>'+
@@ -407,7 +472,7 @@
       ?renderCard(current,state.index+1,total):'<p>Loading card template…</p>';
     const progressLabel=state.reviewOnly?'Targeted review position':'Answers revealed';
     const completed=state.reviewOnly?state.index+1:shown;
-    const progress=window.ItalianLearningSession.progressMarkup({
+    const progress=isPractice?'':window.ItalianLearningSession.progressMarkup({
       label:progressLabel,completed,total,
       prefix:'guided-review-progress'
     });
@@ -429,10 +494,11 @@
         '<option value="'+esc(d)+'" '+(state.deck===d?'selected':'')+'>'+esc(d)+'</option>').join('')+
       '</select><button type="button" class="learning-session-focus-toggle" data-guide-focus aria-pressed="'+focusActive()+'">'+
       (focusActive()?'Exit focus':'Focus mode')+'</button></div>'+
+      (isPractice?practiceCardRoundProgress(selected):'')+
       progress+
-      '<p class="guided-confidence-summary" aria-live="polite">Got it: '+known+
+      '<p class="guided-confidence-summary" aria-live="polite"'+(isPractice?' hidden':'')+'>Got it: '+known+
       ' · Again: '+again+' · Not sure: '+unsure+' · Not rated: '+(total-rated)+'</p>'+
-      '<section class="guided-card-host" aria-label="Current flashcard"><div class="subdeck-accordion is-open"><div class="card-list">'+
+      '<section class="guided-card-host" aria-label="Current flashcard">'+(isPractice?practiceCardMeaning(current):'')+'<div class="subdeck-accordion is-open"><div class="card-list">'+
       cardMarkup+'</div></div></section>'+
       '<div class="guided-flashcard-actions">'+
       '<button class="guided-primary guided-reveal" data-guide-flip>'+
@@ -460,6 +526,7 @@
     progress.flashcards.viewed[card.key]=Date.now();
     progress.flashcards.lastLesson=state.lesson;
     sessionWrite(PROGRESS_KEY,progress);
+    recordPracticeRound(card);
     if(!state.reviewOnly)sessionWrite(RESUME_KEY,{lesson:state.lesson,deck:state.deck,index:state.index});
   }
   function flip() {
@@ -616,7 +683,7 @@
     if(event.target.closest('[data-guide-menu]')){menuOpen=!menuOpen;renderKeepingCardFace();return;}
     if(event.target.closest('[data-guide-next]')){moveCard(1);return;}
     if(event.target.closest('[data-guide-prev]')){moveCard(-1);return;}
-    if(event.target.closest('[data-guide-restart]')){navigate({...state,index:0,finished:false});return;}
+    if(event.target.closest('[data-guide-restart]')){resetPracticeRound();navigate({...state,index:0,finished:false});return;}
     if(event.target.closest('[data-guide-card-feedback]')){openFeedback(currentCard());return;}
     if(event.target.closest('[data-guide-general-feedback]')){openFeedback(null);return;}
     if(event.target.closest('[data-guide-flip]')){flip();return;}
@@ -639,6 +706,6 @@
   window.addEventListener('pageshow',()=>{ready=Boolean(window.__COURSE_DATA_READY__);renderKeepingCardFace();});
   window.ItalianPracticeProgress.subscribe(refreshCardProgress);
   document.addEventListener('visibilitychange',refreshCardProgress);
-  window.ItalianFlashcards={getState:()=>({...state}),currentCard,cardList,activeCardList,navigate,moveCard,flip,recordConfidence,toggleFocus,renderKeepingCardFace};
+  window.ItalianFlashcards={getState:()=>({...state}),currentCard,cardList,activeCardList,practiceRoundId,navigate,moveCard,flip,recordConfidence,toggleFocus,renderKeepingCardFace};
   activate();
 })();
