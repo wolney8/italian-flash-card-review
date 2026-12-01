@@ -421,7 +421,8 @@ def check_visual(browser, base):
 
 
 def current_photo(page):
-    expect(page.locator('#job-choices')).to_be_enabled(timeout=60000)
+    expect(page.locator('#job-choices')).to_have_js_property('disabled', False, timeout=60000)
+    expect(page.locator('#photo-question')).to_be_visible()
     return urlsplit(page.locator('#job-photo').get_attribute('src')).path.rsplit('/', 1)[-1]
 
 
@@ -474,7 +475,8 @@ def check_photos(browser, base):
     page.route('**/study/job-photos/*.jpg', lambda route: route.fulfill(status=503, body='fixture unavailable'))
     page.goto(base + '/?page=jobs-in-photos', wait_until='domcontentloaded')
     expect(page.locator('#photo-state')).to_have_text('This photograph could not be loaded.', timeout=60000)
-    expect(page.locator('#job-choices')).to_be_disabled()
+    expect(page.locator('#job-choices')).to_have_js_property('disabled', True)
+    expect(page.locator('#job-options input[name=job]').first).to_be_disabled()
     assert not entries(page, 'photos:jobs'), 'An image failure created a wrong answer'
     assert not errors, errors
     context.close()

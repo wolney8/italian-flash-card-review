@@ -109,11 +109,17 @@ def sidebar_consistency(page):
     rows = page.locator('#topics a, #topics button').evaluate_all("""elements => elements.map(element => {
       const style=getComputedStyle(element);
       return {label:element.textContent.trim(),uniform:element.classList.contains('practice-nav-row'),
+        level:element.closest('.practice-primary-nav')?'primary':'shortcut',
         font:style.fontFamily,size:style.fontSize,padding:style.padding,border:style.borderRadius,
         height:element.getBoundingClientRect().height};
     })""")
     assert rows and all(row['uniform'] for row in rows), rows
-    assert len({(row['font'], row['size'], row['padding'], row['border']) for row in rows}) == 1, rows
+    assert len({(row['font'], row['padding'], row['border']) for row in rows}) == 1, rows
+    # The two primary destinations are deliberately larger than the secondary
+    # shortcuts. Each navigation level must retain internally consistent text.
+    for level in ['primary', 'shortcut']:
+        sizes = {row['size'] for row in rows if row['level'] == level}
+        assert len(sizes) == 1, (level, rows)
     assert all(row['height'] >= 43 for row in rows), rows
 
 
