@@ -531,6 +531,17 @@ def check_photos(browser, base):
         page.locator('#next-photo').click()
     assert seen == wrong_ids
     expect(page.locator('#photo-complete')).to_be_visible()
+    completed_entries = entries(page, 'photos:jobs')
+    completed_token = page.evaluate('history.state.italianPhotoPracticeRound')
+    page.reload(wait_until='domcontentloaded')
+    expect(page.locator('#photo-complete h2')).to_have_text('Retry complete', timeout=60000)
+    progress_counts(page.locator('#photo-round-progress'), 2, correct=2, round_score=True)
+    progress_counts(page.locator('#photo-daily-progress'), 3, correct=3)
+    assert page.evaluate('history.state.italianPhotoPracticeRound') == completed_token
+    assert entries(page, 'photos:jobs') == completed_entries, 'Reload reassessed the completed retry'
+    # A reload retains the finished round. A fresh retry reached from another
+    # page takes a new snapshot and must show that all mistakes are corrected.
+    catalogue(page, base)
     page.goto(base + '/?page=jobs-in-photos&retry=wrong', wait_until='domcontentloaded')
     expect(page.locator('#photo-complete h2')).to_have_text('Nothing to retry', timeout=60000)
     progress_counts(page.locator('#photo-daily-progress'), 3, correct=3)
