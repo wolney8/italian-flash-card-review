@@ -114,12 +114,13 @@ def sidebar_consistency(page):
         height:element.getBoundingClientRect().height};
     })""")
     assert rows and all(row['uniform'] for row in rows), rows
-    assert len({(row['font'], row['padding'], row['border']) for row in rows}) == 1, rows
+    assert len({(row['font'], row['border']) for row in rows}) == 1, rows
     # The two primary destinations are deliberately larger than the secondary
-    # shortcuts. Each navigation level must retain internally consistent text.
+    # shortcuts, with roomier primary padding on mobile. Each navigation level
+    # must retain internally consistent text and spacing.
     for level in ['primary', 'shortcut']:
-        sizes = {row['size'] for row in rows if row['level'] == level}
-        assert len(sizes) == 1, (level, rows)
+        styles = {(row['size'], row['padding']) for row in rows if row['level'] == level}
+        assert len(styles) == 1, (level, rows)
     assert all(row['height'] >= 43 for row in rows), rows
 
 

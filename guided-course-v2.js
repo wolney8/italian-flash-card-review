@@ -107,13 +107,20 @@
   }
   function reviewQueueKey(){return state.lesson+'::'+state.deck;}
   function dailyCardQueue(){
+    // Shared controls can ask for the current card during the initial loading
+    // render. Wait for the complete collection before freezing a retry queue.
+    if(!ready)return [];
+    const available=cardList(PRACTICE_COLLECTION.id);
+    if(!available.length)return [];
     const progress=window.ItalianPracticeProgress;
     const today=progress.dayKey();
     let saved=sessionRead(PRACTICE_RETRY_KEY,{});
     if(saved.day!==today||!saved.queues||typeof saved.queues!=='object'||Array.isArray(saved.queues))saved={day:today,queues:{}};
     let queue=state.retryRun&&saved.queues[state.retryRun];
-    if(!Array.isArray(queue)){
-      queue=progress.summary('cards:verbs',cardList(PRACTICE_COLLECTION.id).map(card=>card.key)).wrongIds;
+    const wrongIds=progress.summary('cards:verbs',available.map(card=>card.key)).wrongIds;
+    // Recover an empty snapshot saved while the collection was still loading.
+    if(!Array.isArray(queue)||(!queue.length&&wrongIds.length)){
+      queue=wrongIds;
       state.index=0;state.finished=false;
       state.retryRun=Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8);
       saved.queues[state.retryRun]=queue;

@@ -7,7 +7,7 @@ local calendar; learner actions still go through the visible controls.
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from threading import Thread
+from threading import Event, Thread
 from urllib.parse import parse_qs, urlencode, urlsplit
 import json
 import re
@@ -17,6 +17,10 @@ from playwright.sync_api import expect, sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
 ARTIFACTS = ROOT / 'artifacts' / 'practice-topics'
+COURSE_CARD_PATH = '/daily-verb-cards/cards.json'
+COURSE_DATA_GATE = Event()
+COURSE_DATA_REQUEST = Event()
+COURSE_DATA_GATE.set()
 INIT = """
 if (location.protocol === 'http:' || location.protocol === 'https:') {
   localStorage.setItem('italianCourseLanguageV1', 'en');
@@ -42,6 +46,21 @@ if (location.protocol === 'http:' || location.protocol === 'https:') {
 class QuietHandler(SimpleHTTPRequestHandler):
     def log_message(self, *_):
         pass
+
+    def do_GET(self):
+        if urlsplit(self.path).path == COURSE_CARD_PATH:
+            COURSE_DATA_REQUEST.set()
+            if not COURSE_DATA_GATE.wait(30):
+                self.send_error(504, 'CI course-data gate was not released')
+                return
+        super().do_GET()
+
+    def end_headers(self):
+        if urlsplit(self.path).path == COURSE_CARD_PATH:
+            # The deterministic cold-navigation check must reach this server,
+            # even after earlier real ratings loaded the same authored cards.
+            self.send_header('Cache-Control', 'no-store')
+        super().end_headers()
 
 
 def query(page):
@@ -517,13 +536,45 @@ def check_flashcards(browser, base):
     page.wait_for_function("ItalianPracticeProgress.entries('cards:verbs').length === 2")
     catalogue(page, base)
     progress_counts(topic_card(page, 'cards:verbs'), 333, wrong=2)
-    topic_card(page, 'cards:verbs').locator('[data-topic-retry]').click()
+    # The real loader awaits this JSON route before marking its complete card
+    # collection ready. Hold it until the ordinary shell and exported API exist.
+    COURSE_DATA_REQUEST.clear()
+    COURSE_DATA_GATE.clear()
+    try:
+        topic_card(page, 'cards:verbs').locator('[data-topic-retry]').click(no_wait_after=True)
+        page.wait_for_function('window.ItalianFlashcards?.getState().practiceRetry === true')
+        assert COURSE_DATA_REQUEST.wait(2), 'Cold navigation did not request the authored card data'
+        assert page.evaluate('window.__COURSE_DATA_READY__ === true') is False
+        # Daily Focus decorates through this same read-only API before the data
+        # is ready. Reading must not persist a falsely empty retry snapshot.
+        assert page.evaluate('ItalianFlashcards.currentCard()') is None
+        assert page.evaluate("sessionStorage.getItem('italianPracticeCardRetry.v1')") is None
+    finally:
+        COURSE_DATA_GATE.set()
     flash_ready(page)
     state = page.evaluate('ItalianFlashcards.getState()')
     assert state['practiceRetry'] and state['reviewOnly'] and state['deck'] == ''
     assert state['retryRun'] and query(page)['retryRun'] == state['retryRun']
     queued = page.evaluate('ItalianFlashcards.activeCardList().map(card => card.key)')
     assert set(queued) == {first['key'], second['key']}, 'Daily card retry was restricted to one subdeck'
+    # Recover a queue saved empty by an older early-loading renderer. The real
+    # ledger still contains both wrong assessments, so no learner data is seeded.
+    stale_token = 'ci-stale-empty'
+    page.evaluate("""token => {
+      const key = 'italianPracticeCardRetry.v1';
+      const saved = JSON.parse(sessionStorage.getItem(key));
+      saved.queues[token] = [];
+      sessionStorage.setItem(key,JSON.stringify(saved));
+    }""", stale_token)
+    page.goto(base + '/?' + urlencode({'page': 'card', 'lesson': 'PRACTICE', 'retry': 'wrong',
+                                      'retryRun': stale_token, 'card': '999'}), wait_until='domcontentloaded')
+    flash_ready(page)
+    recovered = page.evaluate('ItalianFlashcards.getState()')
+    assert recovered['index'] == 0 and recovered['practiceRetry'] and recovered['deck'] == ''
+    assert page.evaluate('ItalianFlashcards.activeCardList().map(card => card.key)') == queued
+    saved_queue = page.evaluate("""token => JSON.parse(
+      sessionStorage.getItem('italianPracticeCardRetry.v1')).queues[token]""", recovered['retryRun'])
+    assert set(saved_queue) == set(queued), 'Empty-snapshot recovery was not persisted'
     rated = page.evaluate('ItalianFlashcards.currentCard().key')
     reveal_flash(page)
     assert len(entries(page, 'cards:verbs')) == 2
@@ -562,7 +613,7 @@ def check_flashcards(browser, base):
     no_overflow(page)
     assert not errors, errors
     context.close()
-    print('PASS flashcards: 333 canonical IDs, self-assessment only, cross-deck retry and stable reloadable snapshots', flush=True)
+    print('PASS flashcards: 333 canonical IDs, self-assessment only, cold-load/stale-empty recovery, cross-deck retry and stable resumable snapshots', flush=True)
 
 
 def main():
@@ -585,6 +636,17 @@ def main():
                                 try:
                                     page.screenshot(path=str(ARTIFACTS / f'{check.__name__}-{index}-{tab}.png'), full_page=True)
                                     (ARTIFACTS / f'{check.__name__}-{index}-{tab}.html').write_text(page.content())
+                                    diagnostic = page.evaluate("""() => ({
+                                      url:location.href,day:window.ItalianPracticeProgress?.dayKey(),
+                                      dataReady:window.__COURSE_DATA_READY__,
+                                      flashState:window.ItalianFlashcards?.getState(),
+                                      canonicalCardCount:window.ItalianFlashcards?.cardList('PRACTICE').length,
+                                      cardEntries:window.ItalianPracticeProgress?.entries('cards:verbs'),
+                                      retrySnapshot:sessionStorage.getItem('italianPracticeCardRetry.v1'),
+                                      savedResume:sessionStorage.getItem('italianGuidedResumeV1')
+                                    })""")
+                                    (ARTIFACTS / f'{check.__name__}-{index}-{tab}.json').write_text(
+                                        json.dumps(diagnostic, indent=2, ensure_ascii=False))
                                 except Exception:
                                     pass
                         raise
