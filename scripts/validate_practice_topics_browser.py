@@ -146,8 +146,8 @@ def current_daily(page):
 def answer_daily(page, question, correct=True, value=None):
     if value is None:
         value = question['answer'] if correct else next(
-            (choice for choice in question.get('choices', [])
-             if choice not in [question['answer'], *question.get('answers', [])]),
+            (choice for choice in (question.get('choices') or [])
+             if choice not in [question['answer'], *(question.get('answers') or [])]),
             'not-an-Italian-answer')
     radios = page.locator('#exercise input[type=radio]')
     if radios.count():
