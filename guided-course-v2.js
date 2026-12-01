@@ -203,6 +203,9 @@
     navigate({...state,finished:true});
   }
   function cardList(lesson, deck = '') {
+    // Practice cards join records from several lesson files. Early readers must
+    // wait for all sources, otherwise a valid reference looks like a missing card.
+    if(lesson===PRACTICE_COLLECTION?.id&&!ready)return [];
     const all=Array.isArray(cards)?cards:[];
     const rows=lesson===PRACTICE_COLLECTION?.id ? window.ItalianDailyVerbCards.collectionCards(all) : all.filter(card=>card.lesson===lesson);
     return deck?rows.filter(card=>card.deck===deck):rows;
