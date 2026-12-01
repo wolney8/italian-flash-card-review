@@ -8,6 +8,7 @@
   let previousPracticeHeader='';
   const THEME_KEY = 'italianCourseThemeV1';
   const PROGRESS_KEY = 'italianCourseSessionProgressV2';
+  const PRACTICE_RETRY_KEY = 'italianPracticeCardRetry.v1';
   const RESUME_KEY = 'italianGuidedResumeV1';
   const REVIEW_MODE_KEY = 'italianFlashCardSiteModeV1';
   const LABEL_KEY = 'italianCourseLabelOrderV1';
@@ -104,9 +105,80 @@
   function confidenceData(){
     return sessionRead(PROGRESS_KEY,{}).flashcards?.confidence||{};
   }
+  function practiceRoundScope(next=state){
+    return next.lesson+'::'+next.deck+'::'+(next.practiceRetry?'retry:'+next.retryRun:next.reviewOnly?'review':'all');
+  }
+  function practiceRound(selected, reset=false){
+    const day=window.ItalianPracticeProgress.dayKey();
+    if(!ready||state.lesson!==PRACTICE_COLLECTION?.id)return {day,results:{},seen:[],complete:false};
+    const saved=sessionRead(PROGRESS_KEY,{});
+    saved.flashcards=saved.flashcards||{viewed:{}};
+    const rounds=saved.flashcards.practiceRounds=saved.flashcards.practiceRounds||{};
+    const scope=practiceRoundScope();
+    let round=rounds[scope];
+    if(reset||!round||round.day!==day||!round.results||typeof round.results!=='object'||Array.isArray(round.results)||(round.complete&&!state.finished)){
+      round={day,results:{},seen:[],complete:false};
+      rounds[scope]=round;
+      for(const key of Object.keys(rounds).slice(0,-24))delete rounds[key];
+      sessionWrite(PROGRESS_KEY,saved);
+    }
+    if(!round.id){round.id=Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8);sessionWrite(PROGRESS_KEY,saved);}
+    if(state.finished&&!round.complete){round.complete=true;sessionWrite(PROGRESS_KEY,saved);}
+    const valid=new Set(selected.map(card=>card.key));
+    return {...round,seen:Array.isArray(round.seen)?round.seen.filter(key=>valid.has(key)):[],results:Object.fromEntries(Object.entries(round.results).filter(([key,rating])=>valid.has(key)&&['again','unsure','known'].includes(rating)))};
+  }
+  function practiceRoundId(){
+    if(!ready||state.page!=='card'||state.finished||state.lesson!==PRACTICE_COLLECTION?.id)return '';
+    const selected=activeCardList();
+    return selected.length?practiceRound(selected).id:'';
+  }
+  function resetPracticeRound(next=state){
+    if(next.lesson!==PRACTICE_COLLECTION?.id)return;
+    const saved=sessionRead(PROGRESS_KEY,{});
+    if(saved.flashcards?.practiceRounds){delete saved.flashcards.practiceRounds[practiceRoundScope(next)];sessionWrite(PROGRESS_KEY,saved);}
+  }
+  function recordPracticeRound(card,rating){
+    if(state.lesson!==PRACTICE_COLLECTION?.id)return;
+    const round=practiceRound(activeCardList());
+    if(rating)round.results[card.key]=rating;
+    else if(!round.seen.includes(card.key))round.seen.push(card.key);
+    const saved=sessionRead(PROGRESS_KEY,{});
+    saved.flashcards=saved.flashcards||{viewed:{}};
+    saved.flashcards.practiceRounds=saved.flashcards.practiceRounds||{};
+    saved.flashcards.practiceRounds[practiceRoundScope()]=round;
+    sessionWrite(PROGRESS_KEY,saved);
+  }
   function reviewQueueKey(){return state.lesson+'::'+state.deck;}
+  function dailyCardQueue(){
+    // Shared controls can ask for the current card during the initial loading
+    // render. Wait for the complete collection before freezing a retry queue.
+    if(!ready)return [];
+    const available=cardList(PRACTICE_COLLECTION.id);
+    if(!available.length)return [];
+    const progress=window.ItalianPracticeProgress;
+    const today=progress.dayKey();
+    let saved=sessionRead(PRACTICE_RETRY_KEY,{});
+    if(saved.day!==today||!saved.queues||typeof saved.queues!=='object'||Array.isArray(saved.queues))saved={day:today,queues:{}};
+    let queue=state.retryRun&&saved.queues[state.retryRun];
+    const wrongIds=progress.summary('cards:verbs',available.map(card=>card.key)).wrongIds;
+    // Recover an empty snapshot saved while the collection was still loading.
+    if(!Array.isArray(queue)||(!queue.length&&wrongIds.length)){
+      queue=wrongIds;
+      state.index=0;state.finished=false;
+      state.retryRun=Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8);
+      saved.queues[state.retryRun]=queue;
+      for(const token of Object.keys(saved.queues).slice(0,-6))delete saved.queues[token];
+      sessionWrite(PRACTICE_RETRY_KEY,saved);
+      history.replaceState(null,'',urlFor(state));
+    }
+    return queue;
+  }
   function activeCardList(lesson=state.lesson,deck=state.deck){
     const all=cardList(lesson,deck);
+    if(state.practiceRetry&&lesson===PRACTICE_COLLECTION?.id){
+      const keys=new Set(dailyCardQueue());
+      return all.filter(card=>keys.has(card.key));
+    }
     if(!state.reviewOnly)return all;
     const queue=sessionRead(PROGRESS_KEY,{}).flashcards?.reviewQueues?.[reviewQueueKey()]||[];
     const keys=new Set(queue);
@@ -130,11 +202,16 @@
     progress.flashcards.confidence=progress.flashcards.confidence||{};
     progress.flashcards.confidence[card.key]=rating;
     sessionWrite(PROGRESS_KEY,progress);
+    recordPracticeRound(card,rating);
+    if(cardList(PRACTICE_COLLECTION?.id).some(row=>row.key===card.key)){
+      window.ItalianPracticeProgress.record('cards:verbs',card.key,rating==='known'?'correct':'wrong',{rating,deck:card.deck});
+    }
     window.dispatchEvent(new CustomEvent('italian-flashcard-assessed',{detail:{card,rating,at:Date.now()}}));
     if(!window.ItalianFlashFlow?.graded(card,rating))moveCard(1);
   }
   function startReviewAgain(){
-    const confidence=confidenceData();
+    if(state.practiceRetry){navigate({...state,retryRun:'',index:0,finished:false});return;}
+    const confidence=state.lesson===PRACTICE_COLLECTION?.id?practiceRound(activeCardList()).results:confidenceData();
     const keys=window.ItalianLearningSession.reviewKeys(cardList(state.lesson,state.deck),confidence);
     if(!keys.length)return;
     const progress=sessionRead(PROGRESS_KEY,{});
@@ -142,6 +219,7 @@
     progress.flashcards.reviewQueues=progress.flashcards.reviewQueues||{};
     progress.flashcards.reviewQueues[reviewQueueKey()]=keys;
     sessionWrite(PROGRESS_KEY,progress);
+    resetPracticeRound({...state,reviewOnly:true});
     navigate({...state,reviewOnly:true,index:0,finished:false});
   }
   function nextDestination(){
@@ -170,6 +248,9 @@
     navigate({...state,finished:true});
   }
   function cardList(lesson, deck = '') {
+    // Practice cards join records from several lesson files. Early readers must
+    // wait for all sources, otherwise a valid reference looks like a missing card.
+    if(lesson===PRACTICE_COLLECTION?.id&&!ready)return [];
     const all=Array.isArray(cards)?cards:[];
     const rows=lesson===PRACTICE_COLLECTION?.id ? window.ItalianDailyVerbCards.collectionCards(all) : all.filter(card=>card.lesson===lesson);
     return deck?rows.filter(card=>card.deck===deck):rows;
@@ -180,12 +261,13 @@
 
   function stateFromUrl() {
     const url = new URL(location.href);
-    const reviewOnly=url.searchParams.get('review')==='again';
+    const practiceRetry=url.searchParams.get('retry')==='wrong'&&url.searchParams.get('lesson')===PRACTICE_COLLECTION?.id;
+    const reviewOnly=url.searchParams.get('review')==='again'||practiceRetry;
     const page = url.searchParams.get('page');
     if (practiceRoutes?.has(page)) return {page,lesson:null,deck:'',index:0,finished:false};
     const legacy = url.hash.match(/^#lesson-(L\d+)$/i)?.[1]?.toUpperCase();
     const lesson = url.searchParams.get('lesson') || legacy;
-    if (lesson && knownCollection(lesson)) return {page:'card',lesson,deck:url.searchParams.get('topic') || '',index:Math.max(0,Number(url.searchParams.get('card') || 0)),finished:url.searchParams.get('done')==='1',reviewOnly};
+    if (lesson && knownCollection(lesson)) return {page:'card',lesson,deck:practiceRetry?'':url.searchParams.get('topic') || '',index:Math.max(0,Number(url.searchParams.get('card') || 0)),finished:url.searchParams.get('done')==='1',reviewOnly,practiceRetry,retryRun:practiceRetry?url.searchParams.get('retryRun')||'':''};
     if (page === 'lessons' || page === 'topics' || page === 'feedback' || page === 'course') return {page,lesson:null,deck:'',index:0,finished:false};
     if (url.searchParams.get('view') === 'study') return {page:'topics',lesson:null,deck:'',index:0,finished:false};
     if (url.searchParams.get('view') === 'flashcards') return {page:'lessons',lesson:null,deck:'',index:0,finished:false};
@@ -193,7 +275,7 @@
   }
   function urlFor(next) {
     const u = new URL(location.href);
-    for (const key of ['view','page','lesson','topic','card','done','review','activity','round','sheetReturn']) u.searchParams.delete(key);
+    for (const key of ['view','page','lesson','topic','card','done','review','activity','round','sheetReturn','tab','reference','verb','family','group','focus','retry','retryRun']) u.searchParams.delete(key);
     u.hash = '';
     if (next.page !== 'home') u.searchParams.set('page',next.page);
     if (next.page === 'card' && next.lesson) {
@@ -201,7 +283,8 @@
       if (next.deck) u.searchParams.set('topic',next.deck);
       if (next.index) u.searchParams.set('card',String(next.index));
       if (next.finished) u.searchParams.set('done','1');
-      if (next.reviewOnly) u.searchParams.set('review','again');
+      if(next.practiceRetry){u.searchParams.set('retry','wrong');if(next.retryRun)u.searchParams.set('retryRun',next.retryRun);}
+      else if (next.reviewOnly) u.searchParams.set('review','again');
     }
     return u.pathname + u.search;
   }
@@ -211,7 +294,7 @@
       ? root?.querySelector('.guided-card-host')?.getBoundingClientRect().top
       : null;
     state = {page:next.page || 'home',lesson:next.lesson || null,deck:next.deck || '',
-      index:next.index || 0,finished:!!next.finished,reviewOnly:!!next.reviewOnly};
+      index:next.index || 0,finished:!!next.finished,reviewOnly:!!next.reviewOnly,practiceRetry:!!next.practiceRetry,retryRun:next.retryRun||''};
     if (push) history.pushState(null,'',urlFor(state));
     menuOpen = false;
     render();
@@ -293,6 +376,36 @@
   function feedback() {
     return `<main class="guided-main" id="guidedMain">${crumbs([{label:'Give feedback'}])}<h1 class="guided-title" tabindex="-1">Suggest a correction</h1><p class="guided-lede">Found a translation, pronunciation or teaching issue? Leave a short comment for the course organiser. You can also comment on a specific card or study sheet.</p><section class="guided-info"><strong>Most useful feedback includes:</strong><p>The lesson or card, what seems incorrect, and what you suggest changing. A name or initials is enough.</p></section><div class="guided-actions"><button type="button" class="guided-primary" data-guide-general-feedback>Leave general feedback</button><a class="guided-secondary" href="?page=lessons" data-guide-to="lessons">Find a flashcard</a><a class="guided-secondary" href="study/study-sheets.html?mode=review">Browse study sheets to review</a></div></main>`;
   }
+  function practiceCardProgress(){
+    const summary=window.ItalianPracticeProgress.summary('cards:verbs',cardList(PRACTICE_COLLECTION.id).map(card=>card.key));
+    return '<section class="practice-flashcard-progress" lang="en-GB" data-ui-no-translate aria-label="Today’s verb flashcard progress">'+
+      '<a class="practice-topic-back" href="/?page=today&tab=practice">All practice topics</a>'+
+      window.ItalianPracticeProgressView.render(summary,{unit:'cards',label:'Today · overall',selfAssessed:true})+
+      '<p class="practice-topic-unit">Rate your recall after revealing. Got it moves a card to green; Again and Not sure keep it in red.</p>'+
+      '<div class="practice-progress-actions">'+(summary.wrong?'<a class="practice-topic-retry" href="/?page=card&lesson=PRACTICE&retry=wrong">Redo wrong ('+summary.wrong+')</a>':'<span>No cards need another try today.</span>')+'</div></section>';
+  }
+  function practiceCardRoundProgress(selected=activeCardList()){
+    const round=practiceRound(selected);
+    const ratings=Object.values(round.results);
+    const correct=ratings.filter(rating=>rating==='known').length;
+    const wrong=ratings.length-correct;
+    return '<section id="practice-card-round-progress" class="practice-round-progress practice-flashcard-round" lang="en-GB" data-ui-no-translate aria-label="This flashcard round">'+
+      window.ItalianPracticeProgressView.render({total:selected.length,correct,wrong},{unit:'cards',label:'This round',scope:'round',selfAssessed:true})+'</section>';
+  }
+  function practiceCardMeaning(card){
+    if(!card.meaning)return '';
+    const prompt=String(card.prompt||'').replace(/<[^>]+>/g,' ');
+    const production=card.answerLang==='it'||(/say[\s\S]*in italian|use[\s\S]*to say|introduce yourself in italian/i.test(prompt)&&card.answerLang!=='en');
+    const content='<div class="learning-gloss" lang="en-GB">'+card.meaning+'</div>';
+    return production?'<aside class="practice-word-meaning" lang="en-GB" data-ui-no-translate><strong>English meaning</strong>'+content+'</aside>':
+      '<details class="practice-word-meaning" lang="en-GB" data-ui-no-translate><summary>English meaning</summary>'+content+'</details>';
+  }
+  function refreshCardProgress(){
+    const panel=root?.querySelector('.practice-flashcard-progress');
+    if(panel&&state.page==='card'&&state.lesson===PRACTICE_COLLECTION?.id)panel.outerHTML=practiceCardProgress();
+    const roundPanel=root?.querySelector('#practice-card-round-progress');
+    if(roundPanel&&state.page==='card'&&state.lesson===PRACTICE_COLLECTION?.id)roundPanel.outerHTML=practiceCardRoundProgress();
+  }
   function cardPage() {
     const lesson=state.lesson;
     if(!ready)return '<main class="guided-main" id="guidedMain">'+
@@ -308,7 +421,7 @@
       if(previous){state.deck=previous.deck;state.index=cardList(lesson,previous.deck).findIndex(c=>c.key===previous.key);history.replaceState(null,'',urlFor(state));}
       else state.deck='';
     }
-    if(!state.deck&&decks.length){
+    if(!state.deck&&decks.length&&!state.practiceRetry){
       const previous=all[Math.min(state.index,Math.max(0,all.length-1))];
       state.deck=previous?.deck||decks[0];
       const idx=cardList(lesson,state.deck).findIndex(c=>c.key===previous?.key);
@@ -320,19 +433,23 @@
     if(state.index>=total)state.index=Math.max(0,total-1);
     const current=selected[state.index];
     if(!current)return '<main class="guided-main" id="guidedMain">'+
-      crumbs([{label:'Lessons',to:'lessons'}])+
-      '<section class="guided-info"><p>No cards to review in this selection.</p>'+
+      crumbs(isPractice?collectionCrumbs:[{label:'Lessons',to:'lessons'}])+
+      (isPractice?practiceCardProgress():'')+
+      '<section class="guided-info"><p>'+(state.practiceRetry?'No verb flashcards need another try today.':'No cards to review in this selection.')+'</p>'+
       '<button class="guided-secondary" data-guide-all-cards>Return to all cards</button></section></main>';
     const next=nextDestination();
     const viewed=sessionRead(PROGRESS_KEY,{}).flashcards?.viewed||{};
-    const confidence=confidenceData();
-    const shown=selected.filter(c=>!!viewed[c.key]).length;
+    const round=isPractice?practiceRound(selected):null;
+    const confidence=round?round.results:confidenceData();
+    const shown=round?round.seen.length:selected.filter(c=>!!viewed[c.key]).length;
     const confidenceSummary=window.ItalianLearningSession.confidenceSummary(selected,confidence);
     const {known,again,unsure=0,rated}=confidenceSummary;
     if(state.finished){
       return '<main class="guided-main" id="guidedMain">'+
         crumbs(collectionCrumbs)+
+        (isPractice?practiceCardProgress():'')+
         '<section class="guided-complete editorial-complete">'+
+        (isPractice?practiceCardRoundProgress(selected):'')+
         '<span class="guided-big-icon" aria-hidden="true">✓</span>'+
         '<h1 class="guided-title" tabindex="-1">'+
         (state.reviewOnly?'Targeted review finished':labelPair('Argomento completato','Topic complete'))+'</h1>'+
@@ -346,7 +463,7 @@
         (again+unsure?'<button class="guided-primary" data-guide-review-again>Review '+(again+unsure)+' marked cards</button>':'')+
         (state.reviewOnly?'<button class="guided-secondary" data-guide-all-cards>All cards</button>':'')+
         (next?'<button class="guided-primary" data-guide-next-topic>'+labelPair(next.type==='topic'?'Prossimo argomento':'Prossima lezione',next.type==='topic'?'Next topic':'Next lesson')+' →</button>':'')+
-        '<button class="guided-secondary" data-guide-restart>'+labelPair('Ripeti','Repeat topic')+'</button>'+
+        (state.practiceRetry?'':'<button class="guided-secondary" data-guide-restart>'+labelPair('Ripeti','Repeat topic')+'</button>')+
         '<button class="guided-secondary" data-guide-to="'+(isPractice?'daily-practice':'lessons')+'">'+(isPractice?'Daily Practice':labelPair('Tutte le lezioni','All lessons'))+'</button>'+
         '</div></section></main>';
     }
@@ -355,7 +472,7 @@
       ?renderCard(current,state.index+1,total):'<p>Loading card template…</p>';
     const progressLabel=state.reviewOnly?'Targeted review position':'Answers revealed';
     const completed=state.reviewOnly?state.index+1:shown;
-    const progress=window.ItalianLearningSession.progressMarkup({
+    const progress=isPractice?'':window.ItalianLearningSession.progressMarkup({
       label:progressLabel,completed,total,
       prefix:'guided-review-progress'
     });
@@ -363,6 +480,7 @@
     return '<main class="guided-main" id="guidedMain">'+
       crumbs(isPractice ? collectionCrumbs : [{label:'Beginners · Semester 1',to:'course'},...collectionCrumbs])+
       '<section class="guided-card-layout">'+
+      (isPractice?practiceCardProgress():'')+
       '<div class="guided-card-heading"><div><p class="guided-eyebrow">'+
       (isPractice?labelPair('Esercizi quotidiani','Daily Practice'):labelPair('Lezione '+id.slice(1),'Lesson '+id.slice(1)))+'</p>'+
       '<h1 class="guided-title" tabindex="-1">'+esc(current.deck)+'</h1></div>'+
@@ -372,14 +490,15 @@
       (['L6','L7','L8'].includes(lesson)?'<a class="guided-study-lesson-link" href="study/study-sheets.html?mode=learn&browse=lesson&lesson='+lesson+'">Study this lesson in class order →</a>':'')+
       '<div class="guided-card-options">'+
       '<label for="guidedSubdeckSelect">'+labelPair('Argomento','Topic')+'</label>'+
-      '<select id="guidedSubdeckSelect" aria-label="Choose a topic">'+decks.map(d=>
+      '<select id="guidedSubdeckSelect" aria-label="Choose a topic">'+(state.practiceRetry?'<option value="" selected>Today’s retry cards · all topics</option>':'')+decks.map(d=>
         '<option value="'+esc(d)+'" '+(state.deck===d?'selected':'')+'>'+esc(d)+'</option>').join('')+
       '</select><button type="button" class="learning-session-focus-toggle" data-guide-focus aria-pressed="'+focusActive()+'">'+
       (focusActive()?'Exit focus':'Focus mode')+'</button></div>'+
+      (isPractice?practiceCardRoundProgress(selected):'')+
       progress+
-      '<p class="guided-confidence-summary" aria-live="polite">Got it: '+known+
+      '<p class="guided-confidence-summary" aria-live="polite"'+(isPractice?' hidden':'')+'>Got it: '+known+
       ' · Again: '+again+' · Not sure: '+unsure+' · Not rated: '+(total-rated)+'</p>'+
-      '<section class="guided-card-host" aria-label="Current flashcard"><div class="subdeck-accordion is-open"><div class="card-list">'+
+      '<section class="guided-card-host" aria-label="Current flashcard">'+(isPractice?practiceCardMeaning(current):'')+'<div class="subdeck-accordion is-open"><div class="card-list">'+
       cardMarkup+'</div></div></section>'+
       '<div class="guided-flashcard-actions">'+
       '<button class="guided-primary guided-reveal" data-guide-flip>'+
@@ -407,6 +526,7 @@
     progress.flashcards.viewed[card.key]=Date.now();
     progress.flashcards.lastLesson=state.lesson;
     sessionWrite(PROGRESS_KEY,progress);
+    recordPracticeRound(card);
     if(!state.reviewOnly)sessionWrite(RESUME_KEY,{lesson:state.lesson,deck:state.deck,index:state.index});
   }
   function flip() {
@@ -556,14 +676,14 @@
     if(event.target.closest('[data-guide-complete]')){completeTopic(false);return;}
     if(event.target.closest('[data-guide-focus]')){toggleFocus();return;}
     if(event.target.closest('[data-guide-review-again]')){startReviewAgain();return;}
-    if(event.target.closest('[data-guide-all-cards]')){navigate({...state,reviewOnly:false,index:0,finished:false});return;}
+    if(event.target.closest('[data-guide-all-cards]')){navigate({...state,reviewOnly:false,practiceRetry:false,retryRun:'',index:0,finished:false});return;}
     const rating=event.target.closest('[data-guide-rate]');
     if(rating){recordConfidence(rating.dataset.guideRate);return;}
     if(event.target.closest('[data-guide-next-topic]')){completeTopic(true);return;}
     if(event.target.closest('[data-guide-menu]')){menuOpen=!menuOpen;renderKeepingCardFace();return;}
     if(event.target.closest('[data-guide-next]')){moveCard(1);return;}
     if(event.target.closest('[data-guide-prev]')){moveCard(-1);return;}
-    if(event.target.closest('[data-guide-restart]')){navigate({...state,index:0,finished:false});return;}
+    if(event.target.closest('[data-guide-restart]')){resetPracticeRound();navigate({...state,index:0,finished:false});return;}
     if(event.target.closest('[data-guide-card-feedback]')){openFeedback(currentCard());return;}
     if(event.target.closest('[data-guide-general-feedback]')){openFeedback(null);return;}
     if(event.target.closest('[data-guide-flip]')){flip();return;}
@@ -578,12 +698,14 @@
   document.addEventListener('submit',event=>{if(event.target.id==='editorialCommentForm')submitFeedback(event);});
   document.addEventListener('keydown',event=>{if(event.key==='Escape')closeFeedback();});
   document.addEventListener('change',event=>{
-    if(event.target.id==='guidedSubdeckSelect')navigate({...state,deck:event.target.value,index:0,finished:false,reviewOnly:false});
+    if(event.target.id==='guidedSubdeckSelect')navigate({...state,deck:event.target.value,index:0,finished:false,reviewOnly:false,practiceRetry:false,retryRun:''});
   });
   window.addEventListener('popstate',()=>{menuOpen=false;state=stateFromUrl();render();});
   window.addEventListener('hashchange',()=>{if(location.hash.match(/^#lesson-L\d+$/i)){state=stateFromUrl();render();}});
   window.addEventListener('italian-course-data-ready',()=>{ready=true;renderKeepingCardFace();});
   window.addEventListener('pageshow',()=>{ready=Boolean(window.__COURSE_DATA_READY__);renderKeepingCardFace();});
-  window.ItalianFlashcards={getState:()=>({...state}),currentCard,cardList,activeCardList,navigate,moveCard,flip,recordConfidence,toggleFocus,renderKeepingCardFace};
+  window.ItalianPracticeProgress.subscribe(refreshCardProgress);
+  document.addEventListener('visibilitychange',refreshCardProgress);
+  window.ItalianFlashcards={getState:()=>({...state}),currentCard,cardList,activeCardList,practiceRoundId,navigate,moveCard,flip,recordConfidence,toggleFocus,renderKeepingCardFace};
   activate();
 })();

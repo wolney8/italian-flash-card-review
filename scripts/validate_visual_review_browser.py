@@ -114,7 +114,7 @@ def set_theme(page, theme):
 
 
 def tile(page, text):
-    return page.locator('.visual-tile').filter(has=page.locator('span', has_text=re.compile('^' + re.escape(text) + '$')))
+    return page.locator('.visual-tile').filter(has=page.locator('span:first-child', has_text=re.compile('^' + re.escape(text) + '$')))
 
 
 def target(page, text):
@@ -146,6 +146,27 @@ def assert_one_timer(page):
     assert page.evaluate('window.__visualReviewTimers.size') == 1, 'The active round needs exactly one countdown timer'
 
 
+def assert_round_balance(page, correct, wrong, total):
+    progress = page.locator('#visual-round-progress .practice-topic-progress')
+    expect(progress).to_have_attribute('data-progress-scope', 'round')
+    expect(progress).to_have_attribute('data-total', str(total))
+    expect(progress).to_have_attribute('data-assessed', str(correct + wrong))
+    assert progress.locator('.practice-progress-counts b').all_text_contents() == [str(correct), str(wrong)]
+    expect(page.locator('.tile-panel #visual-round-progress')).to_be_visible()
+    expect(page.locator('.tile-panel #visual-topic-progress')).to_have_count(0)
+    expect(page.locator('#visual-topic-progress .practice-topic-progress')).to_have_attribute('data-progress-scope', 'topic')
+    shares = progress.locator('.practice-progress-track').evaluate("el => ['--correct-width','--wrong-width'].map(name => parseFloat(el.style.getPropertyValue(name)))")
+    expect(progress.locator('.practice-progress-centre, .practice-progress-knot')).to_have_count(0)
+    expected = 100 * correct / (correct + wrong) if correct + wrong else 0
+    expected_fill = 100 if correct + wrong else 0
+    assert abs(shares[0] - expected) < 0.001 and abs(sum(shares) - expected_fill) < 0.001, 'Unstarted rounds must be uncoloured; assessed rounds must fill the bar'
+    if not correct + wrong:
+        expect(progress).to_contain_text('No answers yet')
+        widths = progress.locator('.practice-progress-correct, .practice-progress-wrong').evaluate_all(
+            'nodes => nodes.map(node => node.getBoundingClientRect().width)')
+        assert all(width < .01 for width in widths), 'The unstarted round has a coloured progress segment'
+
+
 def unlock_skip(page, key):
     current = state(page, key)
     remaining = current['skipReadyAt'] - page.evaluate('Date.now()')
@@ -174,6 +195,13 @@ def check_six_skip_controls(page, base):
         assert_one_timer(page)
         original = state(page, activity)
         assert original['first'] is None and not original['finished']
+        assert_round_balance(page, 0, 0, len(original['assignments']))
+        if activity in ['articles', 'sounds']:
+            expect(page.locator('.visual-tile .visual-word-meaning')).to_have_count(len(original['assignments']))
+        if activity == 'numbers':
+            expect(page.locator('.visual-tile .visual-word-meaning')).to_have_count(0)
+        if activity in ['verbs', 'forms']:
+            expect(page.locator('#visual-instruction')).to_contain_text('to ')
         # A dispatched click must still meet the policy, even without native disabled-button protection.
         skip.evaluate("button=>button.dispatchEvent(new MouseEvent('click',{bubbles:true}))")
         assert not state(page,activity)['finished']
@@ -189,6 +217,10 @@ def check_six_skip_controls(page, base):
         assert completed['finished'] and completed['revealed'] and completed['skipped']
         assert completed['first'] is None, 'Skipping awarded an earned score'
         assert completed['assisted']
+        assert_round_balance(page, 0, len(completed['assignments']), len(completed['assignments']))
+        if activity == 'numbers':
+            expect(page.locator('.visual-tile .visual-word-meaning')).to_have_count(len(completed['assignments']))
+            expect(tile(page, 'tre').locator('.visual-word-meaning')).to_have_text('three')
         expect(page.locator('#visual-feedback')).to_contain_text(re.compile('skipp',re.I))
         assert not page.locator('.visual-tile[data-result="right"]').count(), 'Skipped tiles were labelled earned correct answers'
         assert all(text.strip() != 'Correct' for text in page.locator('.visual-tile small').all_text_contents())
@@ -211,6 +243,7 @@ def check_score_and_restore(page, base):
     page.locator('#visual-check').click()
     first=state(page,key)
     assert first['first']==3 and first['marked'] and not first['finished']
+    assert_round_balance(page,3,2,5)
     assert_no_review(page)
     expect(page.locator('#visual-skip')).to_be_disabled()
     expect(page.locator('#visual-score')).to_contain_text('3 of 5')
@@ -221,13 +254,16 @@ def check_score_and_restore(page, base):
     restored=state(page,key)
     assert restored['assignments']==first['assignments'] and restored['first']==3
     assert restored['skipReadyAt']==first['skipReadyAt'], 'Reload restarted the wait'
+    assert_round_balance(page,3,2,5)
     expect(page.locator('#visual-skip-countdown')).to_contain_text(re.compile(r'\b21\b'),timeout=5000)
     place(page,'tre','3')
     place(page,'sei','6')
+    assert_round_balance(page,3,2,5)
     page.locator('#visual-check').click()
     solved=state(page,key)
     assert solved['first']==3 and solved['finished'] and not solved['revealed']
     assert not solved['assisted']
+    assert_round_balance(page,5,0,5)
     expect(page.locator('#visual-score')).to_contain_text('3 of 5')
     assert_examples(page)
     assert_no_timers(page)
@@ -236,6 +272,7 @@ def check_score_and_restore(page, base):
     page.locator('#visual-reset').click()
     reset=state(page,key)
     assert reset['first']==3 and not reset['finished']
+    assert_round_balance(page,5,0,5)
     assert reset['skipReadyAt']==page.evaluate('Date.now()')+30000
     advance(page,7000)
     place(page,'zero','0')
@@ -400,18 +437,22 @@ def check_article_variants(page,base):
     untouched=state(page,'numbers:zero-ten')
     variants=[
         [('letto','il'),('tavolo','il'),('zaino','lo'),('sedia','la'),('scuola','la'),('albero','l’'),('amica','l’')],
-        [('ponte','il'),('sapone','il'),('specchio','lo'),('casa','la'),('notte','la'),('amico','l’'),('aula','l’')]
+        [('ponte','il'),('sapone','il'),('specchio','lo'),('casa','la'),('notte','la'),('amico','l’'),('aula','l’')],
+        [('divano','il'),('fiore','il'),('studente','lo'),('nave','la'),('torre','la'),('albergo','l’'),('onda','l’')],
+        [('parco','il'),('negozio','il'),('studio','lo'),('banca','la'),('cravatta','la'),('ufficio','l’'),('acqua','l’')],
+        [('tavolo','il'),('sapone','il'),('stadio','lo'),('pasta','la'),('mela','la'),('aereo','l’'),('aula','l’')]
     ]
-    previous=page.locator('.visual-tile > span').all_text_contents()
+    previous=page.locator('.visual-tile > span:first-child').all_text_contents()
     for variant,pairs in enumerate(variants,start=1):
         expect(page.locator('#visual-new-nouns')).to_be_visible()
         page.locator('#visual-new-nouns').click()
         fresh=state(page,key)
         assert fresh['variant']==variant and fresh['first'] is None and not fresh['assisted']
+        assert_round_balance(page,0,0,7)
         assert fresh['skipReadyAt']==page.evaluate('Date.now()')+30000
         expect(page.locator('#visual-new-nouns')).to_be_hidden()
         expect(page.locator('#visual-skip')).to_be_disabled()
-        current=page.locator('.visual-tile > span').all_text_contents()
+        current=page.locator('.visual-tile > span:first-child').all_text_contents()
         assert sorted(current)==sorted(word for word,_ in pairs) and sorted(current)!=sorted(previous)
         assert_no_review(page)
         place(page,*pairs[0])
@@ -422,10 +463,10 @@ def check_article_variants(page,base):
         restored=state(page,key)
         assert restored['variant']==variant and restored['assignments']==draft['assignments']
         assert restored['questionKey']==draft['questionKey'] and restored['skipReadyAt']==fresh['skipReadyAt']
-        assert page.locator('.visual-tile > span').all_text_contents()==current
+        assert page.locator('.visual-tile > span:first-child').all_text_contents()==current
         page.locator('#visual-reset').click()
         assert state(page,key)['variant']==variant and state(page,key)['skipReadyAt']==fresh['skipReadyAt']
-        assert page.locator('.visual-tile > span').all_text_contents()==current, 'Reset changed the exercise vocabulary'
+        assert page.locator('.visual-tile > span:first-child').all_text_contents()==current, 'Reset changed the exercise vocabulary'
         for word,box in pairs:
             place(page,word,box)
         page.locator('#visual-check').click()
@@ -434,7 +475,7 @@ def check_article_variants(page,base):
         previous=current
     page.locator('#visual-new-nouns').click()
     assert state(page,key)['variant']==0 and state(page,key)['first'] is None
-    assert sorted(page.locator('.visual-tile > span').all_text_contents())==sorted(word for word,_ in ARTICLE_PAIRS['definite'])
+    assert sorted(page.locator('.visual-tile > span:first-child').all_text_contents())==sorted(word for word,_ in ARTICLE_PAIRS['definite'])
     assert state(page,'numbers:zero-ten')==untouched, 'Changing article vocabulary rewrote another activity'
     assert_one_timer(page)
 
@@ -455,7 +496,7 @@ def check_fresh_full_run(page,base):
     fresh=state(page,'articles')
     assert fresh['index']==0 and fresh['variant']==1 and fresh['first'] is None and not fresh['finished']
     assert fresh['skipReadyAt']==page.evaluate('Date.now()')+30000
-    assert 'letto' in page.locator('.visual-tile > span').all_text_contents()
+    assert 'letto' in page.locator('.visual-tile > span:first-child').all_text_contents()
     expect(page.locator('#visual-skip')).to_be_disabled()
     assert_one_timer(page)
 
@@ -481,7 +522,7 @@ def check_scoped_replay(page,base):
     assert all(slot==-1 for slot in fresh['assignments'])
     assert fresh['skipReadyAt']==page.evaluate('Date.now()')+30000
     assert fresh['skipReadyAt']>old['skipReadyAt']
-    assert sorted(page.locator('.visual-tile > span').all_text_contents())==sorted(
+    assert sorted(page.locator('.visual-tile > span:first-child').all_text_contents())==sorted(
         ['libro','albero','zaino','studente','scuola','torre','amica','isola'])
     expect(page.locator('#visual-skip')).to_be_disabled()
     assert_no_review(page)

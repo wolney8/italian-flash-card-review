@@ -1,0 +1,75 @@
+name: Practice topics and daily progress
+on:
+  pull_request:
+    paths: &practice_paths
+      - 'study/daily-*.js'
+      - 'study/daily-practice.*'
+      - 'study/practice-*.js'
+      - 'study/practice-topics.css'
+      - 'study/reference-practice-questions.js'
+      - 'study/grammar-*.js'
+      - 'study/grammar-reference.css'
+      - 'study/visual-*.js'
+      - 'study/visual-exercises.*'
+      - 'study/jobs-in-photos.*'
+      - 'study/job-photos/sources.json'
+      - 'study/typed-answer-policy.js'
+      - 'guided-course-v2.*'
+      - 'learning-controls-v2.*'
+      - 'learning-resume-v2.js'
+      - 'course-practice-routes-v1.js'
+      - 'index.html'
+      - 'scripts/validate_reference_practice.cjs'
+      - 'scripts/validate_practice_progress.cjs'
+      - 'scripts/validate_typed_answers.cjs'
+      - 'scripts/validate_daily_practice_browser.py'
+      - 'scripts/validate_today_browser.py'
+      - 'scripts/validate_typed_answers_browser.py'
+      - 'scripts/validate_practice_topics_browser.py'
+      - '.github/workflows/practice-topics.yml'
+  push:
+    branches: [main]
+    paths: *practice_paths
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: practice-topics-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+jobs:
+  practice:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Check source-backed questions and exact reference routes
+        run: node scripts/validate_reference_practice.cjs
+      - name: Check assessment storage, local days and visual retry identities
+        run: node scripts/validate_practice_progress.cjs
+      - name: Check full-word and fragment answer compatibility
+        run: node scripts/validate_typed_answers.cjs
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install Playwright and Chromium
+        run: |
+          python -m pip install playwright==1.57.0
+          python -m playwright install --with-deps chromium
+      - name: Check topic progress, reference CTAs and targeted retries
+        run: python scripts/validate_practice_topics_browser.py
+      - name: Check reference navigation, saved drafts and phone layouts
+        run: python scripts/validate_daily_practice_browser.py
+      - name: Check Today navigation and focus integration
+        run: python scripts/validate_today_browser.py
+      - name: Check typed answers in Focus, Practice and study sheets
+        run: python scripts/validate_typed_answers_browser.py
+      - name: Preserve browser failure evidence
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: practice-topics-browser-failures
+          path: artifacts/practice-topics/
+          if-no-files-found: ignore

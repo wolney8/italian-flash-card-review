@@ -66,7 +66,7 @@ export const ARTICLE_NOUNS = freeze(Object.fromEntries(nounRows.map(
     {singular,plural,gender,start,singularMeaning,pluralMeaning}]
 )));
 
-// Only the eighteen authored recall pairs have morphology here. Every part
+// Only the authored recall pairs have morphology here. Every part
 // is checked against the complete word by nounForm; nothing is inferred from
 // an arbitrary noun. The h in alberghi / amiche supports spelling, while
 // amici changes the c sound without h. Stadio uses the -io → -i pattern.
@@ -88,7 +88,23 @@ export const ARTICLE_RECALL_NOUN_FORMS = freeze({
   aereo: {singular:{stem:'aere',ending:'o'},plural:{stem:'aere',ending:'i'}},
   stadio: {singular:{stem:'stad',ending:'io'},plural:{stem:'stad',ending:'i'}},
   torre: {singular:{stem:'torr',ending:'e'},plural:{stem:'torr',ending:'i'}},
-  aula: {singular:{stem:'aul',ending:'a'},plural:{stem:'aul',ending:'e'}}
+  aula: {singular:{stem:'aul',ending:'a'},plural:{stem:'aul',ending:'e'}},
+  negozio: {singular:{stem:'negoz',ending:'io'},plural:{stem:'negoz',ending:'i'}},
+  parco: {singular:{stem:'parc',ending:'o'},plural:{stem:'parc',spelling:'h',ending:'i'}},
+  orologio: {singular:{stem:'orolog',ending:'io'},plural:{stem:'orolog',ending:'i'}},
+  studente: {singular:{stem:'student',ending:'e'},plural:{stem:'student',ending:'i'}},
+  sedia: {singular:{stem:'sedi',ending:'a'},plural:{stem:'sedi',ending:'e'}},
+  casa: {singular:{stem:'cas',ending:'a'},plural:{stem:'cas',ending:'e'}},
+  tavolo: {singular:{stem:'tavol',ending:'o'},plural:{stem:'tavol',ending:'i'}},
+  sapone: {singular:{stem:'sapon',ending:'e'},plural:{stem:'sapon',ending:'i'}},
+  ufficio: {singular:{stem:'uffic',ending:'io'},plural:{stem:'uffic',ending:'i'}},
+  studio: {singular:{stem:'stud',ending:'io'},plural:{stem:'stud',ending:'i'}},
+  macchina: {singular:{stem:'macchin',ending:'a'},plural:{stem:'macchin',ending:'e'}},
+  notte: {singular:{stem:'nott',ending:'e'},plural:{stem:'nott',ending:'i'}},
+  albero: {singular:{stem:'alber',ending:'o'},plural:{stem:'alber',ending:'i'}},
+  specchio: {singular:{stem:'specch',ending:'io'},plural:{stem:'specch',ending:'i'}},
+  porta: {singular:{stem:'port',ending:'a'},plural:{stem:'port',ending:'e'}},
+  banca: {singular:{stem:'banc',ending:'a'},plural:{stem:'banc',spelling:'h',ending:'e'}}
 });
 
 const rule = (genders,number,starts,startDetail) =>

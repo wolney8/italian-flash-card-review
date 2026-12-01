@@ -40,7 +40,13 @@ const fromCases = [
   [['from a park','da un parco','parco','indefinite'],['from the park','dal parco','parco','definite'],
     ['from a bank','da una banca','banca','indefinite'],['from the bank','dalla banca','banca','definite']],
   [['from an office','da un ufficio','ufficio','indefinite'],['from the office','dall’ufficio','ufficio','definite'],
-    ['from a classroom','da un’aula','aula','indefinite'],['from the classroom','dall’aula','aula','definite']]
+    ['from a classroom','da un’aula','aula','indefinite'],['from the classroom','dall’aula','aula','definite']],
+  [['from a hotel','da un albergo','albergo','indefinite'],['from the hotel','dall’albergo','albergo','definite'],
+    ['from an island','da un’isola','isola','indefinite'],['from the island','dall’isola','isola','definite']],
+  [['from a studio','da uno studio','studio','indefinite'],['from the studio','dallo studio','studio','definite'],
+    ['from a school','da una scuola','scuola','indefinite'],['from the school','dalla scuola','scuola','definite']],
+  [['from an office','da un ufficio','ufficio','indefinite'],['from the office','dall’ufficio','ufficio','definite'],
+    ['from a bank','da una banca','banca','indefinite'],['from the bank','dalla banca','banca','definite']]
 ];
 
 const typeFor = id => ['some-plural','some-food','di'].includes(id) ? 'partitive' : id==='indefinite' ? 'indefinite' : 'definite';
@@ -74,10 +80,10 @@ function checkEntry(entry,noun,number,type,sourceNumber) {
 async function main() {
   global.window={};
   const url=name=>pathToFileURL(path.join(root,'study',name)).href;
-  const [policy,review,factory,reference,results]=await Promise.all([
+  const [policy,review,factory,reference,results,bank]=await Promise.all([
     import(url('visual-skip-policy.js')),import(url('visual-article-review.js')),
     import(url('visual-article-rounds.js')),import(url('grammar-reference-data.js')),
-    import(url('visual-result-review.js'))
+    import(url('visual-result-review.js')),import(url('visual-exercise-bank.js'))
   ]);
   await import(url('daily-verbs.js'));
   const now=1806537600000,deadline=now+30000;
@@ -102,7 +108,7 @@ async function main() {
   policy.canSkip(unchanged,now);policy.remainingSkipSeconds(unchanged.skipReadyAt,now);
   assert.equal(JSON.stringify(unchanged),before,'Timer inspection mutated the saved attempt');
 
-  assert.equal(factory.ARTICLE_VARIANT_COUNT,3);
+  assert.equal(factory.ARTICLE_VARIANT_COUNT,6);
   assert.deepEqual(Object.keys(review.ARTICLE_NOUNS).sort(),Object.keys(nounForms).sort());
   assert.ok(Object.isFrozen(review.ARTICLE_NOUNS) && Object.isFrozen(review.ARTICLE_RULES));
   for(const [noun,plural] of Object.entries(nounForms)) {
@@ -132,7 +138,7 @@ async function main() {
     assert.equal(record.gender,note.startsWith('Feminine')?'feminine':'masculine');
   }
 
-  const variants=[0,1,2].map(factory.createArticleRounds);
+  const variants=Array.from({length:6},(_,index)=>factory.createArticleRounds(index));
   for(const [variant,rounds] of variants.entries()) {
     assert.deepEqual(rounds.map(round=>round.id),ids,'Stable article round IDs/order changed');
     for(const round of rounds) {
@@ -191,6 +197,8 @@ async function main() {
           tiles.forEach((tile,position)=>{
             const noun=recall || number==='singular'?tile.text:Object.keys(nounForms).find(key=>nounForms[key]===tile.text);
             assert.ok(noun,'Unknown authored noun form: '+tile.text);
+            assert.equal(tile.meaning,review.ARTICLE_NOUNS[noun][(recall?'singular':number)+'Meaning'],
+              'Each noun needs its English meaning before placement');
             assert.equal(article,expectedArticle(noun,number,type),'Incorrect placement: '+tile.text+' → '+article);
             checkEntry(entries[position],noun,number,type,recall?'singular':undefined);
             if(recall) {
@@ -215,12 +223,13 @@ async function main() {
   for(const id of ids) {
     const rounds=variants.map(rows=>rows.find(row=>row.id===id));
     if(rounds[0].variesNouns) {
-      assert.equal(new Set(rounds.map(round=>JSON.stringify(round.tiles.map(tile=>tile.text)))).size,3,'All three noun sets should differ: '+id);
+      assert.equal(new Set(rounds.map(round=>JSON.stringify(round.tiles.map(tile=>tile.text)))).size,
+        id==='some-food'?3:6,'Each noun set should differ within its checked vocabulary: '+id);
     } else {
-      assert.equal(new Set(rounds.map(round=>JSON.stringify(round.articleReview.examples))).size,3,'Fixed contractions need varied full phrase examples: '+id);
+      assert.equal(new Set(rounds.map(round=>JSON.stringify(round.articleReview.examples))).size,6,'Fixed contractions need varied full phrase examples: '+id);
     }
   }
-  assert.equal(Object.keys(review.ARTICLE_RECALL_NOUN_FORMS).length,18,'Each plural-recall noun needs authored coloured parts');
+  assert.equal(Object.keys(review.ARTICLE_RECALL_NOUN_FORMS).length,34,'Each plural-recall noun needs authored coloured parts');
   for(const rounds of variants) {
     const recall=rounds.find(round=>round.id==='singular-to-plural');
     const html=recall.rowReview.join('');
@@ -235,7 +244,7 @@ async function main() {
   assert.match(recallNoun('amica'),/<span class="noun-stem">amic<\/span><span class="noun-spelling">h<\/span><span class="noun-ending">e<\/span>/);
   assert.doesNotMatch(recallNoun('amico'),/class="noun-spelling"/,'Amici must not acquire a spelling-support h');
   assert.deepEqual(factory.createArticleRounds(),variants[0]);
-  assert.deepEqual(factory.createArticleRounds(3),variants[0]);
+  assert.deepEqual(factory.createArticleRounds(6),variants[0]);
   const isolated=factory.createArticleRounds(0);
   isolated[0].tiles[0].text='changed in test';
   assert.notEqual(factory.createArticleRounds(0)[0].tiles[0].text,'changed in test','A practice draft mutated the shared question bank');
@@ -286,18 +295,74 @@ async function main() {
   const verbRetry=results.renderResultDetail(verbRound,'verbs',{finished:false,marked:true,assignments:[0,2,1]},verbs);
   assert.ok(plain(verbRetry).includes('voi finite'),'Verb retry did not target the wrong person');
   assert.ok(!plain(verbRetry).includes('lui / lei / Lei finisce'),'Verb retry repeated the already-correct person');
+  assert.ok(plain(verbRetry).includes('you finish (plural)'),'The full verb needs its English meaning');
   const sentenceRound={id:'work',hint:'Start with the subject.',model:'Noi lavoriamo in una scuola.',english:'We work in a school.',
     boxes:['1. Subject','2. Verb','3. Place'],tiles:[{text:'Noi',box:0},{text:'lavoriamo',box:1},{text:'in una scuola',box:2}]};
   const sentenceExamples=results.renderRoundExamples(sentenceRound,'sentence');
   assert.ok(plain(sentenceExamples).includes(sentenceRound.model));
   assert.ok(plain(sentenceExamples).includes(sentenceRound.english));
 
+  const activities=bank.createVisualActivities();
+  for(const activity of ['verbs','forms'])for(const round of activities[activity]) {
+    const verb=verbs.find(item=>item.name===round.verbName);
+    assert.ok(verb && round.task.includes(verb.meaning),'The question must explain its verb before an answer');
+    const examples=plain(results.renderRoundExamples(round,activity,verbs));
+    for(const form of verb.forms)assert.ok(examples.includes(form),'Missing present form: '+verb.name+'/'+form);
+    assert.ok(examples.includes('we ') && examples.includes('they '),'Plural English forms are missing');
+  }
+  for(const name of ['chiamarsi','venire','andare','potere','volere','capire','finire','leggere','dormire','prendere']) {
+    assert.deepEqual(activities.forms.find(round=>round.id===name+'-plural').people,[3,4,5]);
+  }
+  for(const round of activities.sounds) {
+    const examples=plain(results.renderRoundExamples(round,'sounds'));
+    for(const tile of round.tiles) {
+      assert.ok(tile.meaning && tile.meaning===bank.VISUAL_SOUND_MEANINGS[tile.text]);
+      assert.ok(examples.includes(tile.text) && examples.includes(tile.meaning),'A pronunciation result lost its vocabulary meaning');
+    }
+  }
+  for(const round of activities.numbers) {
+    const examples=plain(results.renderRoundExamples(round,'numbers'));
+    for(const tile of round.tiles) {
+      assert.equal(tile.meaning,undefined,'The English number would give away its matching answer');
+      assert.ok(tile.answerMeaning && examples.includes(tile.answerMeaning),'Number feedback needs the English meaning');
+    }
+  }
+
+  // Only checked outcomes pull a round's balance; it survives movement and reset.
+  const current=activities.forms.find(round=>round.id==='chiamarsi');
+  const currentIds=current.tiles.map((_,index)=>bank.visualItemId('forms',current,index));
+  const draft={assignments:[0,2,1],roundResults:{},first:1,checkedCorrect:[0],progressDay:'2026-12-01'};
+  const summary=options=>bank.visualRoundSummary('forms',current,draft,options);
+  const apply=records=>{for(const record of records)draft.roundResults[record.id]=record.status;};
+  assert.deepEqual(summary(),{total:3,correct:0,wrong:0,attempted:0,unattempted:3});
+  const firstRecords=bank.visualAssessmentRecords('forms',current,draft,{day:draft.progressDay});
+  apply(firstRecords);
+  assert.deepEqual(summary(),{total:3,correct:1,wrong:2,attempted:3,unattempted:0});
+  draft.assignments=[0,1,2];
+  assert.equal(summary().correct,1,'Moving a tile awarded unassessed credit');
+  const shown=bank.visualAssessmentRecords('forms',current,draft,
+    {shown:true,entries:firstRecords,day:draft.progressDay});
+  apply(shown);
+  assert.equal(draft.roundResults[currentIds[0]],'correct','Skip erased a genuinely checked correct answer');
+  assert.equal(summary().wrong,2,'Showing an answer must pull the red side');
+  draft.assisted=true;
+  apply(bank.visualAssessmentRecords('forms',current,draft,
+    {entries:firstRecords,day:draft.progressDay}));
+  assert.equal(summary().correct,1,'Reset after reveal awarded new green credit');
+  assert.equal(draft.first,1,'Later outcomes rewrote the first check');
+  assert.deepEqual(summary({indices:[1,2]}),{total:2,correct:0,wrong:2,attempted:2,unattempted:0},
+    'Supplied anchors must not enter the retry-round balance');
+  assert.equal(bank.visualRoundSummary('forms',current,{...draft,roundResults:{}}).attempted,0,'A new round inherited old results');
+  assert.equal(bank.visualRoundSummary('forms',current,{marked:true,assignments:[0,2,1]}).correct,1,'A checked older draft lost its result');
+  assert.equal(bank.visualRoundSummary('forms',current,{finished:true,revealed:true,assignments:[0,1,2]}).wrong,3,'An older reveal became earned credit');
+  assert.equal(bank.visualRoundSummary('forms',current,{first:1,assignments:[0,1,2]}).attempted,0,'Unassessed older placements became a fabricated result');
+
   const html=fs.readFileSync(path.join(root,'study/visual-exercises.html'),'utf8');
   assert.match(html,/id="visual-skip"[^>]*disabled/);
   assert.match(html,/id="visual-skip-countdown"/);
   assert.match(html,/id="visual-result-detail"/);
   assert.doesNotMatch(html,/id="visual-reveal"|Show solution/,'The old reveal button bypasses the timed Skip policy');
-  console.log('PASS Visual review: exact 30-second timing and restored deadlines; 11 stable article rounds × 3 vocabulary sets; independent noun/article agreement; gender ambiguity and contraction rules; plural recall without copy cues; complete bilingual examples; reusable-source fidelity; isolated drafts and escaped text.');
+  console.log('PASS Visual review: exact 30-second timing; six article vocabulary sets with three checked food sets; independent grammar and coloured plural forms; complete English meanings; singular/plural verb variation; checked round balances and retry anchors; assisted-answer policy; isolated drafts and escaped text.');
 }
 
 main().catch(error=>{console.error(error);process.exitCode=1;});

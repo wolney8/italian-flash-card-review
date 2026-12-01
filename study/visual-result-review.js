@@ -5,6 +5,34 @@ const people = [
   ['io', 'I'], ['tu', 'you, informal singular'], ['lui / lei / Lei', 'he / she / formal you'],
   ['noi', 'we'], ['voi', 'you, plural'], ['loro', 'they']
 ];
+// English present forms are authored alongside the checked Italian paradigms;
+// they are only shown after a check, so they cannot give away a matching task.
+const englishVerbs = {
+  avere:['have','has'],fare:['do / make','does / makes'],venire:['come','comes'],andare:['go','goes'],
+  lavorare:['work','works'],parlare:['speak','speaks'],abitare:['live / reside','lives / resides'],
+  studiare:['study','studies'],mangiare:['eat','eats'],vivere:['live','lives'],vedere:['see','sees'],
+  leggere:['read','reads'],scrivere:['write','writes'],dormire:['sleep','sleeps'],aprire:['open','opens'],
+  finire:['finish','finishes'],potere:['can','can'],volere:['want','wants'],capire:['understand','understands'],
+  prendere:['take / get / have','takes / gets / has']
+};
+function englishForm(verb,index) {
+  const be = ['am','are','is','are','are','are'];
+  const subject = ['I','you','he / she','we','you','they'][index];
+  let base,third;
+  if (verb.name === 'essere' || verb.name === 'chiamarsi') {
+    const ending = verb.name === 'chiamarsi' ? ' called' : '';
+    base = be[index] + ending;third = 'are' + ending;
+  } else if (verb.name === 'stare') {
+    base = be[index] + (index === 2 ? ' / feels / stays' : ' / feel / stay');
+    third = 'are / feel / stay';
+  } else {
+    const forms = englishVerbs[verb.name];
+    if (!forms) return people[index][1] + ' · ' + verb.meaning;
+    base = forms[index === 2 ? 1 : 0];third = forms[0];
+  }
+  return subject + ' ' + base + (index === 1 ? ' (informal singular)' :
+    index === 2 ? '; you ' + third + ' (formal)' : index === 4 ? ' (plural)' : '');
+}
 const strategies = {
   articles:'Check the noun’s gender, then singular or plural, then its starting sound. Keep correct matches and move the tiles marked “Check”.',
   verbs:'Read the subject first. Then join the written stem and ending into one whole verb. Keep the correct matches while you try the others.',
@@ -35,14 +63,19 @@ export function renderRoundExamples(round, activity, verbs = []) {
   if (verb) {
     return '<p class="visual-example-note">All six present forms of ' + italian(verb.name) +
       ' (' + esc(verb.meaning) + '). ' + grammarLabel('singular') + ' forms come first, then ' +
-      grammarLabel('plural') + ' forms.</p>' + list(people.map(([subject,meaning],index) =>
+      grammarLabel('plural') + ' forms.</p>' + list(people.map(([subject],index) =>
         '<li class="visual-example"><span class="learning-it" lang="it">' + esc(subject) + ' ' +
-        window.ItalianVerbReferenceView.formatForm(verb,index) + '</span><span class="learning-gloss" lang="en-GB">' + esc(meaning) +
+        window.ItalianVerbReferenceView.formatForm(verb,index) + '</span><span class="learning-gloss" lang="en-GB">' + esc(englishForm(verb,index)) +
         '</span></li>').join('')) + (verbUse(verb) ? list(verbUse(verb)) : '');
   }
   if (activity === 'sentence') {
     return list(example(round.model,round.english)) + '<ol class="visual-example-list" role="list">' +
       round.tiles.map(tile => example(tile.text,round.boxes[tile.box])).join('') + '</ol>';
+  }
+  if (activity === 'sounds' || activity === 'numbers') {
+    return list(round.tiles.map(tile => example(tile.answerText || tile.text,
+      tile.meaning || tile.answerMeaning || round.boxes[tile.box],
+      (activity === 'sounds' ? 'Sound group: ' : 'Digits: ') + round.boxes[tile.box])).join(''));
   }
   return list(round.boxes.map((box,index) => example(
     round.tiles.filter(tile => tile.box === index).map(tile => tile.answerText || tile.text).join(' · '),box)).join(''));
@@ -69,11 +102,14 @@ function compactExamples(round, activity, verbs, state) {
   if (verb) {
     if (finished && verbUse(verb)) return list(verbUse(verb));
     const index = round.people?.[wrongIndex >= 0 ? wrongIndex : 0] ?? 0;
-    return list(example(people[index][0] + ' ' + verb.forms[index],people[index][1] + ' · ' + verb.meaning,'',verb));
+    return list(example(people[index][0] + ' ' + verb.forms[index],englishForm(verb,index),'',verb));
   }
   if (activity === 'sentence' && finished) return list(example(round.model,round.english));
   // One model supports a retry without revealing the complete answer key.
-  return modelTile ? list(example(modelTile.answerText || modelTile.text,round.boxes[modelTile.box])) : '';
+  return modelTile ? list(example(modelTile.answerText || modelTile.text,
+    modelTile.meaning || modelTile.answerMeaning || round.boxes[modelTile.box],
+    activity === 'sounds' ? 'Sound group: ' + round.boxes[modelTile.box] :
+      activity === 'numbers' && modelTile.answerMeaning ? 'Digits: ' + round.boxes[modelTile.box] : '')) : '';
 }
 
 export function renderResultDetail(round, activity, state, verbs = []) {

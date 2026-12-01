@@ -5,7 +5,7 @@ from playwright.sync_api import expect
 
 
 VIEWS = {
-    'daily-practice': '#topic-buttons',
+    'daily-practice': '#practice-topics-view',
     'visual-exercises': '#visual-activity',
     'jobs-in-photos': '#photo-question',
 }
@@ -124,7 +124,8 @@ def check_navigation(browser, base):
             theme(page, 'light')
 
             # An unfinished answer must survive both the repaint and mobile menu interaction.
-            page.locator('#topic-buttons [data-topic=verbs]').click()
+            page.locator('[data-practice-topic="daily:verbs"] [data-topic-start]').click()
+            expect(page.locator('#practice-drill')).to_be_visible()
             page.locator('#group').select_option('regular')
             page.locator('#verb').select_option('parlare')
             page.locator('#focus').select_option('whole')
@@ -147,7 +148,10 @@ def check_navigation(browser, base):
             assert answer.evaluate('(el, original) => el === original', original)
             assert answer.evaluate('el => [el.selectionStart,el.selectionEnd]') == [2, 5]
 
-            page.get_by_role('link', name='Sort C and G sounds').click()
+            # Activities now live in the catalogue, reached from the compact sidebar.
+            page.locator('.practice-primary-nav [data-practice-browse]').click()
+            route(page, 'daily-practice')
+            page.locator('[data-practice-topic="visual:sounds"] [data-topic-start]').click()
             route(page, 'visual-exercises')
             theme(page, 'dark')
             picker = page.locator('#visual-activity')
@@ -188,7 +192,7 @@ def check_navigation(browser, base):
             page.get_by_role('tab', name='Practice', exact=False).click()
             route(page, 'daily-practice')
             assert 'activity' not in parse_qs(urlsplit(page.url).query)
-            page.get_by_role('link', name='Jobs in photographs').click()
+            page.locator('[data-practice-topic="photos:jobs"] [data-topic-start]').click()
             route(page, 'jobs-in-photos')
             theme(page, 'light')
             photo = page.locator('#job-photo')

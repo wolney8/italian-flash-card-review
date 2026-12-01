@@ -98,6 +98,8 @@ def check_focus(browser, base):
 def check_practice(browser, base):
     context, page, errors = new_page(browser, 390)
     page.goto(base + '/?page=daily-practice', wait_until='domcontentloaded')
+    expect(page.locator('#practice-topics-view')).to_be_visible(timeout=60000)
+    page.locator('[data-practice-topic="daily:verbs"] [data-topic-start]').click()
     page.locator('#exercise .panel').wait_for(timeout=60000)
     cases = {
         'verb-lavorare-io-ending': ('o', 'lavoro', 'lavori'),
@@ -115,7 +117,7 @@ def check_practice(browser, base):
             sessions:{'verbs:all:all:ending':{round:0,ids,results:[],index:0}}
           }));
         }""", list(cases))
-        page.reload(wait_until='domcontentloaded')
+        page.goto(base + '/?page=today&tab=practice&topic=verbs&focus=ending', wait_until='domcontentloaded')
         page.locator('#exercise .panel').wait_for(timeout=60000)
         for index, (key, (part, word, wrong)) in enumerate(cases.items()):
             answer = (part, word, wrong)[variant]

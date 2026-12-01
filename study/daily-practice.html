@@ -9,37 +9,25 @@
 </head>
 <body>
   <main class="course-practice daily-page">
-    <div class="intro"><h1>Daily Practice</h1><p>Keep a reference sheet to hand, or practise eight questions at your own pace.</p></div>
+    <div class="intro"><h1>Daily Practice</h1><p>Choose a topic, practise a little, and revisit the answers that need another try.</p></div>
     <div class="workspace">
       <aside id="topics" class="practice-sidebar" aria-label="Practice navigation">
-        <section class="practice-nav-group" aria-labelledby="reference-nav-title">
-          <h2 id="reference-nav-title">Reference sheets</h2>
+        <nav class="practice-primary-nav practice-nav" aria-label="Practice navigation">
+          <a class="practice-nav-row" data-practice-browse href="/?page=today&amp;tab=practice">Browse practice topics</a>
+          <a class="practice-nav-row" data-reference="all" href="/?page=today&amp;tab=practice&amp;reference=all">Reference sheets</a>
+        </nav>
+        <details class="practice-shortcuts">
+          <summary>Reference shortcuts</summary>
           <nav id="reference-links" class="practice-nav" aria-label="Reference sheets"></nav>
-        </section>
-        <section class="practice-nav-group" aria-labelledby="practice-nav-title">
-          <h2 id="practice-nav-title">Practice topics</h2>
-          <nav id="topic-buttons" class="practice-nav" aria-label="Practice topics"></nav>
-        </section>
-        <section class="practice-nav-group" aria-labelledby="visual-nav-title">
-          <h2 id="visual-nav-title">Visual exercises</h2>
-          <nav class="practice-nav" aria-label="Visual exercises">
-            <a class="practice-nav-row" href="/?page=visual-exercises&amp;activity=sentence">Build a sentence</a>
-            <a class="practice-nav-row" href="/?page=jobs-in-photos">Jobs in photographs</a>
-            <a class="practice-nav-row" href="/?page=visual-exercises&amp;activity=articles">Match articles</a>
-            <a class="practice-nav-row" href="/?page=visual-exercises&amp;activity=numbers">Match Italian numbers</a>
-            <a class="practice-nav-row" href="/?page=visual-exercises&amp;activity=verbs">Match verb endings</a>
-            <a class="practice-nav-row" href="/?page=visual-exercises&amp;activity=forms">Match whole verb forms</a>
-            <a class="practice-nav-row" href="/?page=visual-exercises&amp;activity=sounds">Sort C and G sounds</a>
-          </nav>
-        </section>
-        <section class="practice-nav-group" aria-labelledby="flashcard-nav-title">
-          <h2 id="flashcard-nav-title">Flashcards</h2>
-          <nav class="practice-nav" aria-label="Flashcards">
-            <a class="practice-nav-row" href="/?page=card&amp;lesson=PRACTICE">Daily Verb Flashcards</a>
-          </nav>
-        </section>
+        </details>
+        <p class="practice-sidebar-note">Your progress is saved in this browser. Each day starts fresh.</p>
       </aside>
       <div id="work">
+      <section id="practice-topics-view" aria-labelledby="practice-topics-title" lang="en-GB" data-ui-no-translate>
+        <header class="practice-reference-heading"><p class="reference-eyebrow">A little practice, every day</p><h2 id="practice-topics-title" tabindex="-1">Browse practice topics</h2><p>A tug of war between correct answers and answers to retry.</p></header>
+        <p class="practice-topics-note">Bars stay empty until you check an answer. Then green and red share the whole bar. Each topic card shows today’s overall balance; each round has its own.</p>
+        <div id="practice-topic-catalogue"></div>
+      </section>
       <section id="practice-reference-view" aria-labelledby="practice-reference-title" lang="en-GB" data-ui-no-translate hidden>
         <div class="practice-reference-toolbar">
           <a class="reference-back" data-reference="all" href="?page=today&amp;tab=practice&amp;reference=all">All reference sheets</a>
@@ -48,8 +36,11 @@
         <header class="practice-reference-heading"><p class="reference-eyebrow">Keep for reference</p><h2 id="practice-reference-title" tabindex="-1"></h2><p id="practice-reference-intro"></p></header>
         <div id="practice-reference-body"></div>
       </section>
-      <section id="practice-drill" aria-labelledby="topic-title">
-        <div class="topic-head"><h2 id="topic-title"></h2><p lang="en-GB" id="topic-intro"></p></div>
+      <section id="practice-drill" aria-labelledby="topic-title" hidden>
+        <a class="practice-topic-back" data-practice-browse href="/?page=today&amp;tab=practice">All practice topics</a>
+        <div class="topic-head"><h2 id="topic-title" tabindex="-1"></h2><p lang="en-GB" id="topic-intro"></p></div>
+        <div id="practice-daily-progress" lang="en-GB" data-ui-no-translate></div>
+        <p id="practice-retry-notice" class="practice-retry-notice" hidden>Redoing today’s answers that need another try. Each correct answer moves from red to green.</p>
         <div id="filters" class="filters" hidden>
           <label>Verb family<select id="family"><option value="all">All families</option><option value="are">First conjugation (-ARE)</option><option value="ere">Second conjugation (-ERE)</option><option value="ire">Third conjugation (-IRE)</option><option value="auxiliary">Essere and avere (auxiliaries)</option></select></label>
           <label>Present pattern<select id="group"><option value="all">All present patterns</option><option value="regular">Regular in the present</option><option value="irregular">Irregular in the present</option></select></label>
