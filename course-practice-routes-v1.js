@@ -59,7 +59,7 @@
   }
   async function template(page) {
     if (!templates.has(page)) {
-      const revision=page==='visual-exercises'?'?v=20261130review1':'';
+      const revision=['today','daily-practice','visual-exercises','jobs-in-photos'].includes(page)?'?v=20261201topics1':'';
       const response=await fetch(new URL('study/'+page+'.html'+revision,base));
       if (!response.ok) throw Error('Could not load practice page');
       const doc=new DOMParser().parseFromString(await response.text(),'text/html');
@@ -75,7 +75,7 @@
     const {signal}=controller;
     host.setAttribute('aria-busy','true');
     try {
-      const revision=page==='visual-exercises'?'20261130review1':'20261129phonetics1';
+      const revision=['today','daily-practice','visual-exercises','jobs-in-photos'].includes(page)?'20261201topics1':'20261129phonetics1';
       const [main,module]=await Promise.all([template(page),import(new URL('study/'+page+'.js?v='+revision,base).href)]);
       if (signal.aborted || !host.isConnected) return;
       main.insertAdjacentHTML('afterbegin',breadcrumb);

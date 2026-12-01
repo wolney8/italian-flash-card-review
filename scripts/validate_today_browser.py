@@ -33,6 +33,11 @@ try:
    page.get_by_role('tab',name='Practice',exact=False).click()
    expect(page.locator('[data-today-tab=practice]')).to_have_attribute('aria-selected','true')
    expect(page).to_have_url(base+'/?page=today&tab=practice')
+   expect(page.locator('#practice-topics-view')).to_be_visible(timeout=60000)
+   expect(page.locator('[data-practice-topic]')).to_have_count(16)
+   expect(page.locator('.practice-primary-nav a')).to_have_count(2)
+   assert page.locator('.practice-shortcuts').get_attribute('open') is None
+   page.locator('[data-practice-topic="daily:verbs"] [data-topic-start]').click()
    page.locator('#exercise .panel').wait_for(timeout=60000)
    assert page.locator('#overview').get_attribute('open') is not None
    assert page.locator('#overview .conj-matrix').count()==1
@@ -40,7 +45,7 @@ try:
    for row in page.locator('#overview .conj-matrix tbody tr').all():
     expect(row).to_be_visible()
    assert page.locator('#overview .conj-plural').count()==0
-   expect(page.locator('#reference-links [data-reference=all]')).to_be_visible()
+   expect(page.locator('.practice-primary-nav [data-reference=all]')).to_be_visible()
    page.locator('#ref-title').click()
    assert page.locator('#reference').get_attribute('open') is not None
    if page.locator('#exercise input[type=radio]').count():
@@ -60,6 +65,8 @@ try:
   page=context.new_page()
   page.goto(base+'/?page=daily-practice',timeout=60000)
   page.wait_for_url('**/?page=today&tab=practice',timeout=20000)
+  expect(page.locator('#practice-topics-view')).to_be_visible(timeout=60000)
+  page.locator('[data-practice-topic="daily:verbs"] [data-topic-start]').click()
   page.locator('#exercise .panel').wait_for(timeout=60000)
   page.goto(base+'/?page=card&lesson=L9',timeout=60000)
   page.locator('.guided-card-host .review-card').wait_for(timeout=60000)

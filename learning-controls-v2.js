@@ -275,7 +275,7 @@ document.addEventListener('change',e=>{if(e.target.matches('[data-flow-shortcuts
 document.addEventListener('input',e=>{const q=e.target.closest('.quiz-question');if(q){pause();delete q.dataset.flowChecked;queueMicrotask(refreshStudy);}});
 const flash=()=>root.ItalianFlashcards;
 let flashScope='',repeatState=null;
-function flashKey(){const s=flash()?.getState();return 'italianFlashPracticeV2:'+s?.lesson+':'+s?.deck+':'+(s?.reviewOnly?'review':'all');}
+function flashKey(){const s=flash()?.getState();return 'italianFlashPracticeV2:'+s?.lesson+':'+s?.deck+':'+(s?.practiceRetry?'daily-retry:'+s.retryRun:s?.reviewOnly?'review':'all');}
 function currentKey(){return flash()?.currentCard()?.key;}
 function schedule(){const a=flash(),s=a?.getState();if(!s||s.page!=='card'||s.finished)return null;const key=flashKey();if(flashScope!==key){flashScope=key;repeatState=get(key,{seen:[],pending:[],tick:0,history:[]});}
  repeatState.seen=repeatState.seen||[];repeatState.pending=repeatState.pending||[];repeatState.history=repeatState.history||[];repeatState.tick=repeatState.tick||0;
@@ -313,7 +313,7 @@ document.addEventListener('click',e=>{const a=flash(),s=a?.getState();if(s?.page
  if(b.matches('[data-guide-next]'))nextFlash();
  if(b.matches('[data-guide-prev]')){const r=schedule(),k=r?.history.pop();if(k){put(flashScope,r);goKey(k);}else a.moveCard(-1);}
  if(b.matches('[data-flow-focus]'))a.toggleFocus();
- if(b.matches('[data-flow-flash-quit]')){put('italianGuidedResumeV1',{lesson:s.lesson,deck:s.deck,index:s.index});checkpoint();a.navigate({page:'lessons'});}
+ if(b.matches('[data-flow-flash-quit]')){put('italianGuidedResumeV1',{lesson:s.lesson,deck:s.deck,index:s.index,reviewOnly:!!s.reviewOnly,practiceRetry:!!s.practiceRetry,retryRun:s.retryRun||''});checkpoint();a.navigate({page:'lessons'});}
 },true);
 document.addEventListener('keydown',e=>{
  if(e.repeat||e.isComposing||e.ctrlKey||e.metaKey||modal())return;

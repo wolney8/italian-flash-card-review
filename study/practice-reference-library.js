@@ -10,7 +10,7 @@ import {renderInBuilder} from './grammar-in-builder.js?v=20261129stable1';
 import {renderFromReference} from './grammar-from-reference.js?v=20261129phrases1';
 import {renderPhrasesReference} from './grammar-phrases-reference.js?v=20261129phonetics1';
 import {renderNumbersReference} from './grammar-numbers-reference.js?v=20261129phonetics1';
-import {renderSpellingReference} from './grammar-spelling-reference.js?v=20261129phonetics1';
+import {renderSpellingReference, spellingAlphabet} from './grammar-spelling-reference.js?v=20261129phonetics1';
 
 function table(headings, records, italianColumns = [], caption = 'Quick reference') {
   return '<div class="table-wrap reference-table-scroll" tabindex="0" role="region" aria-label="' + esc(caption) + '"><table class="reference-rule-table"><caption class="grammar-table-caption">' + esc(caption) + '</caption><thead><tr>' +
@@ -116,6 +116,17 @@ function nounReference() {
 // These are the same quick-reference explanations already used in Practice.
 const quickReferences = {
   articles: () => articleTable() + '<p>' + esc(window.ItalianArticleGuide.notes.find(note => note.title === 'An amount of something').text) + '</p>',
+  'noun-endings': () => '<p>Change the article and the noun together: ' + nounPhrase('il libro') + ' → ' + nounPhrase('i libri') +
+    '. A noun’s final letter does not always tell you its gender.</p><p>Some nouns stay the same: ' + italian('il caffè → i caffè') +
+    '. The article shows whether you mean one or several.</p><p><a data-reference="noun-endings" href="' + referenceHref('noun-endings') +
+    '">Open the noun endings reference</a></p>',
+  spelling: () => {
+    const example = spellingAlphabet.find(row => row.letter === 'R');
+    return '<p>Use the Italian letter name: ' + italian(example.letter) + ' → ' + italian(example.name) +
+      '. To make the letter clear, add Laura’s code word: ' + italian(example.phrase) +
+      '.</p><p>Keep double consonants in letter names such as ' + italian('elle') + ' and ' + italian('erre') +
+      '.</p><p><a data-reference="spelling" href="' + referenceHref('spelling') + '">Open the alphabet and spelling reference</a></p>';
+  },
   sounds: () => table(['Spelling', 'First sound', 'Try saying'], [
     ['ce, ci', 'ch in chip', 'cena, cinema'], ['che, chi', 'k in key', 'che, chi'],
     ['ge, gi', 'j in jam', 'gelato, giro'], ['ghe, ghi', 'g in go', 'ghepardo, ghisa']
@@ -132,11 +143,29 @@ const quickReferences = {
   objects: () => '<p><b>Anna mangia una mela.</b> Anna eats what? An apple. <i lang="it">Una mela</i> is the direct object. This use of <i lang="it">mangiare</i> is transitive.</p><p><b>Anna dorme in cucina.</b> Anna is sleeping. Where? In the kitchen. <i lang="it">In cucina</i> gives a place. <i lang="it">Dormire</i> is intransitive.</p><p><b>Anna mangia.</b> You can leave the food unspoken. <i lang="it">Mangiare</i> can still take an object.</p>'
 };
 
+/** Randomness belongs to the controller, so rerenders and history stay stable. */
+export function chooseReferenceVerb(verbs,current='',random=Math.random) {
+  const names = [...new Set((Array.isArray(verbs) ? verbs : []).map(verb =>
+    typeof verb === 'string' ? verb : verb?.name).filter(name => typeof name === 'string' && name.length))];
+  if (!names.length) return '';
+  const alternatives = names.filter(name => name !== current);
+  const candidates = alternatives.length ? alternatives : names;
+  const draw = Number(random());
+  const index = Number.isFinite(draw) ? Math.max(0,Math.min(candidates.length - 1,Math.floor(draw * candidates.length))) : 0;
+  return candidates[index];
+}
+
+function referenceVerbs() {
+  const records = typeof window === 'undefined' ? [] : window.ItalianVerbReference?.verbs || window.ItalianDailyVerbs?.verbs || [];
+  return [...records].sort((a,b) => a.name.localeCompare(b.name,'it'));
+}
+
 function verbReference(name) {
-  const verbs = [...window.ItalianVerbReference.verbs].sort((a, b) => a.name.localeCompare(b.name, 'it'));
+  const verbs = referenceVerbs();
   const selected = verbs.find(verb => verb.name === name) || verbs[0];
-  return '<label class="reference-verb-picker" for="practice-reference-verb">Choose a verb' +
+  return '<div class="reference-verb-controls"><label class="reference-verb-picker" for="practice-reference-verb">Choose a verb' +
     '<select id="practice-reference-verb">' + verbs.map(verb => '<option value="' + esc(verb.name) + '"' + (verb.name === selected.name ? ' selected' : '') + '>' + esc(verb.name) + ' (' + esc(verb.meaning) + ')</option>').join('') + '</select></label>' +
+    '<button type="button" class="secondary reference-random-verb" data-reference-random>Choose a random verb</button></div>' +
     '<div id="practice-reference-verb-body">' + window.ItalianVerbReferenceView.render(selected) + '</div>';
 }
 
@@ -157,9 +186,50 @@ export const referenceFor = id => referenceSheets.find(sheet => sheet.id === id)
 export const referenceHref = (id, verb = '') => '?page=today&tab=practice&reference=' + encodeURIComponent(id) + (id === 'verb-forms' && verb ? '&verb=' + encodeURIComponent(verb) : '');
 export const renderQuickReference = topic => grammarHTML(quickReferences[topic]?.() || '');
 
+const referencePracticeTargets = Object.freeze({
+  'verb-endings': {topic:'verbs',group:'regular',focus:'ending',description:'Practise all six forms of regular -ARE, -ERE and -IRE verbs.'},
+  'verb-forms': {topic:'verbs',description:'Practise the displayed verb across all six forms and its uses.'},
+  articles: {topic:'articles',description:'Recall the, a/an and some in singular and plural phrases.'},
+  'in-the': {topic:'prepositions',focus:'in',description:'Build all seven joined forms of in + the.'},
+  'from-the': {topic:'prepositions',focus:'from',description:'Practise from a/an and all seven joined forms of from the.'},
+  'noun-endings': {topic:'noun-endings',description:'Change complete noun phrases between singular and plural.'},
+  sounds: {topic:'sounds',description:'Choose the sound and spelling of C and G.'},
+  spelling: {topic:'spelling',description:'Recall Italian letter names and Laura’s spelling code words.'},
+  'useful-phrases': {topic:'questions',description:'Recall question words and useful classroom requests.'},
+  numbers: {href:'?page=visual-exercises&activity=numbers',description:'Match Italian numbers to digits and practise ages.'}
+});
+
+export function referencePracticeLink(id,{verb=''}={}) {
+  const target = Object.hasOwn(referencePracticeTargets,id) ? referencePracticeTargets[id] : null;
+  if (!target) return null;
+  const label = 'Practise this topic';
+  if (target.href) return {href:target.href,label,description:target.description};
+  const selected = id === 'verb-forms' ? referenceVerbs().find(item => item.name === verb) : null;
+  const query = new URLSearchParams({page:'today',tab:'practice',topic:target.topic,
+    focus:target.focus || 'all',family:'all',group:target.group || 'all',verb:selected?.name || 'all'});
+  return {href:'?' + query.toString(),label,description:selected
+    ? 'Practise ' + selected.name + ' across all six forms and its uses.' : target.description};
+}
+
+export function renderPracticeCTA(id,options={}) {
+  const link = referencePracticeLink(id,options);
+  if (!link) return '';
+  return '<nav class="reference-practice-cta" aria-label="Practise this reference">' +
+    '<a class="reference-practice-button primary" data-reference-practice="' + esc(id) + '" href="' + esc(link.href) +
+    '" aria-label="Practise ' + esc(referenceFor(id).title) + '">' + esc(link.label) + '</a>' +
+    '<p>' + esc(link.description) + '</p></nav>';
+}
+
 export function renderReference(id, options = {}) {
   if (id === 'all') return '<div class="practice-reference-catalogue">' + referenceSheets.map(sheet =>
     '<a class="practice-reference-card" data-reference="' + sheet.id + '" href="' + esc(referenceHref(sheet.id)) + '"><strong>' + esc(sheet.title) + '</strong><span>' + esc(sheet.description) + '</span><span class="reference-card-action">Open reference</span></a>'
   ).join('') + '</div>';
-  return grammarHTML(referenceFor(id)?.render(options) || '');
+  const sheet = referenceFor(id);
+  if (!sheet) return '';
+  if (id === 'verb-forms') {
+    const verbs = referenceVerbs();
+    const selected = verbs.find(verb => verb.name === options.verb) || verbs[0];
+    options = {...options,verb:selected?.name || ''};
+  }
+  return grammarHTML(renderPracticeCTA(id,options) + sheet.render(options));
 }

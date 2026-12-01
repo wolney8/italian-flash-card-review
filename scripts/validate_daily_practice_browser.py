@@ -89,10 +89,18 @@ def set_theme(page, theme):
 
 
 def sidebar_consistency(page):
+    primary = page.locator('.practice-primary-nav')
+    expect(primary.locator('a')).to_have_count(2)
+    expect(primary.locator('[data-practice-browse]')).to_be_visible()
+    expect(primary.locator('[data-reference=all]')).to_be_visible()
+    shortcuts = page.locator('.practice-shortcuts')
+    assert shortcuts.get_attribute('open') is None, 'Reference shortcuts should start collapsed'
+    shortcuts.locator('summary').click()
     links = page.locator('#reference-links')
     expect(links).to_be_visible()
     assert links.get_attribute('aria-label') == 'Reference sheets'
-    for reference in ['all', 'verb-endings', 'verb-forms', 'articles', 'in-the', 'from-the', 'useful-phrases', 'noun-endings', 'sounds', 'numbers', 'spelling']:
+    expect(links.locator('a')).to_have_count(10)
+    for reference in ['verb-endings', 'verb-forms', 'articles', 'in-the', 'from-the', 'useful-phrases', 'noun-endings', 'sounds', 'numbers', 'spelling']:
         link = links.locator('[data-reference="' + reference + '"]')
         expect(link).to_be_visible()
         target = parse_qs(urlsplit(link.get_attribute('href')).query)
@@ -110,12 +118,21 @@ def sidebar_consistency(page):
 
 
 def open_reference(page, reference):
-    page.locator('#reference-links [data-reference="' + reference + '"]').click()
+    if reference == 'all':
+        link = page.locator('.practice-primary-nav [data-reference=all]')
+    else:
+        shortcuts = page.locator('.practice-shortcuts')
+        if shortcuts.get_attribute('open') is None:
+            shortcuts.locator('summary').click()
+        link = page.locator('#reference-links [data-reference="' + reference + '"]')
+    link.click()
     expect(page.locator('#practice-reference-view')).to_be_visible()
     expect(page.locator('#practice-drill')).to_be_hidden()
-    expect(page.locator('#reference-links [data-reference="' + reference + '"]')).to_have_attribute('aria-current', 'page')
+    expect(page.locator('#practice-topics-view')).to_be_hidden()
+    expect(link).to_have_attribute('aria-current', 'page')
     assert query(page).get('reference') == reference
-    assert page.locator('#topic-buttons [aria-pressed=true]').count() == 0
+    expect(page.locator('.practice-primary-nav [data-reference=all]')).to_have_attribute('aria-current', 'page')
+    assert page.locator('.practice-primary-nav [data-practice-browse]').get_attribute('aria-current') is None
 
 
 def pronunciation_legibility(body):
@@ -921,6 +938,9 @@ def check_phrases_reference(page, ending_colours):
 
 def check_practice(page, base, width):
     page.goto(base + '/?page=daily-practice', wait_until='domcontentloaded', timeout=60000)
+    expect(page.locator('#practice-topics-view')).to_be_visible(timeout=60000)
+    expect(page.locator('[data-practice-topic]')).to_have_count(16)
+    page.locator('[data-practice-topic="daily:verbs"] [data-topic-start]').click()
     page.locator('#exercise .panel').wait_for(timeout=60000)
     expect(page.locator('#overview')).to_have_attribute('open', '')
     six_person_comparison(page.locator('#overview-body'))
@@ -949,24 +969,28 @@ def check_practice(page, base, width):
     dark = colour_check(page.locator('#practice-reference-body'))
 
     open_reference(page, 'verb-forms')
-    page.select_option('#practice-reference-verb', 'finire')
-    assert query(page).get('verb') == 'finire'
+    initial_verb = page.locator('#practice-reference-verb').input_value()
+    selected_verb = 'parlare' if initial_verb == 'finire' else 'finire'
+    page.select_option('#practice-reference-verb', selected_verb)
+    assert query(page).get('verb') == selected_verb
     forms = page.locator('#practice-reference-verb-body .verb-reference-table tbody tr')
     expect(forms).to_have_count(6)
-    for index, expected in enumerate(['finisco','finisci','finisce','finiamo','finite','finiscono']):
+    expected_forms = ['parlo','parli','parla','parliamo','parlate','parlano'] if selected_verb == 'parlare' else ['finisco','finisci','finisce','finiamo','finite','finiscono']
+    for index, expected in enumerate(expected_forms):
         expect(forms.nth(index)).to_be_visible()
         expect(forms.nth(index).locator('.verb-written-form')).to_have_text(expected)
     assert colour_check(page.locator('#practice-reference-verb-body')) == dark
     set_theme(page, 'light')
     assert colour_check(page.locator('#practice-reference-verb-body')) == light
     page.go_back()
-    assert query(page).get('reference') == 'verb-forms' and query(page).get('verb') != 'finire'
+    assert query(page).get('reference') == 'verb-forms' and query(page).get('verb') == initial_verb
+    expect(page.locator('#practice-reference-verb')).to_have_value(initial_verb)
     page.go_back()
     assert query(page).get('reference') == 'verb-endings'
     six_person_comparison(page.locator('#practice-reference-body'))
     page.go_forward()
     page.go_forward()
-    expect(page.locator('#practice-reference-verb')).to_have_value('finire')
+    expect(page.locator('#practice-reference-verb')).to_have_value(selected_verb)
     for reference in ['numbers', 'spelling']:
         open_reference(page, reference)
         expect(page.locator('#practice-reference-body [data-pronunciation-key]')).to_have_count(1)
