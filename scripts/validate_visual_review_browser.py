@@ -156,10 +156,15 @@ def assert_round_balance(page, correct, wrong, total):
     expect(page.locator('.tile-panel #visual-topic-progress')).to_have_count(0)
     expect(page.locator('#visual-topic-progress .practice-topic-progress')).to_have_attribute('data-progress-scope', 'topic')
     shares = progress.locator('.practice-progress-track').evaluate("el => ['--correct-width','--wrong-width'].map(name => parseFloat(el.style.getPropertyValue(name)))")
-    expected = 100 * correct / (correct + wrong) if correct + wrong else 50
-    assert abs(shares[0] - expected) < 0.001 and abs(sum(shares) - 100) < 0.001, 'The round must have two full tug-of-war sides'
+    expect(progress.locator('.practice-progress-centre, .practice-progress-knot')).to_have_count(0)
+    expected = 100 * correct / (correct + wrong) if correct + wrong else 0
+    expected_fill = 100 if correct + wrong else 0
+    assert abs(shares[0] - expected) < 0.001 and abs(sum(shares) - expected_fill) < 0.001, 'Unstarted rounds must be uncoloured; assessed rounds must fill the bar'
     if not correct + wrong:
         expect(progress).to_contain_text('No answers yet')
+        widths = progress.locator('.practice-progress-correct, .practice-progress-wrong').evaluate_all(
+            'nodes => nodes.map(node => node.getBoundingClientRect().width)')
+        assert all(width < .01 for width in widths), 'The unstarted round has a coloured progress segment'
 
 
 def unlock_skip(page, key):

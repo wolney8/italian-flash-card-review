@@ -96,7 +96,7 @@
   outline-offset: 3px;
 }
 
-/* Both sides fill the whole rope. Only checked answers pull its dividing point. */
+/* The empty track fills with both colours once an answer has been checked. */
 :is(.course-practice, .practice-flashcard-progress, .practice-flashcard-round) .practice-topic-progress { min-width: 0; color: var(--ink); }
 :is(.course-practice, .practice-flashcard-progress, .practice-flashcard-round) .practice-progress-caption {
   display: flex;
@@ -118,13 +118,11 @@
   border: 1px solid var(--line);
   border-radius: 8px;
   overflow: hidden;
-  background: var(--wrong);
+  background: var(--paper2);
 }
 :is(.course-practice, .practice-flashcard-progress, .practice-flashcard-round) :is(.practice-progress-correct, .practice-progress-wrong) { position: absolute; top: 0; bottom: 0; transition: width 280ms ease; }
 :is(.course-practice, .practice-flashcard-progress, .practice-flashcard-round) .practice-progress-correct { left: 0; width: clamp(0%, var(--correct-width, 0%), 100%); background: var(--correct); }
 :is(.course-practice, .practice-flashcard-progress, .practice-flashcard-round) .practice-progress-wrong { right: 0; width: clamp(0%, var(--wrong-width, 0%), 100%); background: var(--wrong); }
-:is(.course-practice, .practice-flashcard-progress, .practice-flashcard-round) .practice-progress-centre { position: absolute; top: 0; bottom: 0; left: 50%; border-left: 1px dashed var(--paper); opacity: .8; }
-:is(.course-practice, .practice-flashcard-progress, .practice-flashcard-round) .practice-progress-knot { position: absolute; top: 3px; bottom: 3px; left: clamp(5px, var(--correct-width, 50%), calc(100% - 5px)); width: 6px; border: 1px solid var(--ink); border-radius: 3px; background: var(--paper); transform: translateX(-50%); box-sizing: border-box; transition: left 280ms ease; }
 :is(.course-practice, .practice-flashcard-progress, .practice-flashcard-round) .practice-progress-counts {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -144,7 +142,7 @@
 :is(.course-practice, .practice-flashcard-progress, .practice-flashcard-round) .practice-progress-balance { min-height:3em; margin:5px 0 0; color:var(--muted); font-size:.875rem; line-height:1.5; }
 :is(.course-practice, .practice-flashcard-progress, .practice-flashcard-round) [data-progress-scope="round"] { margin:14px 0 20px; padding:14px 16px; border:1px solid var(--line); border-radius:10px; background:var(--paper2); }
 @media (prefers-reduced-motion: reduce) {
-  :is(.course-practice, .practice-flashcard-progress, .practice-flashcard-round) :is(.practice-progress-correct, .practice-progress-wrong, .practice-progress-knot) { transition:none; }
+  :is(.course-practice, .practice-flashcard-progress, .practice-flashcard-round) :is(.practice-progress-correct, .practice-progress-wrong) { transition:none; }
 }
 :is(.course-practice, .practice-flashcard-progress, .practice-flashcard-round) .practice-progress-empty { margin: 8px 0 0; color: var(--muted); font-size: .875rem; line-height: 1.5; }
 .course-practice :is(#practice-daily-progress, #photo-daily-progress, #visual-topic-progress) { margin: 18px 0 22px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 10px; background: var(--paper); }

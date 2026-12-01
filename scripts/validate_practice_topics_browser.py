@@ -97,6 +97,7 @@ def progress_counts(scope, total, correct=0, wrong=0, round_score=False):
     expect(score).to_have_attribute('data-total', str(total))
     expect(score).to_have_attribute('data-progress-scope', 'round' if round_score else 'topic')
     track = scope.locator('.practice-progress-track')
+    expect(track.locator('.practice-progress-centre, .practice-progress-knot')).to_have_count(0)
     expect(track).to_have_attribute('role', 'img')
     expect(track).to_have_attribute('aria-label', re.compile(r'\b' + str(total) + r'\b.*' + ('this round' if round_score else 'full topic')))
     if not correct + wrong:
@@ -105,8 +106,9 @@ def progress_counts(scope, total, correct=0, wrong=0, round_score=False):
       const style=getComputedStyle(node);
       return [parseFloat(style.getPropertyValue('--correct-width')),parseFloat(style.getPropertyValue('--wrong-width'))];
     }""")
-    expected_green = 100 * correct / (correct + wrong) if correct + wrong else 50
-    assert abs(shares[0] - expected_green) < .001 and abs(sum(shares) - 100) < .001, ('Tug of war has the wrong balance or a neutral gap', shares)
+    expected_green = 100 * correct / (correct + wrong) if correct + wrong else 0
+    expected_fill = 100 if correct + wrong else 0
+    assert abs(shares[0] - expected_green) < .001 and abs(sum(shares) - expected_fill) < .001, ('Tug of war has the wrong assessed balance or empty state', shares)
     colours = scope.evaluate("""node => {
       const find = selector => getComputedStyle(node.querySelector(selector)).backgroundColor;
       return {correct:find('.practice-progress-correct'),wrong:find('.practice-progress-wrong')};
@@ -114,6 +116,12 @@ def progress_counts(scope, total, correct=0, wrong=0, round_score=False):
     assert colours['correct'] != colours['wrong'], 'Correct and retry segments have the same colour'
     red, green, blue = [float(part) for part in re.findall(r'[\d.]+', colours['wrong'])[:3]]
     assert red > green and red > blue, ('Retry progress must use the established red colour', colours)
+    if not correct + wrong:
+        widths = track.locator('.practice-progress-correct, .practice-progress-wrong').evaluate_all(
+            'nodes => nodes.map(node => node.getBoundingClientRect().width)')
+        assert all(width < .01 for width in widths), 'Unstarted practice has a coloured progress segment'
+        background = track.evaluate('node => getComputedStyle(node).backgroundColor')
+        assert background not in colours.values(), 'Unstarted practice has a correct/retry coloured track'
     if wrong:
         width = scope.locator('.practice-progress-wrong').evaluate('node => node.getBoundingClientRect().width')
         assert width > 0, 'Retry entries have no visible progress segment'

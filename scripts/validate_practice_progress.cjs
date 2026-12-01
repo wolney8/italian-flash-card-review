@@ -15,7 +15,7 @@ const key = 'italianPracticeProgress.v1';
 function checkTugOfWar() {
   const {balance,render}=require(path.join(root,'study/practice-progress-view.js'));
   for(const [summary,expected] of [
-    [{total:8,correct:0,wrong:0},[50,50]],
+    [{total:8,correct:0,wrong:0},[0,0]],
     [{total:8,correct:6,wrong:2},[75,25]],
     [{total:1000,correct:6,wrong:2},[75,25]],
     [{total:8,correct:1,wrong:0},[100,0]],
@@ -24,7 +24,8 @@ function checkTugOfWar() {
   ]) {
     const actual=balance(summary);
     assert.deepEqual([actual.green,actual.red],expected);
-    assert.equal(actual.green+actual.red,100,'Unanswered items created a neutral gap');
+    assert.equal(actual.green+actual.red,actual.assessed ? 100 : 0,
+      'Unstarted practice must be uncoloured; assessed answers must fill the bar');
   }
   assert.deepEqual(balance({total:8,correct:-1,wrong:99}),
     {total:8,correct:0,wrong:8,assessed:8,unattempted:0,green:0,red:100});
@@ -32,10 +33,12 @@ function checkTugOfWar() {
   assert.match(empty,/No answers yet/);
   assert.match(empty,/data-progress-scope="round"/);
   assert.match(empty,/0 \/ 8 questions checked/);
+  assert.match(empty,/--correct-width:0\.0000%;--wrong-width:0\.0000%/);
   assert.equal((empty.match(/<b>/g)||[]).length,2,'Scores should have only correct and retry columns');
   const topic=render({total:1000,correct:6,wrong:2});
   assert.match(topic,/6 correct \(75%\), 2 to retry \(25%\)/);
   assert.match(topic,/8 of 1000 questions checked in the full topic today/);
+  assert.doesNotMatch(empty+topic,/practice-progress-(?:centre|knot)/,'A decorative middle line remains');
   const escaped=render({total:2,correct:1,wrong:1},{label:'<b>Unsafe</b>',unit:'<script>'});
   assert.ok(!escaped.includes('<script>')&&!escaped.includes('<b>Unsafe</b>'));
 }

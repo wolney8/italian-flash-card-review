@@ -9,10 +9,12 @@ Flashcards. Reference sheets have a separate catalogue and collapsed shortcuts.
 - Each stable item counts once per browser-local calendar day.
 - The latest assessed outcome is either correct, wrong or shown.
 - Green is correct and starts on the left. Red includes wrong and shown answers
-  and starts on the right. They always fill the whole bar. Their shares are the
-  proportion of assessed answers, so six correct and two wrong gives 75% green.
-- Before an assessment, the bar starts 50/50 and explicitly says no answers have
-  been checked. Unassessed items do not add weight to either side.
+  and starts on the right. After the first assessment, they fill the whole bar.
+  Their shares are the proportion of assessed answers, so six correct and two
+  wrong gives 75% green.
+- Before an assessment, the bar is uncoloured and explicitly says no answers have
+  been checked. Unassessed items do not add weight to either side. No centre line
+  or decorative divider overlays the colours.
 - Each active round has its own bar inside the exercise. Its saved results are
   separate from the overall daily topic bar above the round and on the catalogue.
   Starting another round starts a new balance; reloading retains the current one.
@@ -37,8 +39,8 @@ separately.
   `italianPracticeProgress.v1`; the views only display today. It reads the latest
   storage before a write and publishes storage and local-day changes. A storage
   failure retains the current session in memory and does not interrupt grading.
-- `practice-progress-view.js`: shared, labelled green/red tug of war with a
-  moving divider, a centre marker, exact counts and accessible empty states.
+- `practice-progress-view.js`: shared, labelled green/red tug of war with exact
+  counts, an uncoloured empty state and a clean boundary between assessed results.
 - `practice-topic-catalogue.js`: topic routes and full-bank question identities.
 - `visual-exercise-bank.js`: original visual content and semantic tile IDs,
   plus variant-aware retry grouping. Extracted source content remains unchanged.
