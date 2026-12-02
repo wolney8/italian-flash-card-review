@@ -265,3 +265,36 @@
   .course-practice.daily-page .reference-practice-cta { padding: 12px; }
   .course-practice.daily-page .reference-verb-controls .reference-verb-picker { flex-basis: 100%; }
 }
+
+/* Choose a manageable flashcard round before leaving the catalogue. */
+.course-practice.daily-page .practice-card-round-choice {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+  width: min(100%, 200px);
+  margin: 0 4px 0 0;
+  color: var(--ink);
+  font-size: .875rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+.course-practice.daily-page .practice-card-round-choice select {
+  min-height: 44px;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 9px 34px 9px 12px;
+  border: 1px solid var(--practice-control-border, var(--line));
+  border-radius: 9px;
+  background-color: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  font-size: 1rem;
+  line-height: 1.45;
+}
+.course-practice.daily-page .practice-topic-actions:has(.practice-card-round-choice) { align-items: flex-end; }
+.course-practice.daily-page .practice-card-round-choice select:focus-visible { outline: 3px solid var(--editorial-focus, var(--green)); outline-offset: 3px; }
+@media (max-width: 420px) {
+  .course-practice.daily-page .practice-card-round-choice { width: 100%; margin-right: 0; }
+}

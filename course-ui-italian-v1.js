@@ -8,6 +8,37 @@ Study sheets|||Schede di studio
 Daily practice|||Esercizi quotidiani
 Daily Practice|||Esercizi quotidiani
 Daily Focus|||Focus quotidiano
+Verb flashcards|||Carte sui verbi
+Daily verb flashcards|||Carte quotidiane sui verbi
+Regular -ARE forms|||Forme regolari in -ARE
+Regular -ERE forms|||Forme regolari in -ERE
+Regular -IRE forms|||Forme regolari in -IRE
+Irregular present forms|||Forme irregolari al presente
+Everyday verb uses|||Usi quotidiani dei verbi
+Group|||Gruppo
+Models|||Modelli
+Present forms|||Forme al presente
+Infinitive|||Infinito
+Choose the accurate label for these forms.|||Scegli la descrizione corretta per queste forme.
+Give only the present-tense ending for this regular verb group.|||Di’ solo la desinenza del presente per questa coniugazione regolare.
+Name the conjugation group of this verb.|||Indica la coniugazione di questo verbo.
+Ask one friend informally.|||Rivolgiti a un amico in modo informale.
+Ask one friend informally. Include la before pizza.|||Rivolgiti a un amico in modo informale. Includi la prima di pizza.
+Ask one friend informally. Include today.|||Rivolgiti a un amico in modo informale. Includi l’equivalente di «today».
+Describe the weather.|||Descrivi il tempo atmosferico.
+Include the matching reflexive word.|||Includi il pronome riflessivo adatto al soggetto.
+Order in a café. Use the present tense.|||Ordina al bar. Usa il presente.
+Say only the verb form.|||Di’ solo la forma verbale.
+Speak to one man informally.|||Rivolgiti a un uomo in modo informale.
+Speak to one person informally. Use d’incanto for beautifully.|||Rivolgiti a una persona in modo informale. Usa d’incanto per «beautifully».
+Speak to one person informally. Use the short request.|||Rivolgiti a una persona in modo informale. Usa la richiesta breve.
+Speak to one woman informally.|||Rivolgiti a una donna in modo informale.
+Talk about a male nurse. Use the infinitive and the definite article.|||Parla di un infermiere. Usa l’infinito e l’articolo determinativo.
+Use the infinitive and the definite article.|||Usa l’infinito e l’articolo determinativo.
+Use the infinitive and the masculine singular adjective.|||Usa l’infinito e l’aggettivo maschile singolare.
+Use the infinitive.|||Usa l’infinito.
+Use the masculine job title cuoco.|||Usa il nome maschile della professione cuoco.
+Use the masculine noun bambino for child.|||Usa il nome maschile bambino per «child».
 Today|||Oggi
 Focus|||Focus
 Practice|||Esercizi
@@ -877,5 +908,16 @@ Jobs and workplaces|||Professioni e luoghi di lavoro
 Expressions|||Espressioni
 Laura lists exercises 1 to 4 across pages 164 and 165 without assigning each exercise to one page.|||Laura indica gli esercizi da 1 a 4 alle pagine 164 e 165 senza associare ciascun esercizio a una pagina precisa.
 `.trim().split('\n').map(line=>line.split('|||'))));
-root.ItalianUICatalogue=Object.freeze({messages:Object.freeze(messages),blocks:{}});
+// These fragments belong only to authored flashcard process copy. Keeping them
+// separate avoids translating a cue value or an English answer just because it
+// contains a short word such as “For” or “and”. Italian example spans stay intact.
+const recallMessages=Object.fromEntries(`
+Say the present-tense form of|||Di’ la forma al presente di
+Say this in Italian. Use|||Di’ questa frase in italiano. Usa
+Give this instruction in Italian. Use|||Di’ questa istruzione in italiano. Usa
+For|||Per
+and|||e
+, which two subjects use forms without|||, quali due soggetti usano forme senza
+`.trim().split('\n').map(line=>line.split('|||')));
+root.ItalianUICatalogue=Object.freeze({messages:Object.freeze(messages),recallMessages:Object.freeze(recallMessages),blocks:{}});
 })(window);

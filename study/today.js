@@ -1,4 +1,4 @@
-import {mountTodayNavigation} from './today-navigation.js?v=20261202activitynav1';
+import {mountTodayNavigation} from './today-navigation.js?v=20261202flashcards1';
 /* Today is an accessible shell around the existing Focus and Practice experiences.
  * Their individual storage keys, canonical IDs and Anki data are unchanged. */
 export function mountPractice(main, signal) {

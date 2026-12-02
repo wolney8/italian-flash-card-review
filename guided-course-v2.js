@@ -106,7 +106,12 @@
     return sessionRead(PROGRESS_KEY,{}).flashcards?.confidence||{};
   }
   function practiceRoundScope(next=state){
-    return next.lesson+'::'+next.deck+'::'+(next.practiceRetry?'retry:'+next.retryRun:next.reviewOnly?'review':'all');
+    return next.lesson+'::'+next.deck+'::'+(next.practiceRetry?'retry:'+next.retryRun:next.reviewOnly?'review':'all::'+next.roundSize);
+  }
+  function selectedPracticeRound(next=state, reset=false){
+    return window.ItalianFlashcardRounds.selectRound(cardList(next.lesson,next.deck),{
+      collection:next.lesson,deck:next.deck,size:next.roundSize,reset
+    });
   }
   function practiceRound(selected, reset=false){
     const day=window.ItalianPracticeProgress.dayKey();
@@ -179,7 +184,8 @@
       const keys=new Set(dailyCardQueue());
       return all.filter(card=>keys.has(card.key));
     }
-    if(!state.reviewOnly)return all;
+    if(!state.reviewOnly)return lesson===PRACTICE_COLLECTION?.id
+      ?window.ItalianFlashcardRounds.selectRound(all,{collection:lesson,deck,size:state.roundSize}).cards:all;
     const queue=sessionRead(PROGRESS_KEY,{}).flashcards?.reviewQueues?.[reviewQueueKey()]||[];
     const keys=new Set(queue);
     return all.filter(card=>keys.has(card.key));
@@ -225,13 +231,14 @@
   function nextDestination(){
     const sequence=topicSequence(state.lesson);
     const idx=sequence.indexOf(state.deck);
-    if(idx>=0&&idx<sequence.length-1)return {page:'card',lesson:state.lesson,deck:sequence[idx+1],index:0,finished:false,type:'topic',name:sequence[idx+1]};
+    if(idx>=0&&idx<sequence.length-1)return {page:'card',lesson:state.lesson,deck:sequence[idx+1],roundSize:state.roundSize,index:0,finished:false,type:'topic',name:sequence[idx+1]};
     const lessonIndex=LESSONS.findIndex(x=>x[0]===state.lesson);
     if(lessonIndex>=0&&lessonIndex<LESSONS.length-1)return {page:'card',lesson:LESSONS[lessonIndex+1][0],deck:'',index:0,finished:false,type:'lesson',name:LESSONS[lessonIndex+1][1]};
     return null;
   }
   function markTopicCompleted(){
     if(state.reviewOnly)return; // A targeted review is not a new full-topic completion.
+    if(state.lesson===PRACTICE_COLLECTION?.id&&activeCardList().length<cardList(state.lesson,state.deck).length)return;
     const progress=sessionRead(PROGRESS_KEY,{});
     if(!progress.flashcards)progress.flashcards={viewed:{}};
     if(!progress.flashcards.completed)progress.flashcards.completed={};
@@ -267,7 +274,7 @@
     if (practiceRoutes?.has(page)) return {page,lesson:null,deck:'',index:0,finished:false};
     const legacy = url.hash.match(/^#lesson-(L\d+)$/i)?.[1]?.toUpperCase();
     const lesson = url.searchParams.get('lesson') || legacy;
-    if (lesson && knownCollection(lesson)) return {page:'card',lesson,deck:practiceRetry?'':url.searchParams.get('topic') || '',index:Math.max(0,Number(url.searchParams.get('card') || 0)),finished:url.searchParams.get('done')==='1',reviewOnly,practiceRetry,retryRun:practiceRetry?url.searchParams.get('retryRun')||'':''};
+    if (lesson && knownCollection(lesson)) return {page:'card',lesson,deck:practiceRetry?'':url.searchParams.get('topic') || '',index:Math.max(0,Number(url.searchParams.get('card') || 0)),finished:url.searchParams.get('done')==='1',reviewOnly,practiceRetry,retryRun:practiceRetry?url.searchParams.get('retryRun')||'':'',roundSize:window.ItalianFlashcardRounds.normaliseSize(url.searchParams.get('roundSize'),window.ItalianFlashcardRounds.preferredSize())};
     if (page === 'lessons' || page === 'topics' || page === 'feedback' || page === 'course') return {page,lesson:null,deck:'',index:0,finished:false};
     if (url.searchParams.get('view') === 'study') return {page:'topics',lesson:null,deck:'',index:0,finished:false};
     if (url.searchParams.get('view') === 'flashcards') return {page:'lessons',lesson:null,deck:'',index:0,finished:false};
@@ -275,7 +282,7 @@
   }
   function urlFor(next) {
     const u = new URL(location.href);
-    for (const key of ['view','page','lesson','topic','card','done','review','activity','round','sheetReturn','tab','reference','verb','family','group','focus','retry','retryRun']) u.searchParams.delete(key);
+    for (const key of ['view','page','lesson','topic','card','done','review','activity','round','sheetReturn','tab','reference','verb','family','group','focus','retry','retryRun','roundSize']) u.searchParams.delete(key);
     u.hash = '';
     if (next.page !== 'home') u.searchParams.set('page',next.page);
     if (next.page === 'card' && next.lesson) {
@@ -283,6 +290,7 @@
       if (next.deck) u.searchParams.set('topic',next.deck);
       if (next.index) u.searchParams.set('card',String(next.index));
       if (next.finished) u.searchParams.set('done','1');
+      if(next.lesson===PRACTICE_COLLECTION?.id&&!next.practiceRetry&&!next.reviewOnly)u.searchParams.set('roundSize',String(window.ItalianFlashcardRounds.normaliseSize(next.roundSize,window.ItalianFlashcardRounds.preferredSize())));
       if(next.practiceRetry){u.searchParams.set('retry','wrong');if(next.retryRun)u.searchParams.set('retryRun',next.retryRun);}
       else if (next.reviewOnly) u.searchParams.set('review','again');
     }
@@ -294,7 +302,8 @@
       ? root?.querySelector('.guided-card-host')?.getBoundingClientRect().top
       : null;
     state = {page:next.page || 'home',lesson:next.lesson || null,deck:next.deck || '',
-      index:next.index || 0,finished:!!next.finished,reviewOnly:!!next.reviewOnly,practiceRetry:!!next.practiceRetry,retryRun:next.retryRun||''};
+      index:next.index || 0,finished:!!next.finished,reviewOnly:!!next.reviewOnly,practiceRetry:!!next.practiceRetry,retryRun:next.retryRun||'',roundSize:window.ItalianFlashcardRounds.normaliseSize(next.roundSize,window.ItalianFlashcardRounds.preferredSize())};
+    if(state.page==='card'&&state.lesson===PRACTICE_COLLECTION?.id&&(!state.reviewOnly||state.finished))sessionWrite(RESUME_KEY,{...state});
     if (push) history.pushState(null,'',urlFor(state));
     menuOpen = false;
     render();
@@ -337,8 +346,8 @@
       homeHref:'?page=home',homeRoute:true,
       segments:segments.map(s=>({
         label:s.label,
-        href:s.to?'?page='+encodeURIComponent(s.to):undefined,
-        route:s.to||undefined
+        href:s.href||(s.to?'?page='+encodeURIComponent(s.to):undefined),
+        route:s.href?undefined:s.to||undefined
       }))
     });
   }
@@ -376,13 +385,16 @@
   function feedback() {
     return `<main class="guided-main" id="guidedMain">${crumbs([{label:'Give feedback'}])}<h1 class="guided-title" tabindex="-1">Suggest a correction</h1><p class="guided-lede">Report a correction for a card, study sheet or the site.</p><section class="guided-info"><strong>Include:</strong><p>The lesson or card, the issue and your suggested correction.</p></section><div class="guided-actions"><button type="button" class="guided-primary" data-guide-general-feedback>Leave general feedback</button><a class="guided-secondary" href="?page=lessons" data-guide-to="lessons">Find a flashcard</a><a class="guided-secondary" href="study/study-sheets.html?mode=review">Browse study sheets to review</a></div></main>`;
   }
-  function practiceCardProgress(){
-    const summary=window.ItalianPracticeProgress.summary('cards:verbs',cardList(PRACTICE_COLLECTION.id).map(card=>card.key));
-    return '<section class="practice-flashcard-progress" aria-label="Today’s verb flashcard progress">'+
-      '<a class="practice-topic-back" href="'+esc(urlFor({page:'daily-practice'}))+'">All practice topics</a>'+
-      window.ItalianPracticeProgressView.render(summary,{unit:'cards',label:'Today · overall',selfAssessed:true})+
-      '<p class="practice-topic-unit">Rate your recall after revealing. Got it moves a card to green; Again and Not sure keep it in red.</p>'+
-      '<div class="practice-progress-actions">'+(summary.wrong?'<a class="practice-topic-retry" href="/?page=card&lesson=PRACTICE&retry=wrong">Redo wrong ('+summary.wrong+')</a>':'<span>No cards need another try today.</span>')+'</div></section>';
+  function flashcardFrame(content, segments, isPractice){
+    const navigation=isPractice
+      ? '<aside id="flashcard-navigation" class="today-navigation-pane" aria-label="Today Navigation"></aside>'
+      : '<aside class="today-navigation-pane"><nav class="today-navigation" aria-label="Flashcard Navigation">'+
+        '<a href="?page=lessons" data-guide-to="lessons"><span><strong>'+labelPair('Lezioni','Lessons')+'</strong></span></a>'+
+        '<a href="study/study-sheets.html?mode=learn"><span><strong>'+labelPair('Schede Di Studio','Study Sheets')+'</strong></span></a></nav></aside>';
+    return '<main class="guided-main course-practice today-page flashcard-workspace" id="guidedMain">'+crumbs(segments)+
+      '<div class="today-layout"><div class="flashcard-sidebar">'+navigation+
+      '<div id="flashcard-controls-mount"></div></div><section class="guided-card-layout" id="todayPanel">'+
+      content+'</section></div></main>';
   }
   function practiceCardRoundProgress(selected=activeCardList()){
     const round=practiceRound(selected);
@@ -401,19 +413,19 @@
       '<details class="practice-word-meaning"><summary>English meaning</summary>'+content+'</details>';
   }
   function refreshCardProgress(){
-    const panel=root?.querySelector('.practice-flashcard-progress');
-    if(panel&&state.page==='card'&&state.lesson===PRACTICE_COLLECTION?.id)panel.outerHTML=practiceCardProgress();
     const roundPanel=root?.querySelector('#practice-card-round-progress');
     if(roundPanel&&state.page==='card'&&state.lesson===PRACTICE_COLLECTION?.id)roundPanel.outerHTML=practiceCardRoundProgress();
   }
   function cardPage() {
     const lesson=state.lesson;
-    if(!ready)return '<main class="guided-main" id="guidedMain">'+
-      crumbs([{label:'Lessons',to:'lessons'},{label:'Loading'}])+
-      '<div role="status" class="guided-info">Loading flashcards…</div></main>';
+    const isPractice=lesson===PRACTICE_COLLECTION?.id;
+    const collectionCrumbs=isPractice ? [
+      {label:'Today',href:'/?page=today'},
+      {label:'Practice Topics',href:'/?page=today&tab=practice'},
+      {label:'Verb Flashcards'}
+    ] : [{label:'Lessons',to:'lessons'},{label:'Lesson '+lesson.slice(1)}];
+    if(!ready)return flashcardFrame('<p role="status">Loading flashcards…</p>',collectionCrumbs,isPractice);
     const [id]=lessonInfo(lesson);
-    const isPractice=id === PRACTICE_COLLECTION?.id;
-    const collectionCrumbs=isPractice ? [{label:'Daily Practice',to:'daily-practice'},{label:'Verb flashcards'}] : [{label:'Lessons',to:'lessons'},{label:'Lesson '+id.slice(1)}];
     const all=cardList(lesson),decks=topicSequence(lesson);
     if(state.deck&&!decks.includes(state.deck)){
       const keys=window.ITALIAN_L6?.legacyTopics?.[state.deck];
@@ -428,15 +440,20 @@
       state.index=Math.max(0,idx);
       if(!state.finished)history.replaceState(null,'',urlFor(state));
     }
+    // Starting a completed selection creates a fresh short round. Reloads and
+    // unfinished sessions retain their exact selected cards and ratings.
+    if(isPractice&&!state.reviewOnly&&!state.finished&&state.index===0){
+      const previous=sessionRead(PROGRESS_KEY,{}).flashcards?.practiceRounds?.[practiceRoundScope()];
+      if(previous?.complete){selectedPracticeRound(state,true);resetPracticeRound();}
+    }
     const selected=activeCardList(lesson,state.deck);
     const total=selected.length;
     if(state.index>=total)state.index=Math.max(0,total-1);
     const current=selected[state.index];
-    if(!current)return '<main class="guided-main" id="guidedMain">'+
-      crumbs(isPractice?collectionCrumbs:[{label:'Lessons',to:'lessons'}])+
-      (isPractice?practiceCardProgress():'')+
-      '<section class="guided-info"><p>'+(state.practiceRetry?'No verb flashcards need another try today.':'No cards to review in this selection.')+'</p>'+
-      '<button class="guided-secondary" data-guide-all-cards>Return to all cards</button></section></main>';
+    if(!current)return flashcardFrame(
+      '<section class="guided-info"><h1 class="guided-title">'+labelPair('Nessuna Carta Da Ripassare','No Cards To Review')+'</h1>'+
+      '<button class="guided-secondary" data-guide-all-cards>'+labelPair('Torna Alle Carte','Return To Cards')+'</button></section>',
+      collectionCrumbs,isPractice);
     const next=nextDestination();
     const viewed=sessionRead(PROGRESS_KEY,{}).flashcards?.viewed||{};
     const round=isPractice?practiceRound(selected):null;
@@ -445,77 +462,60 @@
     const confidenceSummary=window.ItalianLearningSession.confidenceSummary(selected,confidence);
     const {known,again,unsure=0,rated}=confidenceSummary;
     if(state.finished){
-      return '<main class="guided-main" id="guidedMain">'+
-        crumbs(collectionCrumbs)+
-        (isPractice?practiceCardProgress():'')+
-        '<section class="guided-complete editorial-complete">'+
+      return flashcardFrame('<section class="guided-complete editorial-complete">'+
         (isPractice?practiceCardRoundProgress(selected):'')+
-        '<span class="guided-big-icon" aria-hidden="true">✓</span>'+
         '<h1 class="guided-title" tabindex="-1">'+
-        (state.reviewOnly?'Targeted review finished':labelPair('Argomento completato','Topic complete'))+'</h1>'+
-        '<p>'+shown+' / '+total+' answers revealed · '+rated+' rated.</p>'+
+        labelPair(state.reviewOnly?'Ripasso Completato':isPractice?'Turno Completato':'Argomento Completato',
+          state.reviewOnly?'Review Complete':isPractice?'Round Complete':'Topic Complete')+'</h1>'+
+        '<p>'+labelPair(shown+' risposte mostrate su '+total+' · '+rated+' valutate.',shown+' / '+total+' answers revealed · '+rated+' rated.')+'</p>'+
         '<div class="guided-result-stats">'+
-        '<span><strong>'+known+'</strong> Got it</span>'+
-        '<span><strong>'+again+'</strong> Again</span><span><strong>'+unsure+'</strong> Not sure</span>'+
-        '<span><strong>'+(total-rated)+'</strong> Unrated</span></div>'+
-        '<p class="guided-muted">Revealing a card records that you saw it, not that you remembered it.</p>'+
+        '<span><strong>'+known+'</strong>'+labelPair('Lo So','Got It')+'</span>'+
+        '<span><strong>'+again+'</strong>'+labelPair('Ancora','Again')+'</span><span><strong>'+unsure+'</strong>'+labelPair('Non Sono Sicuro','Not Sure')+'</span>'+
+        '<span><strong>'+(total-rated)+'</strong>'+labelPair('Non Valutate','Unrated')+'</span></div>'+
         '<div class="guided-actions">'+
-        (again+unsure?'<button class="guided-primary" data-guide-review-again>Review '+(again+unsure)+' marked cards</button>':'')+
-        (state.reviewOnly?'<button class="guided-secondary" data-guide-all-cards>All cards</button>':'')+
-        (next?'<button class="guided-primary" data-guide-next-topic>'+labelPair(next.type==='topic'?'Prossimo argomento':'Prossima lezione',next.type==='topic'?'Next topic':'Next lesson')+' →</button>':'')+
-        (state.practiceRetry?'':'<button class="guided-secondary" data-guide-restart>'+labelPair('Ripeti','Repeat topic')+'</button>')+
-        '<button class="guided-secondary" data-guide-to="'+(isPractice?'daily-practice':'lessons')+'">'+(isPractice?'Daily Practice':labelPair('Tutte le lezioni','All lessons'))+'</button>'+
-        '</div></section></main>';
+        (again+unsure?'<button class="guided-primary" data-guide-review-again>'+labelPair('Ripassa Le Carte Segnate ('+(again+unsure)+')','Review Marked Cards ('+(again+unsure)+')')+'</button>':'')+
+        (isPractice?'<button class="guided-primary" data-guide-new-round>'+labelPair('Nuovo Turno','New Round')+'</button>':'')+
+        (next?'<button class="guided-secondary" data-guide-next-topic>'+labelPair(next.type==='topic'?'Prossimo Argomento':'Prossima Lezione',next.type==='topic'?'Next Topic':'Next Lesson')+'</button>':'')+
+        (!isPractice?'<button class="guided-secondary" data-guide-restart>'+labelPair('Ripeti','Repeat Topic')+'</button>':'')+
+        (isPractice?'<a class="guided-secondary" href="/?page=today&tab=practice">'+labelPair('Argomenti Di Esercitazione','Practice Topics')+'</a>':
+          '<button class="guided-secondary" data-guide-to="lessons">'+labelPair('Tutte Le Lezioni','All Lessons')+'</button>')+
+        '</div></section>',collectionCrumbs,isPractice);
     }
-    const isReviewed=!!viewed[current.key];
     const cardMarkup=typeof renderCard==='function'
       ?renderCard(current,state.index+1,total):'<p>Loading card template…</p>';
-    const progressLabel=state.reviewOnly?'Targeted review position':'Answers revealed';
-    const completed=state.reviewOnly?state.index+1:shown;
-    const progress=isPractice?'':window.ItalianLearningSession.progressMarkup({
-      label:progressLabel,completed,total,
-      prefix:'guided-review-progress'
+    const progress=isPractice?practiceCardRoundProgress(selected):window.ItalianLearningSession.progressMarkup({
+      label:'This round',completed:state.reviewOnly?state.index+1:shown,total,prefix:'guided-review-progress'
     });
     const last=state.index===total-1;
-    return '<main class="guided-main" id="guidedMain">'+
-      crumbs(isPractice ? collectionCrumbs : [{label:'Beginners · Semester 1',to:'course'},...collectionCrumbs])+
-      '<section class="guided-card-layout">'+
-      (isPractice?practiceCardProgress():'')+
+    const roundOptions=isPractice&&!state.reviewOnly?
+      '<div class="flashcard-size-field"><label for="guidedRoundSize">'+labelPair('Carte Per Turno','Cards Per Round')+'</label>'+
+      '<select id="guidedRoundSize" data-ui-managed-locale>'+window.ItalianFlashcardRounds.sizes.map(size=>
+        '<option value="'+size+'" '+(state.roundSize===size?'selected':'')+'>'+(size==='all'?(window.ItalianUI?.language==='it'?'Tutte':'All'):size)+'</option>').join('')+'</select></div>':'';
+    return flashcardFrame(
       '<div class="guided-card-heading"><div><p class="guided-eyebrow">'+
-      (isPractice?labelPair('Esercizi quotidiani','Daily Practice'):labelPair('Lezione '+id.slice(1),'Lesson '+id.slice(1)))+'</p>'+
-      '<h1 class="guided-title" tabindex="-1">'+esc(current.deck)+'</h1></div>'+
-      '<span class="guided-card-count">'+(state.reviewOnly?'Targeted review · ':'')+
-      labelPair('Carta '+(state.index+1)+' di '+total,'Card '+(state.index+1)+' of '+total)+
-      '</span></div>'+
-      (['L6','L7','L8'].includes(lesson)?'<a class="guided-study-lesson-link" href="study/study-sheets.html?mode=learn&browse=lesson&lesson='+lesson+'">Study this lesson in class order →</a>':'')+
-      '<div class="guided-card-options">'+
+      (isPractice?labelPair('Carte Sui Verbi','Verb Flashcards'):labelPair('Lezione '+id.slice(1),'Lesson '+id.slice(1)))+'</p>'+
+      '<h1 class="guided-title" tabindex="-1">'+esc(current.deck.replace(/^\d{2}\s+/,''))+'</h1></div>'+
+      '<span class="guided-card-count">'+labelPair('Carta '+(state.index+1)+' di '+total,'Card '+(state.index+1)+' of '+total)+'</span></div>'+
+      '<div id="flashcard-topic-tags" data-card-key="'+esc(current.key)+'"></div>'+
+      '<div class="guided-card-options"><div class="flashcard-topic-field">'+
       '<label for="guidedSubdeckSelect">'+labelPair('Argomento','Topic')+'</label>'+
       '<select id="guidedSubdeckSelect" aria-label="Choose a topic">'+(state.practiceRetry?'<option value="" selected>Today’s retry cards · all topics</option>':'')+decks.map(d=>
-        '<option value="'+esc(d)+'" '+(state.deck===d?'selected':'')+'>'+esc(d)+'</option>').join('')+
-      '</select><button type="button" class="learning-session-focus-toggle" data-guide-focus aria-pressed="'+focusActive()+'">'+
-      (focusActive()?'Exit focus':'Focus mode')+'</button></div>'+
-      (isPractice?practiceCardRoundProgress(selected):'')+
-      progress+
-      '<p class="guided-confidence-summary" aria-live="polite"'+(isPractice?' hidden':'')+'>Got it: '+known+
-      ' · Again: '+again+' · Not sure: '+unsure+' · Not rated: '+(total-rated)+'</p>'+
-      '<section class="guided-card-host" aria-label="Current flashcard">'+(isPractice?practiceCardMeaning(current):'')+'<div class="subdeck-accordion is-open"><div class="card-list">'+
-      cardMarkup+'</div></div></section>'+
+        '<option value="'+esc(d)+'" '+(state.deck===d?'selected':'')+'>'+esc(d.replace(/^\d{2}\s+/,''))+'</option>').join('')+
+      '</select></div>'+roundOptions+'</div>'+progress+
+      '<section class="guided-card-host" aria-label="Current flashcard">'+(isPractice?practiceCardMeaning(current):'')+
+      '<div class="subdeck-accordion is-open"><div class="card-list">'+cardMarkup+'</div></div></section>'+
       '<div class="guided-flashcard-actions">'+
-      '<button class="guided-primary guided-reveal" data-guide-flip>'+
-      labelPair(isReviewed?'Mostra risposta / domanda':'Mostra la risposta',
-        isReviewed?'Show answer / question':'Reveal answer')+'</button>'+
+      '<button class="guided-primary guided-reveal" data-guide-flip>'+labelPair('Mostra La Risposta','Reveal Answer')+'</button>'+
       '<div class="guided-confidence" hidden aria-label="Recall confidence">'+
-      '<p>Could you recall it without looking?</p>'+
       '<div class="guided-confidence-actions learning-session-controls">'+
       '<button type="button" class="guided-secondary" data-guide-rate="again">Again</button>'+
       '<button type="button" class="guided-secondary" data-guide-rate="unsure">Not sure</button>'+
       '<button type="button" class="guided-primary" data-guide-rate="known">Got it</button></div></div>'+
       '<div class="guided-review-navigation learning-session-controls">'+
-      '<button class="guided-secondary" data-guide-prev '+(state.index===0?'disabled':'')+'>← Previous</button>'+
-      '<button class="guided-secondary" data-guide-next>'+(last?'Finish topic':'Next card')+' →</button>'+
-      '</div>'+
-      '<button class="guided-feedback guided-card-comment" data-guide-card-feedback>'+labelPair('Commenta questa carta','Comment on this card')+'</button>'+
-      '</div></section></main>';
+      '<button class="guided-secondary" data-guide-prev '+(state.index===0?'disabled':'')+'>Previous</button>'+
+      '<button class="guided-secondary" data-guide-next>'+(last?'Finish Round':'Next')+'</button></div>'+
+      '<button class="guided-feedback guided-card-comment" data-guide-card-feedback>'+labelPair('Commenta Questa Carta','Comment On This Card')+'</button>'+
+      '</div>',collectionCrumbs,isPractice);
   }
   function currentCard() { return activeCardList()[state.index] || null; }
   function markViewed() {
@@ -527,7 +527,7 @@
     progress.flashcards.lastLesson=state.lesson;
     sessionWrite(PROGRESS_KEY,progress);
     recordPracticeRound(card);
-    if(!state.reviewOnly)sessionWrite(RESUME_KEY,{lesson:state.lesson,deck:state.deck,index:state.index});
+    if(!state.reviewOnly)sessionWrite(RESUME_KEY,{...state});
   }
   function flip() {
     const current=root.querySelector('.guided-card-host .review-card');
@@ -546,7 +546,7 @@
     const total=activeCardList().length;
     if(delta>0 && state.index>=total-1){completeTopic(false);return;}
     state.index=Math.max(0,Math.min(total-1,state.index+delta));
-    if(!state.reviewOnly)sessionWrite(RESUME_KEY,{lesson:state.lesson,deck:state.deck,index:state.index});
+    if(!state.reviewOnly)sessionWrite(RESUME_KEY,{lesson:state.lesson,deck:state.deck,index:state.index,roundSize:state.roundSize});
     navigate(state,true,true);
   }
   function feedbackLocation(preferredCard=null) {
@@ -644,6 +644,7 @@
     document.body.classList.toggle('guided-focus-active',state.page==='card'&&focusActive());
     if (practiceRoutes?.has(state.page)) {
       renderPractice();
+      window.dispatchEvent(new CustomEvent('italian-flashcard-rendered'));
       window.ItalianCourseBoot?.ready();
       return;
     }
@@ -651,6 +652,7 @@
     previousPracticeHeader='';
     document.title=defaultTitle;
     root.innerHTML=header()+ (state.page==='lessons'?lessons():state.page==='card'?cardPage():state.page==='topics'?topics():state.page==='feedback'?feedback():state.page==='course'?course():home()) + `<footer class="guided-footer">Italian for Beginners · Last updated 25 November 2026</footer>`;
+    if(state.page==='card')practiceRoutes?.mountFlashcardNavigation(root.querySelector('.flashcard-workspace'),currentCard());
     window.ItalianStudyLinks?.decorate();
     syncCardHeight();
     if(ready)window.ItalianCourseBoot?.ready();
@@ -683,7 +685,11 @@
     if(event.target.closest('[data-guide-menu]')){menuOpen=!menuOpen;renderKeepingCardFace();return;}
     if(event.target.closest('[data-guide-next]')){moveCard(1);return;}
     if(event.target.closest('[data-guide-prev]')){moveCard(-1);return;}
-    if(event.target.closest('[data-guide-restart]')){resetPracticeRound();navigate({...state,index:0,finished:false});return;}
+    if(event.target.closest('[data-guide-new-round],[data-guide-restart]')){
+      const next={...state,index:0,finished:false,reviewOnly:false,practiceRetry:false,retryRun:''};
+      if(next.lesson===PRACTICE_COLLECTION?.id){selectedPracticeRound(next,true);resetPracticeRound(next);}
+      navigate(next);return;
+    }
     if(event.target.closest('[data-guide-card-feedback]')){openFeedback(currentCard());return;}
     if(event.target.closest('[data-guide-general-feedback]')){openFeedback(null);return;}
     if(event.target.closest('[data-guide-flip]')){flip();return;}
@@ -698,7 +704,16 @@
   document.addEventListener('submit',event=>{if(event.target.id==='editorialCommentForm')submitFeedback(event);});
   document.addEventListener('keydown',event=>{if(event.key==='Escape')closeFeedback();});
   document.addEventListener('change',event=>{
+    if(event.target.id==='guidedRoundSize'){
+      const roundSize=window.ItalianFlashcardRounds.setPreferredSize(event.target.value);
+      navigate({...state,roundSize,index:0,finished:false,reviewOnly:false,practiceRetry:false,retryRun:''});
+      return;
+    }
     if(event.target.id==='guidedSubdeckSelect')navigate({...state,deck:event.target.value,index:0,finished:false,reviewOnly:false,practiceRetry:false,retryRun:''});
+  });
+  window.addEventListener('italian-interface-language-changed',()=>{
+    const all=root?.querySelector('#guidedRoundSize option[value="all"]');
+    if(all)all.textContent=window.ItalianUI?.language==='it'?'Tutte':'All';
   });
   window.addEventListener('popstate',()=>{menuOpen=false;state=stateFromUrl();render();});
   window.addEventListener('hashchange',()=>{if(location.hash.match(/^#lesson-L\d+$/i)){state=stateFromUrl();render();}});

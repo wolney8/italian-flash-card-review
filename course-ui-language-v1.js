@@ -69,6 +69,13 @@
     if(lang==='en')return s;
     const exact=authored(s);if(exact!==undefined)return exact;
     const prose=authoredBlock(s);if(prose!==undefined)return blockText(prose);
+    // Whole-text callers use the same authored task wording as the mixed HTML
+    // flashcard renderer. Keep the variable verb and the -isc- example unchanged.
+    let recall;
+    if((recall=s.match(/^Say the present-tense form of ([a-zàèéìòù’'-]+)\.$/i)))return 'Di’ la forma al presente di '+recall[1]+'.';
+    if((recall=s.match(/^Say this in Italian\. Use ([a-zàèéìòù’'-]+)\.$/i)))return 'Di’ questa frase in italiano. Usa '+recall[1]+'.';
+    if((recall=s.match(/^Give this instruction in Italian\. Use ([a-zàèéìòù’'-]+)\.$/i)))return 'Di’ questa istruzione in italiano. Usa '+recall[1]+'.';
+    if(s==='For finire and capire, which two subjects use forms without -isc-?')return 'Per finire e capire, quali due soggetti usano forme senza -isc-?';
     if(s==='Explanation')return 'Spiegazione';
     if(s==='Quick round completed')return 'Giro rapido completato';
     if(s==='Back to lesson')return 'Torna alla lezione';
@@ -159,12 +166,19 @@
     if(!parent||parent.closest('[data-ui-block]')||authoredItalian(parent))return;
     const protectedPrompt=parent.closest('.question-heading');
     const exactPrompt=protectedPrompt&&safePrompts.has(norm(nodeState.get(node)?.source||node.data))&&!parent.closest('b,strong,.question-heading [lang=it],.l6-gloss');
-    if(parent.closest(PROTECTED)&&!exactPrompt)return;
+    const protection=parent.closest(PROTECTED);
+    // A recall exercise protects its cue values and answer targets as a whole.
+    // Only its instruction, clue and cue *labels* are interface copy. Never
+    // lift protection from the Italian examples or required English cue values.
+    const recallCopy=!!parent.closest('.recall-exercise')&&!!parent.closest('.instruction,.clue,.recall-cue-label')&&
+      (!protection||protection.matches('.recall-exercise[data-ui-no-translate],.focus'))&&
+      !parent.closest('[data-ui-managed-locale],[translate="no"]');
+    if(protection&&!exactPrompt&&!recallCopy)return;
     // Translate authored prose as well as controls. Learning targets use explicit protection.
     const old=nodeState.get(node);
     const source=old&&node.data===old.output?old.source:node.data;
     const raw=norm(source);if(!raw)return;
-    const converted=translate(raw);
+    const converted=recallCopy&&locale==='it'?(lookup(raw,[C.recallMessages])??translate(raw)):translate(raw);
     const output=converted===raw?source:source.replace(/\S[\s\S]*\S|\S/,converted);
     nodeState.set(node,{source,output});
     if(node.data!==output)node.data=output;

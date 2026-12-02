@@ -10,6 +10,7 @@ import {referenceSheets, referenceFor, referenceHref, renderReference, renderQui
 import './practice-progress.js?v=20261201topics1';
 import './practice-progress-view.js?v=20261201topics1';
 import './practice-round-mix.js?v=20261202practicequality1';
+import './flashcard-rounds.js?v=20261202flashcards1';
 import {dailyPracticeTopics, dailyPracticeExercises, dailyTopicHref, practiceTopicsHref, practiceCatalogue} from './practice-topic-catalogue.js?v=20261202practicequality1';
 import {grammarHTML} from './grammar-reference-format.js?v=20261129stable1';
 import {bindInBuilder} from './grammar-in-builder.js?v=20261129stable1';
@@ -305,7 +306,7 @@ export function mountPractice(main, signal) {
           '<article class="practice-topic-card" data-practice-topic="'+topic.id+'"><header class="practice-topic-heading"><div class="practice-topic-title-row"><h4 class="practice-topic-title">'+esc(topic.title)+'</h4>'+renderSemesterLabel(topic.id)+'</div>'+
           renderTopicTags(topic.id,{showSemester:false})+'</header><div data-topic-progress></div>'+
           (topic.selfAssessed ? '<p class="practice-topic-unit">Self-rated recall. Revealing a card alone does not count as correct.</p>' : '')+
-          '<div class="practice-topic-actions"><a class="button primary" data-topic-start'+(topic.dailyId?' data-daily-practice':'')+' href="'+esc(topic.href)+'">Start</a>'+
+          '<div class="practice-topic-actions">'+(topic.selfAssessed ? '<label class="practice-card-round-choice" data-ui-managed-locale><span data-card-round-label>Cards Per Round</span><select data-card-round-size>'+window.ItalianFlashcardRounds.sizes.map(size=>'<option value="'+size+'">'+size+'</option>').join('')+'</select></label>' : '')+'<a class="button primary" data-topic-start'+(topic.dailyId?' data-daily-practice':'')+' href="'+esc(topic.href)+'">Start</a>'+
           '<a class="button secondary" data-topic-retry'+(topic.dailyId?' data-daily-practice':'')+' href="'+esc(topic.retryHref)+'" hidden>Redo wrong answers</a></div></article>'
         ).join('')+'</div></section>').join('');
     }
@@ -322,8 +323,31 @@ export function mountPractice(main, signal) {
       retry.textContent = 'Redo wrong ('+(summary?.wrong || 0)+')';
       retry.setAttribute('aria-label','Redo '+(summary?.wrong || 0)+' '+(summary?.wrong===1?'answer':'answers')+' in '+topic.title);
     }
+    refreshCardRoundChoices();
     applyCatalogueFilters();
   }
+
+  function refreshCardRoundChoices() {
+    const rounds=window.ItalianFlashcardRounds;
+    const italian=window.ItalianUI?.language==='it';
+    for(const select of main.querySelectorAll('[data-card-round-size]')) {
+      const card=select.closest('[data-practice-topic]');
+      card.querySelector('[data-card-round-label]').textContent=italian?'Carte Per Turno':'Cards Per Round';
+      select.closest('label').lang=italian?'it':'en';
+      for(const option of select.options)option.textContent=option.value==='all'?(italian?'Tutte Le Carte':'All Cards'):option.value+' '+(italian?'Carte':'Cards');
+      select.value=String(rounds.preferredSize());
+      const start=card.querySelector('[data-topic-start]');
+      const url=new URL(start.getAttribute('href'),location.href);
+      url.searchParams.set('roundSize',select.value);
+      start.setAttribute('href',url.pathname+url.search+url.hash);
+    }
+  }
+
+  main.addEventListener('change',event=>{
+    if(!event.target.matches('[data-card-round-size]'))return;
+    window.ItalianFlashcardRounds.setPreferredSize(event.target.value);
+    refreshCardRoundChoices();
+  },{signal});
 
   function setView(view) {
     activeView = view;
@@ -541,6 +565,7 @@ export function mountPractice(main, signal) {
   }
   progress.subscribe(refreshProgress,{signal});
   window.addEventListener('italian-interface-language-changed',()=>{
+    refreshCardRoundChoices();
     for(const node of main.querySelectorAll('[data-practice-source]')){
       node.innerHTML=language.formatExplanation(window.ItalianPracticeContentLocale.translate(node.dataset.practiceSource,window.ItalianUI?.language || 'en'),verbs.find(verb=>verb.name===node.dataset.practiceVerb));
       node.lang=window.ItalianUI?.language || 'en';

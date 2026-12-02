@@ -69,7 +69,7 @@
   }
   async function template(page) {
     if (!templates.has(page)) {
-      const revision=['today','daily-practice','visual-exercises','jobs-in-photos'].includes(page)?'?v=20261202practicequality1':'';
+      const revision=['today','daily-practice','visual-exercises','jobs-in-photos'].includes(page)?'?v=20261202flashcards1':'';
       const response=await fetch(new URL('study/'+page+'.html'+revision,base));
       if (!response.ok) throw Error('Could not load practice page');
       const doc=new DOMParser().parseFromString(await response.text(),'text/html');
@@ -86,12 +86,12 @@
     const {signal}=controller;
     host.setAttribute('aria-busy','true');
     try {
-      const revision=['today','daily-practice','visual-exercises','jobs-in-photos'].includes(page)?'20261202practicequality1':'20261129phonetics1';
+      const revision=['today','daily-practice','visual-exercises','jobs-in-photos'].includes(page)?'20261202flashcards1':'20261129phonetics1';
       const activity=['visual-exercises','jobs-in-photos'].includes(page);
       const [main,module,shell,navigation]=await Promise.all([
         template(page),import(new URL('study/'+page+'.js?v='+revision,base).href),
         activity?template('today'):null,
-        activity?import(new URL('study/today-navigation.js?v=20261202activitynav1',base).href):null
+        activity?import(new URL('study/today-navigation.js?v=20261202flashcards1',base).href):null
       ]);
       if (signal.aborted || !host.isConnected) return;
       returnLink(main);
@@ -125,5 +125,45 @@
       host.replaceChildren(message,retry);
     }
   }
-  window.ItalianPracticeRoutes={has:page=>pages.has(page),title:page=>pages.get(page),mount,unmount};
+  async function mountFlashcardNavigation(main,card) {
+    if(!main)return;
+    controller=new AbortController();
+    const {signal}=controller;
+    try {
+      const [shell,navigation,tags]=await Promise.all([
+        template('today'),
+        import(new URL('study/today-navigation.js?v=20261202flashcards1',base).href),
+        import(new URL('study/question-topic-tags.js?v=20261202filters1',base).href)
+      ]);
+      if(signal.aborted||!main.isConnected)return;
+      const slot=main.querySelector('#flashcard-navigation');
+      if(slot){
+        slot.replaceChildren(...shell.querySelector('.today-navigation-pane').childNodes);
+        navigation.mountTodayNavigation(main,signal);
+      }
+      const tagSlot=main.querySelector('#flashcard-topic-tags');
+      if(tagSlot&&card&&tagSlot.dataset.cardKey===card.key){
+        const front=new DOMParser().parseFromString(window.ItalianCardFront?.render(card)||card.prompt||'','text/html');
+        const authored=window.ItalianLesson8CardTasks?.get(card.key)||window.ItalianEarlyCardTasks?.get(card);
+        const question={
+          task:authored?.task||front.querySelector('.instruction')?.textContent||'',
+          stimulus:authored?.stimulus||[...front.querySelectorAll('.recall-cue')].map(cue=>({
+            label:cue.querySelector('.recall-cue-label')?.textContent||'',
+            text:[...cue.children].find(el=>!el.classList.contains('recall-cue-label'))?.textContent||'',
+            lang:[...cue.children].find(el=>!el.classList.contains('recall-cue-label'))?.lang||'en'
+          }))
+        };
+        const topicId=window.ItalianDailyFocusContent?.topicForCard(card,question.task)||(/verb|forms|patterns/i.test(card.deck)?'verbs':'conversation');
+        tagSlot.innerHTML=tags.renderQuestionTags(question,{topicId})||tags.renderQuestionTags({task:'',conceptTags:[topicId==='verbs'?'verb':'conversation']});
+      }
+      window.ItalianUI?.refresh();
+    } catch(error) {
+      if(!signal.aborted&&main.isConnected){
+        const slot=main.querySelector('#flashcard-navigation');
+        if(slot)slot.innerHTML='<nav class="today-navigation"><a href="/?page=today&tab=practice" aria-current="page">Practice Topics</a><a href="/?page=today&tab=practice&reference=all">Reference Sheets</a></nav>';
+        console.error('Could not load flashcard navigation',error);
+      }
+    }
+  }
+  window.ItalianPracticeRoutes={has:page=>pages.has(page),title:page=>pages.get(page),mount,mountFlashcardNavigation,unmount};
 })();

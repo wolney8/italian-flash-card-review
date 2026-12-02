@@ -9,7 +9,8 @@ export function mountTodayNavigation(main, signal) {
   main.querySelector('#today-tag-key').innerHTML=renderTagKey();
   function paint() {
     const url=new URL(location.href);
-    const separateActivity=['visual-exercises','jobs-in-photos'].includes(url.searchParams.get('page'));
+    const separateActivity=['visual-exercises','jobs-in-photos'].includes(url.searchParams.get('page'))||
+      (url.searchParams.get('page')==='card'&&url.searchParams.get('lesson')==='PRACTICE');
     const route=separateActivity?'topics':url.searchParams.get('tab')==='practice'
       ?url.searchParams.has('reference')?'references':'topics':'focus';
     for(const link of links) {

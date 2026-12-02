@@ -1,0 +1,280 @@
+/* Shared web presentation adapted from the 28 November Anki formatting repair.
+   Only guided card content is styled here. Routes, controls, fields and the
+   two-sided flip mechanism remain owned by their existing components. */
+
+body.guided-enabled .guided-card-host {
+  width:100%; max-width:none; min-width:0; margin:0; text-align:left;
+}
+body.guided-enabled .guided-card-host :is(.subdeck-accordion,.card-list) {
+  width:100%; max-width:none; min-width:0; margin:0; padding:0;
+  border:0; background:transparent;
+}
+body.guided-enabled .guided-card-host .review-card {
+  /* Legacy review cards have local teal tokens; the shared page owns the theme. */
+  --paper:inherit; --paper2:inherit; --line:inherit; --muted:inherit;
+  --green:inherit; --recall:inherit; --answer:inherit;
+  --card-ending:var(--verb-added-colour,#8b4d15);
+  box-sizing:border-box; width:100%; max-width:none; min-width:0;
+  margin:0; padding:0; border:1px solid var(--line); border-radius:1.125rem;
+  background:var(--paper); color:var(--ink); box-shadow:none;
+  font:1.0625rem/1.55 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  text-align:left; overflow-wrap:anywhere;
+}
+body.guided-enabled:is(.nightMode,.night_mode) .guided-card-host .review-card {
+  --card-ending:var(--verb-added-colour,#f0c58b);
+}
+body.guided-enabled .guided-card-host .review-card *,
+body.guided-enabled .guided-card-host .review-card *::before,
+body.guided-enabled .guided-card-host .review-card *::after { box-sizing:border-box; }
+body.guided-enabled .guided-card-host .review-card :is(img,svg,video) {
+  max-width:100%; height:auto;
+}
+body.guided-enabled .guided-card-host .review-card .flip-shell {
+  width:100%; max-width:none; min-width:0; border-radius:inherit;
+}
+body.guided-enabled .guided-card-host .review-card .card-face {
+  width:100%; max-width:none; min-width:0; margin:0; padding:1.5rem 1.75rem;
+  border:0; border-radius:inherit; background:var(--paper); text-align:left;
+}
+/* The heading/tags and Reveal/Show Question control already identify the side. */
+body.guided-enabled .guided-card-host .card-face > :is(.side-label,.deck-label) { display:none; }
+body.guided-enabled .guided-card-host .review-card :is(.front-body,.answer-body) {
+  width:100%; max-width:none; min-width:0; margin:0; padding:0;
+  border:0; border-radius:0; background:transparent; text-align:left;
+}
+body.guided-enabled .guided-card-host .review-card p { margin:0 0 .8em; }
+body.guided-enabled .guided-card-host .review-card p:last-child { margin-bottom:0; }
+
+/* Compact neutral topic header. Genuine illustrations and choices remain. */
+body.guided-enabled .guided-card-host .review-card .topic-panel {
+  width:100%; max-width:none; min-width:0; margin:0 0 1.375rem;
+  padding:.875rem 1rem; border:1px solid var(--line); border-radius:.75rem;
+  background:var(--paper2); color:var(--ink); text-align:left;
+}
+body.guided-enabled .guided-card-host .review-card .topic-panel:empty { display:none; }
+body.guided-enabled .guided-card-host .review-card .panel-head {
+  display:flex; align-items:center; justify-content:flex-start;
+  gap:.75rem; min-width:0; margin:0;
+}
+body.guided-enabled .guided-card-host .review-card .panel-copy { flex:1 1 auto; min-width:0; }
+body.guided-enabled .guided-card-host .review-card .panel-badge {
+  display:flex; align-items:center; justify-content:center; flex:0 0 auto;
+  width:auto; height:2.625rem; min-width:2.625rem; max-width:100%; padding:.1875rem .625rem;
+  border:1px solid var(--line); border-radius:999px; background:var(--paper); color:var(--ink);
+  font:600 .875rem/1.1 system-ui,-apple-system,sans-serif;
+  white-space:nowrap; overflow-wrap:normal; word-break:normal; text-align:center;
+}
+body.guided-enabled .guided-card-host .review-card .panel-title {
+  margin:0; color:var(--ink); font:500 1.375rem/1.25 Georgia,"Times New Roman",serif;
+}
+body.guided-enabled .guided-card-host .review-card .panel-subtitle {
+  margin-top:.25rem; color:var(--muted); font-size:.875rem; font-weight:400; line-height:1.45;
+}
+body.guided-enabled .guided-card-host .review-card :is(.panel-title,.panel-badge) .gram {
+  color:inherit!important; border-bottom:0!important;
+}
+body.guided-enabled .guided-card-host .review-card .choice-row {
+  display:flex; flex-wrap:wrap; align-items:stretch; justify-content:center;
+  gap:.5rem; width:100%; margin:.875rem 0 0; padding:0;
+}
+body.guided-enabled .guided-card-host .review-card .choice-chip {
+  display:flex; align-items:center; justify-content:center; flex:0 1 auto;
+  min-width:4rem; min-height:2.375rem; max-width:100%; margin:0; padding:.375rem .75rem;
+  border:1px solid var(--line); border-radius:.5rem; box-shadow:none;
+  background:var(--paper); color:var(--ink); font-size:1.0625rem; font-weight:600; line-height:1.35;
+  text-align:center;
+}
+body.guided-enabled .guided-card-host .review-card .answer-side .choice-row { display:none; }
+
+/* Instruction, labelled cue, then optional clue. The newer classes and the
+   older inline cue markup deliberately share the same spacing contract. */
+body.guided-enabled .guided-card-host .review-card .recall-exercise {
+  width:100%; max-width:none; margin:0; text-align:left;
+}
+body.guided-enabled .guided-card-host .review-card :is(.ask,.front-body) {
+  color:var(--ink); font-size:1.25rem; line-height:1.5; font-weight:400;
+}
+body.guided-enabled .guided-card-host .review-card .instruction,
+body.guided-enabled .guided-card-host .review-card .front-body > span[style]:first-child {
+  display:block; margin:0 0 1rem; color:var(--ink); font-size:1.25rem;
+  font-weight:600; font-style:normal; line-height:1.5;
+}
+body.guided-enabled .guided-card-host .review-card .focus {
+  margin:.875rem 0 1.125rem; color:var(--ink);
+  font:500 1.8125rem/1.4 Georgia,"Times New Roman",serif;
+}
+body.guided-enabled .guided-card-host .review-card .recall-cues {
+  margin:0; padding:0; border:0; font:inherit;
+}
+body.guided-enabled .guided-card-host .review-card .recall-cue,
+body.guided-enabled .guided-card-host .review-card .front-body > span[style] + span[style],
+body.guided-enabled .guided-card-host .review-card .focus > span[style] {
+  display:block; margin:.875rem 0!important; padding:0 0 0 .8125rem;
+  border-left:2px solid var(--line); font-size:1.5rem; font-weight:400; line-height:1.4;
+}
+body.guided-enabled .guided-card-host .review-card .recall-cue-label,
+body.guided-enabled .guided-card-host .review-card .front-body > span[style] > span[style*="font-size"],
+body.guided-enabled .guided-card-host .review-card .focus > span[style] > span[style*="font-size"] {
+  display:block; margin:0 0 .25rem; color:var(--muted);
+  font-size:.875rem!important; font-weight:600!important; font-style:normal; line-height:1.5;
+}
+body.guided-enabled .guided-card-host .review-card .recall-cue > :is([lang|="en"],[lang|="it"]):not(.recall-cue-label) {
+  font-size:inherit; font-weight:400;
+}
+body.guided-enabled .guided-card-host .review-card :is(.clue,.review-instruction) {
+  margin:1.125rem 0 0; color:var(--muted); font-size:.9375rem;
+  font-weight:400; font-style:normal; line-height:1.5;
+}
+body.guided-enabled .guided-card-host .review-card .review-instruction {
+  padding:1rem 0 0; border-top:1px solid var(--line);
+}
+
+/* Preserve language and grammar meaning, including neutral conceptual answers. */
+body.guided-enabled .guided-card-host .review-card .learning-it:not(.gram),
+body.guided-enabled .guided-card-host .review-card [lang|="it"]:not(.gram):not(.verb-stem):not(.verb-ending):not(.verb-infix):not(.recall-cue-label):not(.instruction):not(.editorial-label-main):not(.editorial-label-sub):not([data-ui-translated]):not([data-ui-block]) {
+  color:var(--green); font-style:italic;
+}
+body.guided-enabled .guided-card-host .review-card :is(.learning-gloss,.natural),
+body.guided-enabled .guided-card-host .review-card .recall-cue > [lang|="en"]:not(.recall-cue-label),
+body.guided-enabled .guided-card-host .review-card .front-body > span[style] + span[style] > [lang|="en"]:last-child:not([style*="font-size"]),
+body.guided-enabled .guided-card-host .review-card .focus > span[style] > [lang|="en"]:last-child:not([style*="font-size"]) {
+  color:var(--accent); font-style:italic;
+}
+body.guided-enabled .guided-card-host .review-card :is(.recall-cue-label,.instruction,.label,.answer-label) {
+  font-style:normal;
+}
+body.guided-enabled .guided-card-host .review-card .answer-body > .italian {
+  margin:0 0 1rem; color:var(--ink); font:500 2.125rem/1.35 Georgia,"Times New Roman",serif;
+  overflow-wrap:anywhere; text-align:left;
+}
+/* Legacy unlabelled answers have pronunciation only when they are spoken Italian. */
+body.guided-enabled .guided-card-host .review-card .answer-body > .italian[lang|="it"],
+body.guided-enabled .guided-card-host .review-card .answer-body > .italian:not([lang]):has(+ .phon) {
+  color:var(--green); font-style:italic;
+}
+body.guided-enabled .guided-card-host .review-card .answer-body > .italian[lang|="en"] {
+  color:var(--ink); font-family:inherit; font-size:1.5rem; font-style:normal; line-height:1.5;
+}
+body.guided-enabled .guided-card-host .review-card :is(.answer-label,.label,.field-heading) {
+  margin:0 0 .4375rem; color:var(--muted); font-size:.875rem; font-weight:650;
+  line-height:1.5; letter-spacing:.025em; text-transform:none;
+}
+body.guided-enabled .guided-card-host .review-card :is(.section,.literal,.usage,.pattern) {
+  font-size:1.0625rem; line-height:1.55; text-align:left; overflow-wrap:anywhere;
+}
+body.guided-enabled .guided-card-host .review-card .section {
+  margin:1.375rem 0 0; padding-top:1.0625rem; border-top:1px solid var(--line);
+}
+body.guided-enabled .guided-card-host .review-card .natural {
+  font-size:1.375rem; font-weight:400; line-height:1.5;
+}
+body.guided-enabled .guided-card-host .review-card .phon {
+  margin:.625rem 0 1.25rem; color:var(--muted); font-size:1.0625rem; font-weight:400; line-height:1.6;
+}
+body.guided-enabled .guided-card-host .review-card .pronunciation-compact { margin:0; }
+body.guided-enabled .guided-card-host .review-card .pron-guide-line {
+  margin:0; font-size:1.0625rem; line-height:1.55;
+}
+body.guided-enabled .guided-card-host .review-card :is(.pron-ipa-line,.ipa) {
+  color:var(--muted); font:.9375rem/1.55 Arial,sans-serif;
+}
+body.guided-enabled .guided-card-host .review-card .mini-phon {
+  font-size:.9375rem; line-height:1.5;
+}
+body.guided-enabled .guided-card-host .review-card hr {
+  margin:1.25rem 0; border:0; border-top:1px solid var(--line);
+}
+body.guided-enabled .guided-card-host .review-card details {
+  margin:1.25rem 0 0; color:var(--muted); font-size:.9375rem; line-height:1.6;
+}
+body.guided-enabled .guided-card-host .review-card summary {
+  font-size:.9375rem; font-weight:600;
+}
+body.guided-enabled .guided-card-host .review-card details > :is(.inside,p) { margin-top:.625rem; }
+body.guided-enabled .guided-card-host .review-card :is(details,details *,a) {
+  overflow-wrap:anywhere; word-break:normal;
+}
+body.guided-enabled .guided-card-host .review-card a { color:var(--accent); }
+body.guided-enabled .guided-card-host .review-card .tiny { color:var(--muted); font-size:.875rem; }
+
+/* All reference persons remain present. Keep tables and word tiles within
+   the same readable card width, including at narrow mobile review sizes. */
+body.guided-enabled .guided-card-host .review-card table {
+  width:100%; max-width:100%; margin:.75rem 0; border-collapse:collapse; table-layout:fixed;
+  font-size:1rem; line-height:1.5; text-align:left;
+}
+body.guided-enabled .guided-card-host .review-card :is(th,td) {
+  padding:.5rem .4375rem; border-bottom:1px solid var(--line); vertical-align:top;
+  overflow-wrap:anywhere;
+}
+body.guided-enabled .guided-card-host .review-card th { color:var(--ink); font-weight:600; }
+body.guided-enabled .guided-card-host .review-card :is(.l6-table-scroll,.matrix-wrap) {
+  max-width:100%; overflow-x:auto;
+}
+body.guided-enabled .guided-card-host .review-card .l7-form-list { margin:.75rem 0; }
+body.guided-enabled .guided-card-host .review-card .l7-form-row {
+  display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+  gap:.375rem .75rem; align-items:baseline; padding:.5rem 0; border-bottom:1px solid var(--line);
+  font-size:1.0625rem; line-height:1.5;
+}
+body.guided-enabled .guided-card-host .review-card .l7-form-row:has(> :nth-child(3)) {
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.2fr);
+}
+body.guided-enabled .guided-card-host .review-card .l7-form-row > * { min-width:0; overflow-wrap:anywhere; }
+/* Earlier literal-layout scripts use !important; scoped overrides restore
+   the same equal-column tiles used in the repaired Anki presentation. */
+body.guided-enabled .guided-card-host .review-card .tiles,
+body.guided-enabled .guided-card-host .review-card .literal > .tiles {
+  display:grid!important; grid-template-columns:repeat(auto-fit,minmax(min(100%,9.375rem),1fr))!important;
+  grid-auto-rows:1fr!important; align-items:stretch!important; justify-content:start; gap:.625rem!important;
+}
+body.guided-enabled .guided-card-host .review-card .word-tile,
+body.guided-enabled .guided-card-host .review-card .literal > .tiles > .word-tile {
+  display:flex!important; flex-direction:column!important; justify-content:flex-start!important;
+  width:100%!important; min-width:0!important; max-width:none!important;
+  height:100%!important; min-height:0!important; margin:0!important; padding:.75rem!important;
+  border:1px solid var(--line); border-radius:.5625rem; background:var(--paper2);
+}
+body.guided-enabled .guided-card-host .review-card .word-tile > span { font-size:1.125rem; line-height:1.45; }
+body.guided-enabled .guided-card-host .review-card .word-tile small {
+  margin-top:.375rem!important; padding-top:0!important;
+  color:var(--muted); font-size:.875rem; line-height:1.45;
+}
+body.guided-enabled .guided-card-host .review-card .l7-word-tiles { gap:.5rem; }
+body.guided-enabled .guided-card-host .review-card .l7-word-tile {
+  padding:.625rem; background:var(--paper2); border:1px solid var(--line);
+}
+body.guided-enabled .guided-card-host .review-card .l7-word-tile small { color:var(--muted); }
+body.guided-enabled .guided-card-host .review-card .forms-section { margin-top:1.25rem; }
+body.guided-enabled .guided-card-host .review-card :is(.forms-section h3,.form-intro) {
+  font-size:1.125rem; line-height:1.45;
+}
+body.guided-enabled .guided-card-host .review-card :is(.reference-note,.key-rule,.verb-form-legend) {
+  font-size:.9375rem; line-height:1.5;
+}
+body.guided-enabled .guided-card-host .review-card .verb-stem { color:var(--green); }
+body.guided-enabled .guided-card-host .review-card :is(.verb-ending,.verb-infix) {
+  color:var(--card-ending); font-weight:700;
+}
+
+@media(max-width:600px) {
+  body.guided-enabled .guided-card-host .review-card { border-radius:.875rem; }
+  body.guided-enabled .guided-card-host .review-card .card-face { padding:1.25rem 1.0625rem; }
+  body.guided-enabled .guided-card-host .review-card .topic-panel { padding:.75rem; margin-bottom:1.25rem; }
+  body.guided-enabled .guided-card-host .review-card .panel-head { gap:.625rem; }
+  body.guided-enabled .guided-card-host .review-card .panel-title { font-size:1.25rem; }
+  body.guided-enabled .guided-card-host .review-card .choice-chip { min-width:3.5625rem; padding:.375rem .625rem; font-size:1rem; }
+  body.guided-enabled .guided-card-host .review-card .answer-body > .italian { font-size:1.875rem; }
+  body.guided-enabled .guided-card-host .review-card .answer-body > .italian[lang|="en"] { font-size:1.375rem; }
+  body.guided-enabled .guided-card-host .review-card .focus { font-size:1.6875rem; }
+  body.guided-enabled .guided-card-host .review-card .recall-cue,
+  body.guided-enabled .guided-card-host .review-card .front-body > span[style] + span[style],
+  body.guided-enabled .guided-card-host .review-card .focus > span[style] { font-size:1.4375rem; }
+  body.guided-enabled .guided-card-host .review-card .l7-form-row,
+  body.guided-enabled .guided-card-host .review-card .l7-form-row:has(> :nth-child(3)) {
+    grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+  }
+  body.guided-enabled .guided-card-host .review-card .l7-form-row > :nth-child(3) { grid-column:1/-1; font-size:1rem; }
+  body.guided-enabled .guided-card-host .review-card .natural { font-size:1.3125rem; }
+  body.guided-enabled .guided-card-host .review-card :is(th,td) { padding:.4375rem .3125rem; }
+}

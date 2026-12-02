@@ -4,6 +4,8 @@ function valid(path){try{const u=new URL(path,location.href);return u.origin===l
 const pair=(en,it)=>root.ItalianUI?.pair(en,it)||en;
 function decorate(){const host=document.getElementById('guidedMain');if(!host||host.querySelector('.study-flash-return'))return;
  const card=host.querySelector('.review-card');if(!card)return;
+ // Practice flashcards already have the shared Today pane and breadcrumbs.
+ if(card.dataset.lesson==='PRACTICE')return;
  const params=new URLSearchParams(location.search),back=valid(params.get('studyReturn')||'');
  const topic=root.ItalianLibraryMap?.topics.find(t=>t.flashcards.lesson===card.dataset.lesson&&t.flashcards.deck===card.dataset.deck);
  const container=document.createElement('div');container.className='study-flash-return';

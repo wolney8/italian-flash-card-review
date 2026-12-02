@@ -275,7 +275,7 @@ document.addEventListener('change',e=>{if(e.target.matches('[data-flow-shortcuts
 document.addEventListener('input',e=>{const q=e.target.closest('.quiz-question');if(q){pause();delete q.dataset.flowChecked;queueMicrotask(refreshStudy);}});
 const flash=()=>root.ItalianFlashcards;
 let flashScope='',repeatState=null;
-function flashKey(){const s=flash()?.getState();return 'italianFlashPracticeV2:'+s?.lesson+':'+s?.deck+':'+(s?.practiceRetry?'daily-retry:'+s.retryRun:s?.reviewOnly?'review':'all');}
+function flashKey(){const s=flash()?.getState();return 'italianFlashPracticeV2:'+s?.lesson+':'+s?.deck+':'+(s?.practiceRetry?'daily-retry:'+s.retryRun:s?.reviewOnly?'review':'all'+(s?.lesson==='PRACTICE'?':'+s.roundSize:''));}
 function currentKey(){return flash()?.currentCard()?.key;}
 function schedule(){const a=flash(),s=a?.getState();if(!s||s.page!=='card'||s.finished)return null;const key=flashKey();if(flashScope!==key){flashScope=key;repeatState=get(key,{seen:[],pending:[],tick:0,history:[]});}
  // A new PRACTICE round must also get a fresh recall queue. Its saved identity
@@ -296,15 +296,31 @@ root.ItalianFlashFlow={graded:grade,next:nextFlash,getSchedule:()=>repeatState};
 function mountFlash(){const a=flash(),s=a?.getState();if(!s)return;const on=s.page==='card'&&!s.finished;document.body.classList.toggle('flow-flashcards',on);
  if(!on){if(dock?.classList.contains('guided-flashcard-actions'))setDock(null);return;}
  schedule();const actions=$('.guided-flashcard-actions');if(!actions)return;
- actions.classList.add('flow-flash-rail');if(innerWidth<900)setDock(actions);
- if(!actions.querySelector('[data-flow-flash-help]')){
-  const help=document.createElement('details');help.dataset.flowFlashHelp='';help.className='flow-flash-help';help.innerHTML='<summary></summary><p data-ui-no-translate></p>';help.append(shortcutOption());actions.append(help);
-  const focus=button('data-flow-focus','Focus mode','Modalità concentrazione');const quit=button('data-flow-flash-quit','Quit and save','Esci e salva');actions.append(focus,quit);
+ actions.classList.add('flow-flash-rail');
+ // Move the single action group instead of cloning controls or changing their
+ // event handlers. Desktop study keeps it below navigation; small screens and
+ // focus mode keep it with the card, using a compact bottom dock on mobile.
+ const mobile=innerWidth<900,focused=document.body.classList.contains('guided-focus-active');
+ const side=$('#flashcard-controls-mount'),cardLayout=$('.guided-card-layout');
+ const destination=!mobile&&!focused&&side?side:cardLayout;
+ if(destination&&actions.parentElement!==destination)destination.append(actions);
+ actions.classList.toggle('flow-flash-sidebar',!!side&&destination===side);
+ if(mobile)setDock(actions);else if(dock?.classList.contains('guided-flashcard-actions'))setDock(null);
+ if(!actions.querySelector('[data-flow-flash-options]')){
+  const utilities=document.createElement('div');utilities.className='flow-flash-tools';
+  const focus=button('data-flow-focus','Focus Mode','Modalità Concentrazione');
+  const options=document.createElement('details');options.dataset.flowFlashOptions='';options.className='flow-flash-options';options.innerHTML='<summary></summary><div class="flow-flash-options-body"></div>';
+  const body=options.querySelector('.flow-flash-options-body');
+  body.append(button('data-flow-flash-quit','Quit And Save','Esci E Salva'));
+  const comment=actions.querySelector('.guided-card-comment');if(comment)body.append(comment);
+  const help=document.createElement('details');help.dataset.flowFlashHelp='';help.className='flow-flash-help';help.innerHTML='<summary></summary><p data-ui-no-translate></p>';help.append(shortcutOption());body.append(help);
+  utilities.append(focus,options);actions.append(utilities);
  }
- label(actions.querySelector('[data-guide-rate=again]'),'1 · Again','1 · Ancora');label(actions.querySelector('[data-guide-rate=unsure]'),'2 · Not sure','2 · Non sono sicuro');label(actions.querySelector('[data-guide-rate=known]'),'3 · Got it','3 · Lo so');
- label(actions.querySelector('[data-flow-flash-help] summary'),'Keyboard and review','Tastiera e ripasso');label(actions.querySelector('[data-flow-flash-help] p'),'Space or Enter: flip. 1: Again, 2: Not sure, 3: Got it (after reveal). ←/→: previous/next. F: focus. Escape: exit focus. Again returns after 1 other card; Not sure after 3. Short topics repeat sooner. Got it leaves this round.','Spazio o Invio: gira. 1: Ancora, 2: Non sono sicuro, 3: Lo so (dopo la risposta). ←/→: precedente/successiva. F: concentrazione. Esc: esci. Ancora ritorna dopo 1 altra carta; Non sono sicuro dopo 3. Nei gruppi brevi ritorna prima. Lo so esce dal giro.');
- label(actions.querySelector('[data-flow-focus]'),document.body.classList.contains('guided-focus-active')?'Exit focus':'Focus mode',document.body.classList.contains('guided-focus-active')?'Esci dalla concentrazione':'Modalità concentrazione');
- label(actions.querySelector('[data-flow-flash-quit]'),'Quit and save','Esci e salva');
+ label(actions.querySelector('[data-guide-rate=again]'),'Again','Ancora');label(actions.querySelector('[data-guide-rate=unsure]'),'Not Sure','Non Sono Sicuro');label(actions.querySelector('[data-guide-rate=known]'),'Got It','Lo So');
+ label(actions.querySelector('[data-flow-flash-options]>summary'),'Card Options','Opzioni Carta');
+ label(actions.querySelector('[data-flow-flash-help] summary'),'Keyboard And Review','Tastiera E Ripasso');label(actions.querySelector('[data-flow-flash-help] p'),'Space or Enter: flip. 1: Again, 2: Not sure, 3: Got it (after reveal). ←/→: previous/next. F: focus. Escape: exit focus. Again returns after 1 other card; Not sure after 3. Short topics repeat sooner. Got it leaves this round.','Spazio o Invio: gira. 1: Ancora, 2: Non sono sicuro, 3: Lo so (dopo la risposta). ←/→: precedente/successiva. F: concentrazione. Esc: esci. Ancora ritorna dopo 1 altra carta; Non sono sicuro dopo 3. Nei gruppi brevi ritorna prima. Lo so esce dal giro.');
+ const focus=actions.querySelector('[data-flow-focus]');label(focus,focused?'Exit Focus':'Focus Mode',focused?'Esci Dalla Concentrazione':'Modalità Concentrazione');focus.setAttribute('aria-pressed',String(focused));
+ label(actions.querySelector('[data-flow-flash-quit]'),'Quit And Save','Esci E Salva');
  const status=$('.guided-confidence-summary');if(status){const c=get('italianCourseSessionProgressV2').flashcards?.confidence||{},cards=a.activeCardList(),count=x=>cards.filter(y=>c[y.key]===x).length;label(status,'Got it: '+count('known')+' · Again: '+count('again')+' · Not sure: '+count('unsure'),'Lo so: '+count('known')+' · Ancora: '+count('again')+' · Non sono sicuro: '+count('unsure'));}
  label(actions.querySelector('[data-guide-prev]'),'Previous','Indietro');label(actions.querySelector('[data-guide-next]'),'Next','Avanti');
  const prev=actions.querySelector('[data-guide-prev]');if(prev&&repeatState?.history.length)prev.disabled=false;
@@ -317,7 +333,14 @@ document.addEventListener('click',e=>{const a=flash(),s=a?.getState();if(s?.page
  if(b.matches('[data-guide-next]'))nextFlash();
  if(b.matches('[data-guide-prev]')){const r=schedule(),k=r?.history.pop();if(k){put(flashScope,r);goKey(k);}else a.moveCard(-1);}
  if(b.matches('[data-flow-focus]'))a.toggleFocus();
- if(b.matches('[data-flow-flash-quit]')){put('italianGuidedResumeV1',{lesson:s.lesson,deck:s.deck,index:s.index,reviewOnly:!!s.reviewOnly,practiceRetry:!!s.practiceRetry,retryRun:s.retryRun||''});checkpoint();a.navigate({page:'lessons'});}
+ if(b.matches('[data-flow-flash-quit]')){
+  put('italianGuidedResumeV1',{...s});checkpoint();
+  if(s.lesson==='PRACTICE'){
+   const url=new URL(location.href);url.searchParams.set('page','today');url.searchParams.set('tab','practice');
+   for(const key of ['lesson','topic','card','done','review','retry','retryRun','roundSize'])url.searchParams.delete(key);
+   history.pushState(null,'',url.pathname+url.search);root.dispatchEvent(new PopStateEvent('popstate'));
+  }else a.navigate({page:'lessons'});
+ }
 },true);
 document.addEventListener('keydown',e=>{
  if(e.repeat||e.isComposing||e.ctrlKey||e.metaKey||modal())return;
