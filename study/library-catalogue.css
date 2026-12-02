@@ -1,4 +1,11 @@
 /* Course workbook catalogue. Worksheet detail pages keep their existing layout. */
+html[data-study-catalogue] main > header.hero {
+  background: transparent !important;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
 .study-sheet-library.lesson-library.library-catalogue-enabled #studyNav {
   display: none;
 }
