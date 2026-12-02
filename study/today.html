@@ -2,17 +2,33 @@
 <html lang="en-GB">
 <head>
  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
- <script src="/course-practice-routes-v1.js?v=20261126today"></script>
+ <script src="/course-practice-routes-v1.js?v=20261202navigation"></script>
  <title>Today | Italian for Beginners</title>
 </head>
 <body>
 <main class="course-practice today-page">
- <div class="today-intro"><p class="today-eyebrow">Your Italian study space</p><h1>Today</h1><p>One place for short daily drills or focused practice.</p></div>
- <div class="today-switch" role="tablist" aria-label="Choose a study mode">
-  <button type="button" id="todayFocusTab" data-today-tab="focus" role="tab" aria-controls="todayPanel" aria-selected="true" tabindex="0"><strong>Focus</strong><span>Prepared daily drills</span></button>
-  <button type="button" id="todayPracticeTab" data-today-tab="practice" role="tab" aria-controls="todayPanel" aria-selected="false" tabindex="-1"><strong>Practice</strong><span>Choose a topic and practise</span></button>
+ <header class="today-intro"><h1>Today</h1></header>
+ <div class="today-layout">
+  <aside class="today-navigation-pane" aria-label="Today Navigation">
+   <nav class="today-navigation" aria-label="Today Navigation">
+    <a id="todayFocusTab" data-today-nav="focus" href="/?page=today" aria-current="page">
+     <span class="today-nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3 2"/></svg></span>
+     <span><strong>Focus</strong><small>Timed Mixed Drills</small></span>
+    </a>
+    <p class="today-nav-group">Practice</p>
+    <a id="todayPracticeTab" data-today-nav="topics" href="/?page=today&amp;tab=practice">
+     <span class="today-nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></span>
+     <span><strong>Practice Topics</strong><small>Choose A Subject</small></span>
+    </a>
+    <a id="todayReferenceTab" data-today-nav="references" href="/?page=today&amp;tab=practice&amp;reference=all">
+     <span class="today-nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 5c-3-2-6-2-9-1v15c3-1 6-1 9 1 3-2 6-2 9-1V4c-3-1-6-1-9 1Zm0 0v15"/></svg></span>
+     <span><strong>Reference Sheets</strong><small>Rules And Worked Examples</small></span>
+    </a>
+   </nav>
+   <div id="today-tag-key"></div>
+  </aside>
+  <section id="todayPanel" aria-labelledby="todayFocusTab" tabindex="-1"><p role="status">Loading…</p></section>
  </div>
- <section id="todayPanel" role="tabpanel" aria-labelledby="todayFocusTab" tabindex="-1"><p role="status">Loading your course...</p></section>
- <noscript>Please enable JavaScript to practise Italian.</noscript>
+ <noscript>Enable JavaScript to practise Italian.</noscript>
 </main>
 </body></html>

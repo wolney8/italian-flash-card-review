@@ -10,6 +10,15 @@
     ['jobs-in-photos','Jobs in photographs'],
     ['articles-guide','Articles']
   ]);
+  function articleDestination(source) {
+    const url=new URL(source);
+    const practice=url.searchParams.get('tab')==='practice'||/^#(?:ag-)?practice$/.test(url.hash);
+    url.searchParams.set('page','today');url.searchParams.set('tab','practice');
+    if(practice){url.searchParams.set('topic','articles');url.searchParams.delete('reference');}
+    else{url.searchParams.set('reference','articles');url.searchParams.delete('topic');}
+    if(/^#ag-/.test(url.hash)||url.hash==='#practice')url.hash='';
+    return url;
+  }
   const current = new URL(location.href);
   const alias = [...pages.keys()].find(page => {
     const path = new URL('study/'+page,base).pathname;
@@ -28,11 +37,12 @@
     }
     if (!pages.has(page)) url.searchParams.delete('sheetReturn');
     url.hash = current.hash;
-    location.replace(url.href);
+    location.replace(page==='articles-guide'?articleDestination(url).href:url.href);
     return;
   }
 
   const previous=current.searchParams.get('page');
+  if(previous==='articles-guide'){location.replace(articleDestination(current).href);return;}
   if(previous==='daily-focus'||previous==='daily-practice'){
     current.searchParams.set('page','today');
     current.searchParams.set('tab',previous==='daily-focus'?'focus':'practice');
@@ -59,7 +69,7 @@
   }
   async function template(page) {
     if (!templates.has(page)) {
-      const revision=['today','daily-practice','visual-exercises','jobs-in-photos'].includes(page)?'?v=20261201topics1':'';
+      const revision=['today','daily-practice','visual-exercises','jobs-in-photos'].includes(page)?'?v=20261202navigation':'';
       const response=await fetch(new URL('study/'+page+'.html'+revision,base));
       if (!response.ok) throw Error('Could not load practice page');
       const doc=new DOMParser().parseFromString(await response.text(),'text/html');
@@ -70,12 +80,13 @@
     return document.importNode(templates.get(page),true);
   }
   async function mount(host,page,breadcrumb) {
+    if(page==='articles-guide'){location.replace(articleDestination(location.href).href);return;}
     unmount();
     controller=new AbortController();
     const {signal}=controller;
     host.setAttribute('aria-busy','true');
     try {
-      const revision=['today','daily-practice','visual-exercises','jobs-in-photos'].includes(page)?'20261201topics1':'20261129phonetics1';
+      const revision=['today','daily-practice','visual-exercises','jobs-in-photos'].includes(page)?'20261202navigation':'20261129phonetics1';
       const [main,module]=await Promise.all([template(page),import(new URL('study/'+page+'.js?v='+revision,base).href)]);
       if (signal.aborted || !host.isConnected) return;
       main.insertAdjacentHTML('afterbegin',breadcrumb);

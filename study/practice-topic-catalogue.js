@@ -14,14 +14,14 @@ export function dailyTopicHref(topic, options = {}) {
 const patterns = window.ItalianDailyPatterns.topics;
 const extra = new Map(referencePracticeTopics.map(topic => [topic.id,topic]));
 export const dailyPracticeTopics = Object.freeze([
-  {id:'verbs',title:'Verb forms',description:'Practise all six present forms. Choose a verb, a family or a type of question.'},
-  patterns.find(topic => topic.id === 'articles'),
-  extra.get('noun-endings'),
-  patterns.find(topic => topic.id === 'prepositions'),
-  {id:'questions',title:'Questions and classroom phrases',description:'Ask who, what, where, when, why and how. Practise asking for help.'},
-  {id:'objects',title:'Direct objects',description:'Find who or what the verb acts on, and distinguish it from a place or a recipient.'},
-  patterns.find(topic => topic.id === 'sounds'),
-  extra.get('spelling')
+  {id:'verbs',title:'Verb Forms',description:'Choose A Verb, Family Or Question Type'},
+  {...patterns.find(topic => topic.id === 'articles'),description:'Definite, Indefinite And Partitive Forms'},
+  {...extra.get('noun-endings'),description:'Singular, Plural And Spelling Changes'},
+  {...patterns.find(topic => topic.id === 'prepositions'),description:'Simple And Joined Prepositions'},
+  {id:'questions',title:'Questions And Classroom Phrases',description:'Question Words And Classroom Requests'},
+  {id:'objects',title:'Direct Objects',description:'Who Or What Receives The Action'},
+  {...patterns.find(topic => topic.id === 'sounds'),description:'Hard And Soft C And G'},
+  {...extra.get('spelling'),description:'Letter Names And City Code Words'}
 ]);
 
 const questions = new Map();
@@ -47,19 +47,19 @@ const visualTopics = [
 
 export function practiceCatalogue({photoIds = null, cardIds = null} = {}) {
   return [
-    {id:'daily',title:'Daily questions',description:'Short rounds, with room to write and recall.',topics:dailyPracticeTopics.map(topic => ({
+    {id:'daily',title:'Written Practice',description:'Type Or Choose An Answer',topics:dailyPracticeTopics.map(topic => ({
       ...topic,id:'daily:' + topic.id,dailyId:topic.id,unit:'questions',
       ids:dailyPracticeExercises(topic.id).map(question => question.id),href:dailyTopicHref(topic.id),
       retryHref:dailyTopicHref(topic.id,{retry:'wrong'})
     }))},
-    {id:'visual',title:'Visual exercises',description:'Move the answers into place, then study the pattern.',topics:[
+    {id:'visual',title:'Visual Exercises',description:'Match, Sort And Build',topics:[
       ...visualTopics.map(([activity,title,description]) => ({id:'visual:' + activity,title,description,unit:'matches',
         ids:getVisualItems(activity).map(item => item.id),href:'/?page=visual-exercises&activity=' + activity,
         retryHref:'/?page=visual-exercises&activity=' + activity + '&retry=wrong'})),
       {id:'photos:jobs',title:'Jobs in photographs',description:'Use real-world clues to recognise a job and its Italian name.',unit:'photographs',ids:photoIds,
         href:'/?page=jobs-in-photos',retryHref:'/?page=jobs-in-photos&retry=wrong'}
     ]},
-    {id:'flashcards',title:'Flashcards',description:'Recall the answer aloud, then rate how well you remembered it.',topics:[
+    {id:'flashcards',title:'Flashcards',description:'Recall, Reveal And Rate',topics:[
       {id:'cards:verbs',title:'Daily Verb Flashcards',description:'Present forms, patterns and everyday uses from across the course.',unit:'cards',ids:cardIds,selfAssessed:true,
         href:'/?page=card&lesson=PRACTICE',retryHref:'/?page=card&lesson=PRACTICE&retry=wrong'}
     ]}

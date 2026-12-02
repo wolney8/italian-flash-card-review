@@ -3,17 +3,17 @@
 'use strict';
 const B=root.ItalianPracticeBank;if(!B)return;
 const {esc,pair}=B;
-// Instructions stay in English. Each cue and each change of speaker has its own row.
+// Instructions follow ENG/ITA. Exercise cues retain their required language and source text.
 function renderQuestionHeading(id, q, number) {
  const cue = q.stimulusHtml || (q.stimulus || []).map(row => {
    const label = row.label ? '<span class="worksheet-cue-label" lang="en">'+esc(row.label)+'</span>' : '';
-   return '<div class="worksheet-cue">'+label+'<span lang="'+esc(row.lang || 'it')+'">'+esc(row.text)+'</span></div>';
+   return '<div class="worksheet-cue">'+label+'<span data-ui-no-translate data-ui-preserve-case lang="'+esc(row.lang || 'it')+'">'+esc(row.text)+'</span></div>';
  }).join('');
  const content = q.task
    ? '<p class="worksheet-task" lang="en">'+esc(q.task)+'</p>'+
      (cue ? '<div class="worksheet-stimulus">'+cue+'</div>' : '')
    : q.prompt;
- return '<div class="question-heading" id="'+esc(id)+'-heading" data-ui-no-translate>'+
+ return '<div class="question-heading" id="'+esc(id)+'-heading">'+
    '<span class="question-number" aria-hidden="true">'+number+'</span>'+
    '<div class="worksheet-content">'+content+'</div></div>';
 }
@@ -31,7 +31,7 @@ function renderMatching(slug, q, i) {
      '</select><span class="practice-match-feedback" id="'+rowId+'-feedback" aria-live="polite"></span></div>';
  }).join('');
  const key = q.pairs.map(p=>'<p><span lang="'+esc(p.leftLang || q.matchLeftLang || 'en')+'">'+esc(p.left)+'</span> → <span lang="'+esc(p.rightLang || q.matchRightLang || 'it')+'">'+esc(p.right)+'</span></p>').join('');
- return '<article class="quiz-question" data-type="match" data-question-key="'+id+'" data-answers="'+esc(JSON.stringify(q.answers))+'" data-match-model="'+esc(q.model)+'" data-legacy-match="'+esc(q.legacyMatchValue || '')+'" data-optional-subjects="[]" data-answer-mode="match">'+renderQuestionHeading(id,q,i)+'<button class="hint-button" type="button" aria-expanded="false">Mostra suggerimento</button><div class="hint" hidden>'+q.hint+'</div><div class="answer-row"><input id="'+id+'" type="text" hidden tabindex="-1" aria-hidden="true" autocomplete="off"><div class="practice-match-pairs">'+rows+'</div><button class="check-button" type="button" disabled>Controlla</button></div><div class="feedback" role="status"></div><div class="model-answer" hidden><strong>Risposta:</strong><div class="practice-match-key">'+key+'</div>'+(q.explanation || '')+'</div></article>';
+ return '<article class="quiz-question" data-type="match" data-question-key="'+id+'" data-answers="'+esc(JSON.stringify(q.answers))+'" data-match-model="'+esc(q.model)+'" data-legacy-match="'+esc(q.legacyMatchValue || '')+'" data-optional-subjects="[]" data-answer-mode="match">'+renderQuestionHeading(id,q,i)+'<button class="hint-button" type="button" aria-expanded="false">Mostra suggerimento</button><div class="hint" hidden>'+q.hint+'</div><div class="answer-row"><input id="'+id+'" type="text" hidden tabindex="-1" aria-hidden="true" autocomplete="off"><div class="practice-match-pairs">'+rows+'</div><button class="check-button" type="button" disabled>Controlla</button></div><div class="feedback" role="status"></div><div class="model-answer" hidden><strong>Risposta:</strong><div class="practice-match-key" data-ui-no-translate data-ui-preserve-case>'+key+'</div>'+(q.explanation || '')+'</div></article>';
 }
 function checkMatch(q){let chosen=[];try{chosen=JSON.parse(q.querySelector('input[type=text]').value||'[]');}catch(_){}const expected=JSON.parse(q.dataset.matchModel);if(chosen.length!==expected.length||!chosen.every(Boolean))return;
 const correct=chosen.every((v,i)=>v===expected[i]);q.dataset.result=correct?'correct':'wrong';

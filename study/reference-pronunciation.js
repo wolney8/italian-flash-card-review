@@ -6,13 +6,13 @@ export function pronunciationGuide({guide, ipa, status = 'derived', source = '',
   const stress = esc(guide).replace(/[A-ZÀ-Ý]+/g, '<strong>$&</strong>');
   return '<div class="reference-pronunciation" data-pronunciation-status="' + esc(status) + '"' +
     (source ? ' data-pronunciation-source="' + esc(source) + '"' : '') + '>' +
-    '<span class="reference-pron-guide" lang="en-GB"><span class="reference-pron-label">Say:</span> ' + stress + '</span>' +
+    '<span class="reference-pron-guide" lang="en-GB"><span class="reference-pron-label">Say:</span> <span data-ui-no-translate data-ui-preserve-case>' + stress + '</span></span>' +
     '<span class="reference-pron-ipa"><span class="reference-pron-label">IPA:</span> <span lang="it-fonipa" translate="no">/' + esc(ipa) + '/</span></span>' +
     (note ? '<span class="reference-pron-note" lang="en-GB">' + esc(note) + '</span>' : '') + '</div>';
 }
 
 export function referencePronunciationKey() {
-  return '<details class="reference-pronunciation-key" data-pronunciation-key data-ui-no-translate>' +
+  return '<details class="reference-pronunciation-key" data-pronunciation-key>' +
     '<summary>Pronunciation key <span>Stress, sounds and IPA</span></summary>' +
     '<div class="reference-pronunciation-help"><p>The English-friendly line is an approximation. <strong>IPA</strong> shows the sounds more precisely; the examples use clear, careful pronunciation.</p>' +
     '<ul><li><strong>CAPITALS</strong> mark the stressed syllable. Keep the other vowels clear too.</li>' +

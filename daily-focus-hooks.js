@@ -20,7 +20,7 @@
   function button(kind,id,label) {
     const el=document.createElement('button');el.type='button';el.className='focus-flag guided-secondary';
     el.dataset.focusFlagKind=kind;el.dataset.focusFlagId=id;el.dataset.focusFlagLabel=label;
-    el.setAttribute('data-ui-no-translate','');el.lang='en-GB';
+    el.setAttribute('data-ui-managed-locale','');
     return el;
   }
   function paint(el) {
@@ -29,9 +29,11 @@
     const item=el.dataset.focusFlagKind==='item';
     const label=item?'This item':el.dataset.focusFlagLabel;
     const text=flagged?(item?'Needs practice ✓':label+' ✓'):(item?'Needs practice':'Flag '+label.toLowerCase());
-    if(el.textContent!==text)el.textContent=text;
-    el.setAttribute('aria-label',(flagged?'Clear needs practice flag for ':'Mark needs practice for ')+label.toLowerCase());
-    el.title=flagged?'Clear this flag when you feel comfortable.':'Give this priority in Daily Focus.';
+    const shown=root.ItalianUI?.title(text)||text;
+    if(el.textContent!==shown)el.textContent=shown;
+    el.setAttribute('aria-label',root.ItalianUI?.translate((flagged?'Clear needs practice flag for ':'Mark needs practice for ')+label.toLowerCase()) || label);
+    el.title=root.ItalianUI?.translate(flagged?'Remove this practice flag.':'Prioritise this in Daily Focus.') || '';
+    el.lang=root.ItalianUI?.language||'en';
   }
   function group(host,item,topicId,{topicOnly=false}={}) {
     if(!host || !root.ItalianDailyFocus)return;
@@ -114,7 +116,7 @@
     root.ItalianDailyFocus?.recordExternalAttempt({id:'card:'+card.key,sourceId:card.key,topicId,topicTitle:titles[topicId],type:'flashcard',origin:'flashcard',task:'Flashcard recall'},
       {correct:null,confidence,at:Number.isFinite(at)?at:Date.now()});
   });
-  for(const name of ['italian-flashcard-rendered','italian-library-ready','italian-daily-focus-changed','italian-daily-focus-content-ready','italian-focus-changed','storage'])root.addEventListener(name,schedule);
+  for(const name of ['italian-flashcard-rendered','italian-library-ready','italian-daily-focus-changed','italian-daily-focus-content-ready','italian-focus-changed','italian-interface-language-changed','storage'])root.addEventListener(name,schedule);
   root.ItalianDailyFocus?.subscribe(schedule);
   // Existing renderers replace their own content after navigation; only decorate those new nodes.
   new MutationObserver(records=>{if(records.some(record=>[...record.addedNodes].some(node=>node.nodeType===1 && !node.matches?.('.focus-practice-flags,.focus-flag'))))schedule();})

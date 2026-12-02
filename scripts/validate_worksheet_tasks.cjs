@@ -52,12 +52,13 @@ for (const sheet of sheets) {
     assert.ok(q.hint || q.support?.hint, id + ' needs a learning hint');
     const heading = renderQuestionHeading(id, q, index + 1);
     assert.ok(heading.includes('id="' + id + '-heading"'), id + ' missing heading');
+    assert.doesNotMatch(heading, /class="question-heading"[^>]*data-ui-no-translate/, id + ' instructions must follow the ENG/ITA toggle');
     assert.ok(heading.includes('lang="en">' + esc(q.task) + '</p>'), id + ' English task missing');
     assert.doesNotMatch(heading, /\u2014|\[object Object\]|\bundefined\b/, id);
     for (const row of q.stimulus || []) {
       assert.ok(['en','it'].includes(row.lang), id + ' cue needs an explicit language');
       const label = row.label ? '<span class="worksheet-cue-label" lang="en">' + esc(row.label) + '</span>' : '';
-      const cue = '<span lang="' + (row.lang || 'it') + '">' + esc(row.text) + '</span>';
+      const cue = '<span data-ui-no-translate data-ui-preserve-case lang="' + (row.lang || 'it') + '">' + esc(row.text) + '</span>';
       assert.ok(heading.includes('<div class="worksheet-cue">' + label + cue + '</div>'), id + ' needs a separate cue row with language tags');
     }
     assert.ok(accepts(q, q.model), id + ' rejects its model answer');

@@ -27,6 +27,7 @@ jobs:
           node --check course-ui-italian-v1.js
           node --check course-ui-guidance-v1.js
           node --check study/study-recovery-v1.js
+          node scripts/validate_practice_content_locale.cjs
           node scripts/validate_lesson6.cjs
           node scripts/validate_warm_editorial.cjs
       - name: Test language switching across the actual UI

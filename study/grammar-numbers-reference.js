@@ -87,7 +87,7 @@ export function numberWord(word) {
   else if (word === 'mille') parts = '<span class="number-thousand">mille</span>';
   else if (word.endsWith('cento')) parts = esc(word.slice(0,-5)) + '<span class="number-hundred">cento</span>';
   else if (word.endsWith('mila')) parts = esc(word.slice(0,-4)) + '<span class="number-thousand">mila</span>';
-  return '<span class="number-word" lang="it">' + parts + '</span>';
+  return '<span class="number-word" lang="it" translate="no" data-ui-preserve-case>' + parts + '</span>';
 }
 
 function numbersKey() {
@@ -118,18 +118,18 @@ function numbersTable() {
 }
 
 function numberPatterns() {
-  const join = ending => '<p class="number-equation" lang="it"><span>vent<del>i</del></span><span class="number-operator"> + </span><span class="number-join">' + ending +
+  const join = ending => '<p class="number-equation" lang="it" translate="no" data-ui-preserve-case><span>vent<del>i</del></span><span class="number-operator"> + </span><span class="number-join">' + ending +
     '</span><span class="number-operator"> = </span>' + numberWord('vent' + ending) + '</p>';
-  return '<section class="reference-section" aria-labelledby="numbers-patterns"><h3 id="numbers-patterns">See how the parts join</h3>' +
+  return '<section class="reference-section" aria-labelledby="numbers-patterns"><h3 id="numbers-patterns">Number formation</h3>' +
     '<p>Use the repeated parts to read the whole number.</p><div class="number-pattern-grid">' +
     '<article><h4>Before one and eight</h4>' + join('uno') + join('otto') +
       '<p>The final ' + italian('i') + ' of ' + italian('venti') + ' disappears before ' + italian('uno') + ' and ' + italian('otto') + '.</p></article>' +
-    '<article><h4>Keep the accent</h4><p class="number-equation" lang="it">venti <span class="number-operator"> + </span> tre <span class="number-operator"> = </span>' + numberWord('ventitré') + '</p>' +
+    '<article><h4>Keep the accent</h4><p class="number-equation" lang="it" translate="no" data-ui-preserve-case>venti <span class="number-operator"> + </span> tre <span class="number-operator"> = </span>' + numberWord('ventitré') + '</p>' +
       '<p>Stress the final syllable. Write ' + italian('tre') + ' on its own, but ' + numberWord('ventitré') + ' when it ends this compound number.</p></article>' +
-    '<article><h4>Hundreds repeat</h4><p class="number-equation" lang="it">due <span class="number-operator"> + </span><span class="number-hundred">cento</span><span class="number-operator"> = </span>' + numberWord('duecento') + '</p>' +
-      '<p>The <span class="number-hundred" lang="it">cento</span> part stays visible in the hundreds column.</p></article>' +
-    '<article><h4>One thousand, more thousands</h4><p class="number-equation" lang="it">' + numberWord('mille') + '<span class="number-operator"> · </span>' + numberWord('duemila') + '</p>' +
-      '<p>Use ' + numberWord('mille') + ' for 1,000, then <span class="number-thousand" lang="it">mila</span> in ' + numberWord('duemila') + ', ' + numberWord('tremila') + ' and the other multiples.</p></article>' +
+    '<article><h4>Hundreds repeat</h4><p class="number-equation" lang="it" translate="no" data-ui-preserve-case>due <span class="number-operator"> + </span><span class="number-hundred">cento</span><span class="number-operator"> = </span>' + numberWord('duecento') + '</p>' +
+      '<p>The <span class="number-hundred" lang="it" translate="no" data-ui-preserve-case>cento</span> part stays visible in the hundreds column.</p></article>' +
+    '<article><h4>One thousand, more thousands</h4><p class="number-equation" lang="it" translate="no" data-ui-preserve-case>' + numberWord('mille') + '<span class="number-operator"> · </span>' + numberWord('duemila') + '</p>' +
+      '<p>Use ' + numberWord('mille') + ' for 1,000, then <span class="number-thousand" lang="it" translate="no" data-ui-preserve-case>mila</span> in ' + numberWord('duemila') + ', ' + numberWord('tremila') + ' and the other multiples.</p></article>' +
     '</div></section>';
 }
 

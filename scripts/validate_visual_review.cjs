@@ -280,7 +280,7 @@ async function main() {
   assert.match(plain(finished),/Why these answers work/);
   const numbersRound={id:'three-numbers',hint:'Read the number.',boxes:['0','3','6'],tiles:[{text:'zero',box:0},{text:'tre',box:1},{text:'sei',box:2}]};
   const numberRetry=results.renderResultDetail(numbersRound,'numbers',{finished:false,marked:true,assignments:[0,2,1]});
-  assert.match(numberRetry,/lang="it">tre<\/span>/);
+  assert.match(numberRetry,/lang="it"[^>]*>tre<\/span>/);
   assert.match(numberRetry,/lang="en-GB">3<\/span>/);
   assert.doesNotMatch(numberRetry,/lang="it">zero<\/span>/);
   const verbs=window.ItalianDailyVerbs.verbs;

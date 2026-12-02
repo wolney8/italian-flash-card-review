@@ -1,0 +1,23 @@
+.course-practice .study-topic-tags{display:flex;align-items:center;flex-wrap:wrap;gap:6px;min-width:0}
+.course-practice .study-course-tags{display:inline-flex;flex-wrap:wrap;gap:4px;margin-right:2px}
+.course-practice .study-tag{display:inline-flex;align-items:center;min-height:26px;max-width:100%;padding:3px 8px;border:1px solid color-mix(in srgb,currentColor 33%,transparent);border-radius:7px;background:color-mix(in srgb,currentColor 6%,var(--paper));font-size:.875rem;font-weight:650;line-height:1.3;letter-spacing:.005em;vertical-align:middle}
+.course-practice .study-tag-course{color:var(--muted);background:var(--paper2);border-color:var(--line);font-variant-numeric:tabular-nums}
+.course-practice .study-tag-verbs{color:var(--green)}
+.course-practice .study-tag-articles,.course-practice .study-tag-endings{color:var(--grammar-ending)}
+.course-practice .study-tag-nouns,.course-practice .study-tag-masculine{color:var(--semantic-masculine)}
+.course-practice .study-tag-prepositions,.course-practice .study-tag-indefinite{color:var(--semantic-indefinite)}
+.course-practice .study-tag-sounds{color:var(--semantic-formal)}
+.course-practice .study-tag-numbers,.course-practice .study-tag-singular{color:var(--semantic-singular)}
+.course-practice .study-tag-conversation,.course-practice .study-tag-partitive{color:var(--semantic-partitive)}
+.course-practice .study-tag-definite{color:var(--semantic-definite)}
+.course-practice .study-tag-plural{color:var(--semantic-plural)}
+.course-practice .study-tag-feminine{color:var(--semantic-feminine)}
+.course-practice .study-tag .editorial-label,.course-practice .study-tag .editorial-label-main,.course-practice .study-tag .editorial-label-sub{font:inherit;color:inherit}
+.course-practice .study-tag-key{margin:20px 2px 2px;border-top:1px solid var(--line);padding-top:10px;font-size:.875rem}
+.course-practice .study-tag-key summary{min-height:40px;display:list-item;padding:9px 5px;color:var(--muted);font-size:.875rem}
+.course-practice .study-tag-key dl{display:grid;gap:10px;padding:4px 5px;margin:0}
+.course-practice .study-tag-key dl>div{display:flex;align-items:center;gap:10px}
+.course-practice .study-tag-key dd{margin:0;color:var(--muted)}
+.course-practice .study-tag-key p{font-size:.875rem;line-height:1.5;color:var(--muted);padding:8px 5px}
+.course-practice .practice-topic-card .study-topic-tags{margin-top:auto;padding-top:2px}
+.course-practice .practice-reference-card .study-topic-tags{margin-top:4px}

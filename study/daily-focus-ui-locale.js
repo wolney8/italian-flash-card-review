@@ -1,10 +1,81 @@
-/* UI-only bilingual labels for Daily Focus. The authored lesson text is never translated here. */
+/* Daily Focus interface and teaching-copy localisation. Recall targets are explicitly protected. */
 (function (root) {
   'use strict';
   const labels = Object.freeze({
+    "Focus":"Focus",
+    "Mixed drills based on your chosen topics, difficult answers and previous practice.":"Esercizi misti basati sugli argomenti scelti, sulle risposte difficili e sulla pratica precedente.",
+    "Choose Your Duration":"Scegli La Durata",
+    "No saved drills yet.":"Nessun esercizio salvato.",
+    "This Week":"Questa Settimana",
+    "Today’s reminder is paused. Start a drill to resume.":"Il promemoria di oggi è in pausa. Inizia un esercizio per riprendere.",
+    "Complete one drill to record today’s practice.":"Completa un esercizio per registrare la pratica di oggi.",
+    "Round Break":"Pausa Tra I Turni",
+    "Answer Shown.":"Risposta Mostrata.",
+    "Needs Another Try.":"Da Riprovare.",
+    "Saved for further practice.":"Salvato per un altro ripasso.",
+    "Your completed drill is saved.":"L’esercizio completato è salvato.",
+    "Completion Target Reached.":"Obiettivo Raggiunto.",
+    "Finish this drill or continue with the remaining questions.":"Concludi l’esercizio oppure continua con le domande rimanenti.",
+    "Loading Course Material…":"Caricamento Del Materiale…",
+    "Progress belongs to this browser and device. Anki reviews are separate.":"I progressi sono salvati in questo browser e su questo dispositivo. I ripassi Anki sono separati.",
+    "Enable JavaScript to save and resume a Daily Focus drill.":"Abilita JavaScript per salvare e riprendere un esercizio Focus.",
+    "The same queue, answers and position are saved. This drill can still be resumed tomorrow.":"La sequenza, le risposte e la posizione sono salvate. Puoi riprendere l’esercizio anche domani.",
+    "Your flags and difficult answers get priority. The drill also mixes older recall, familiar material and rotating topics. Only active recall sets a review date. A difficult answer is eligible for review the next day; a correct or confident answer after four days. This is a simple website practice rule, separate from Anki.":"Le segnalazioni e le risposte difficili hanno la priorità. L’esercizio comprende anche ripassi meno recenti, materiale familiare e argomenti a rotazione. Solo il richiamo attivo imposta una data di ripasso: il giorno dopo per una risposta difficile, dopo quattro giorni per una risposta corretta o sicura. Questa regola del sito è separata da Anki.",
+    "Choose a backup smaller than 20 MB.":"Scegli un backup inferiore a 20 MB.",
+    "Choose a Daily Focus version 1 backup.":"Scegli un backup Focus versione 1.",
+    "This backup could not be read.":"Impossibile leggere questo backup.",
+    "The course material could not be loaded. Your saved work is still here.":"Impossibile caricare il materiale del corso. Il lavoro salvato è ancora disponibile.",
+    "Export saved work":"Esporta Il Lavoro Salvato",
+    "This drill changed in another tab. The latest saved question is now shown.":"L’esercizio è cambiato in un’altra scheda. Ora vedi l’ultima domanda salvata.",
+    "The flashcards are still loading. Please try Daily Focus again.":"Le carte sono ancora in caricamento. Riprova ad aprire Focus.",
+    "Could not load approved course content.":"Impossibile caricare il materiale del corso.",
+    "The approved course content is unavailable.":"Il materiale del corso non è disponibile.",
+    "Could not load the approved study-sheet catalogue.":"Impossibile caricare l’elenco delle schede.",
+    "The study-sheet catalogue format has changed.":"Il formato dell’elenco delle schede è cambiato.",
+    "Progress is only in memory because browser storage is unavailable. Export a backup before closing.":"I progressi sono solo in memoria perché il browser non può salvarli. Esporta un backup prima di chiudere.",
+    "Saved Daily Focus progress could not be read. Your original course progress is unchanged. Export any current work before leaving.":"Impossibile leggere i progressi Focus salvati. I progressi originali del corso restano invariati. Esporta il lavoro attuale prima di uscire.",
+    "This browser could not save the latest practice. Keep this tab open and export a backup to keep your work.":"Il browser non ha potuto salvare l’ultima attività. Tieni aperta questa scheda ed esporta un backup per conservare il lavoro.",
+    "Choose or start a drill first.":"Prima scegli o avvia un esercizio.",
+    "This drill is at its summary. Choose an unfinished step or finish.":"L’esercizio è al riepilogo. Scegli un’attività incompleta oppure concludi.",
+    "This drill is complete. You can review it or start another drill.":"L’esercizio è completo. Puoi ripassarlo o iniziarne un altro.",
+    "Choose a valid item or topic.":"Scegli un elemento o un argomento valido.",
+    "Check the answer before recording confidence.":"Controlla la risposta prima di registrare la sicurezza.",
+    "Choose a recall rating.":"Scegli una valutazione del ricordo.",
+    "Use the response controls for this activity.":"Usa i controlli di risposta di questa attività.",
+    "Enter an answer or choose “I don’t know”.":"Inserisci una risposta oppure scegli “Non lo so”.",
+    "The answer needs to be checked first.":"Prima occorre controllare la risposta.",
+    "This is an active recall step.":"Questa è un’attività di richiamo attivo.",
+    "This activity uses the answer checker.":"Questa attività usa il controllo delle risposte.",
+    "Reveal the answer before assessing recall.":"Mostra la risposta prima di valutare il ricordo.",
+    "This step is already completed.":"Questa attività è già completa.",
+    "Only unfinished steps can be swapped.":"Puoi sostituire solo le attività incomplete.",
+    "Answer, skip or swap this question first.":"Prima rispondi, salta o sostituisci questa domanda.",
+    "Choose a valid question.":"Scegli una domanda valida.",
+    "Choose a shorter duration.":"Scegli una durata più breve.",
+    "Keep a little more active recall before choosing that shorter version.":"Completa altre attività di richiamo prima di scegliere questa versione più breve.",
+    "Choose the type of self-reported practice.":"Scegli il tipo di studio dichiarato.",
+    "Choose a Daily Focus backup smaller than 20 MB.":"Scegli un backup Focus inferiore a 20 MB.",
+    "This file is not a valid Daily Focus backup.":"Questo file non è un backup Focus valido.",
+    "A completed step is missing its result.":"Manca il risultato di un’attività completa.",
+    "A reading step has an invalid result.":"Un’attività di lettura ha un risultato non valido.",
+    "A flashcard is missing reveal or self-assessment.":"A una carta manca la rivelazione o l’autovalutazione.",
+    "A drill contains too many reading steps.":"Un esercizio contiene troppe attività di lettura.",
+    "This learning item cannot be used in Daily Focus.":"Questa attività non può essere usata in Focus.",
+    "This learning item contains invalid text.":"Questa attività contiene testo non valido.",
+    "This learning item contains an invalid answer list.":"Questa attività contiene un elenco di risposte non valido.",
+    "The practice date is invalid.":"La data dell’attività non è valida.",
+    "Pending":"Da svolgere",
+    "Choose 2, 5, 10, 30 or 60 minutes.":"Scegli 2, 5, 10, 30 o 60 minuti.",
+    "Choose Gentle, Standard or Challenge.":"Scegli Facile, Standard o Sfida.",
+    "Choose a valid study-area option.":"Scegli un’opzione valida per gli argomenti.",
+    "Choose a valid study-area setting.":"Scegli un’impostazione valida per gli argomenti.",
+    "Choose valid drill settings.":"Scegli impostazioni valide per l’esercizio.",
+    "Choose valid study areas.":"Scegli argomenti validi.",
+    "No suitable approved questions are available.":"Non sono disponibili domande adatte.",
+    "There are not enough suitable questions for this drill length. Choose a shorter duration or different areas.":"Non ci sono abbastanza domande adatte a questa durata. Scegli una durata più breve o altri argomenti.",
+    "This checkpoint is not available.":"Questa pausa non è disponibile.",
+    "This drill needs at least one active recall question.":"L’esercizio richiede almeno una domanda di richiamo attivo.",
     "Daily Focus":"Focus quotidiano",
-    "A little Italian, today":"Un po’ di italiano, oggi",
-    "Choose your time. We will prepare a useful mix from your course.":"Scegli quanto tempo dedicare. Prepareremo un mix utile dal corso.",
     "Not started":"Non iniziato","In progress":"In corso","Saved for later":"Salvato per dopo",
     "Completed":"Completato","Skipped today":"Oggi saltato","Partial":"Parziale",
     "Today’s target is complete.":"Hai raggiunto l’obiettivo di oggi.",
@@ -83,6 +154,7 @@
     "Your answer:":"La tua risposta:","Your answer":"La tua risposta",
     "How confident did it feel? (optional)":"Quanto eri sicuro? (facoltativo)",
     "Choose one answer":"Scegli una risposta","Check answer":"Controlla la risposta",
+    "How did recall feel?":"Quanto ricordavi?",
     "Hint":"Suggerimento","Correct.":"Corretto.","Answer":"Risposta",
     "A useful learning attempt.":"Un tentativo utile per imparare.",
     "Good to practise this one.":"È utile esercitarsi ancora su questo.",
@@ -142,15 +214,19 @@
   });
   const originals = new WeakMap();
   const originalAttributes = new WeakMap();
-  const skip = '.df-task h2,.df-review-list h3,.df-stimulus .learning-it,.df-stimulus .learning-gloss,.df-stimulus span[lang],.df-reading,.df-model,.df-support p,.df-issue textarea,[data-focus-source]';
+  const skip = '[data-focus-ui],[data-focus-copy],[data-focus-target],[data-focus-date],[data-focus-weekday],[data-ui-no-translate],.editorial-label,.learning-it,.learning-gloss,.pronunciation,.phonetic,.df-model,.df-issue textarea,[data-focus-source]';
+  const heading = 'button,summary,h1,h2,h3,h4,h5,legend,option,label,.df-lede,.df-kicker,.df-session strong,.df-stimulus strong,.df-setting-heading,.df-status,.df-stat span,.df-step-meta,.learning-session-progress-label';
   function translate(value) {
     const raw=String(value||'').trim();
     if (Object.prototype.hasOwnProperty.call(labels,raw)) return labels[raw];
     let m;
+    if((m=raw.match(/^Semester (\d+)$/)))return 'Semestre '+m[1];
+    if((m=raw.match(/^Lesson ([\d, –-]+)$/)))return 'Lezione '+m[1];
+    if((m=raw.match(/^(\d+) of (\d+)$/)))return m[1]+' su '+m[2];
     if((m=raw.match(/^(\d+)-minute drill(?: · shortened from (\d+) minutes)?$/))) return 'Esercizio di '+m[1]+' minuti'+(m[2]?' · ridotto da '+m[2]+' minuti':'');
     if((m=raw.match(/^(\d+)-minute version, shortened from (\d+) minutes$/)))return 'Versione di '+m[1]+' minuti, ridotta da '+m[2]+' minuti';
     if((m=raw.match(/^(\d+) minutes$/)))return m[1]+' minuti';
-    if((m=raw.match(/^(\d+) short steps\. (Rounds of eight, with suggested one-minute breaks\. )?Approximate time, including breaks\. No countdown to beat\.$/))) return m[1]+' brevi attività. '+(m[2]?'Turni da otto, con pause consigliate di un minuto. ':'')+'Tempo indicativo, pause incluse. Nessun conto alla rovescia.';
+    if((m=raw.match(/^(\d+) short steps\. (Rounds of eight, with suggested one-minute breaks\. )?Approximate time, including breaks\.(?: No countdown to beat\.)?$/))) return m[1]+' brevi attività. '+(m[2]?'Turni da otto, con pause consigliate di un minuto. ':'')+'Tempo indicativo, pause incluse.';
     if((m=raw.match(/^(\d+) completed steps, including active recall, qualify this drill\.$/)))return 'Bastano '+m[1]+' attività completate, con almeno un tentativo di richiamo.';
     if((m=raw.match(/^Step (\d+) of (\d+)(?: · Round (\d+) of (\d+))?$/)))return 'Attività '+m[1]+' di '+m[2]+(m[3]?' · Turno '+m[3]+' di '+m[4]:'');
     if((m=raw.match(/^Round (\d+) of (\d+) checkpoint$/)))return 'Pausa al termine del turno '+m[1]+' di '+m[2];
@@ -164,7 +240,7 @@
     if((m=raw.match(/^(\d{1,2} [A-Za-zÀ-ÿ.]+) · (\d+\/\d+) steps · (Completed|Saved for later|In progress)$/)))return m[1]+' · '+m[2]+' attività · '+(labels[m[3]]||m[3]);
     if((m=raw.match(/^(\d+) saved drills?$/)))return m[1]+' esercizi salvati';
     if((m=raw.match(/^Showing the latest (\d+) drills\. Older work is retained in your backup\.$/)))return 'Mostriamo gli ultimi '+m[1]+' esercizi. I precedenti restano nel backup.';
-    if((m=raw.match(/^Recorded today: (.*)\.$/)))return 'Registrato oggi: '+m[1]+'.';
+    if((m=raw.match(/^Recorded today: (.*)\.$/)))return 'Registrato oggi: '+m[1].replace('workbook','quaderno').replace('other study','altro studio')+'.';
     if((m=raw.match(/^Not enough approved questions in those areas for (\d+) minutes\. Choose a shorter drill or Smart mix\.$/)))return 'Non ci sono abbastanza domande approvate per '+m[1]+' minuti. Scegli una durata più breve o il mix intelligente.';
     if((m=raw.match(/^Flag (.+)$/)))return 'Segnala '+(labels[m[1]]||m[1]);
     if((m=raw.match(/^Your confidence: (.*)$/)))return 'La tua sicurezza: '+(labels[m[1]]||m[1]);
@@ -172,17 +248,65 @@
     if((m=raw.match(/^Backup merged\. (\d+) drills? (?:is|are) saved here\.$/)))return 'Backup unito. Qui sono salvati '+m[1]+' esercizi.';
     if((m=raw.match(/^(\d+) sec$/)))return m[1]+' sec';
     if((m=raw.match(/^(\d+) min (\d+) sec$/)))return m[1]+' min '+m[2]+' sec';
+    if((m=raw.match(/^Daily Focus · (.+)$/)))return 'Focus · '+translate(m[1]);
+    if((m=raw.match(/^Saved drill · (\d+) minutes$/)))return 'Esercizio salvato · '+m[1]+' minuti';
+    if((m=raw.match(/^✓ (\d+)-minute drill$/)))return '✓ Esercizio di '+m[1]+' minuti';
+    if((m=raw.match(/^· (\d+\/\d+) steps · (Completed|Saved for later|In progress)$/)))return '· '+m[1]+' attività · '+translate(m[2]);
+    if((m=raw.match(/^· Saved with its question$/)))return '· Salvato con la domanda';
+    if((m=raw.match(/^in this backup\. Merge them with the work already on this browser\?$/)))return 'in questo backup. Unirli al lavoro già salvato in questo browser?';
+    if((m=raw.match(/^(\d+) reading steps? recorded separately\.$/)))return m[1]+' letture registrate separatamente.';
+    if((m=raw.match(/^This backup (?:contains|has) (.+)\.$/))){
+      const fields={
+        'data that is too deeply nested':'dati con troppi livelli di annidamento',
+        'an invalid number':'un numero non valido','an oversized text field':'un campo di testo troppo lungo',
+        'an oversized list':'un elenco troppo lungo','an unsupported value':'un valore non supportato',
+        'an unsafe field':'un campo non sicuro','an invalid study-area mode':'una modalità degli argomenti non valida',
+        'invalid study areas':'argomenti non validi','an invalid session':'una sessione non valida',
+        'invalid session settings':'impostazioni della sessione non valide','an invalid topic mode':'una modalità degli argomenti non valida',
+        'invalid selected topics':'argomenti selezionati non validi','an invalid session status':'uno stato della sessione non valido',
+        'an invalid session time':'un orario della sessione non valido','an invalid session position':'una posizione della sessione non valida',
+        'an invalid learning step':'un’attività non valida','an invalid answer':'una risposta non valida',
+        'an invalid completion date':'una data di completamento non valida','an invalid completion claim':'un completamento non valido',
+        'an invalid practice record':'una registrazione dell’attività non valida','an invalid practice flag':'una segnalazione di ripasso non valida',
+        'an invalid issue note':'una nota non valida','an invalid self-reported check-in':'una registrazione dello studio dichiarato non valida'
+      };
+      if(fields[m[1]])return 'Questo backup contiene '+fields[m[1]]+'.';
+    }
+    const shared=root.ItalianPracticeContentLocale?.translate(raw,'it');
+    if(shared && shared!==raw)return shared;
+    const catalogue=root.ItalianUICatalogue;
+    if(catalogue?.messages?.[raw] || catalogue?.blocks?.[raw])return catalogue.messages[raw] || catalogue.blocks[raw];
+    const pieces=raw.match(/.*?[.!?](?:[”’\"](?=\s|$))?(?=\s|$)|.+$/g) || [raw];
+    if(pieces.length>1){
+      const results=pieces.map(part=>translate(part));
+      if(results.some((part,index)=>part!==pieces[index].trim()))return results.join(' ');
+    }
     return raw;
   }
   function apply(scope, locale) {
     if (!scope) return;
     const italian=locale==='it';
-    // The interface follows the chosen locale, but approved English prompts
-    // remain English for speech readers even when the surrounding UI is Italian.
     const main=scope.matches?.('.daily-focus') ? scope : scope.querySelector('.daily-focus');
     if(main)main.lang=italian?'it':'en-GB';
-    for(const element of scope.querySelectorAll('.df-task h2,.df-review-list h3,.df-reading,.df-stimulus strong,.df-support p')) {
-      element.lang='en-GB';
+    for(const el of scope.querySelectorAll('[data-focus-ui]')){
+      el.textContent=italian?translate(el.dataset.focusUi):el.dataset.focusUi;
+    }
+    for(const el of scope.querySelectorAll('[data-focus-day]')){
+      const date=new Intl.DateTimeFormat(italian?'it-IT':'en-GB',{timeZone:'Europe/London',day:'numeric',month:'short'}).format(new Date(el.dataset.focusDay+'T12:00:00Z'));
+      el.setAttribute('aria-label',date+': '+(italian?translate(el.dataset.focusState):el.dataset.focusState));
+    }
+    for(const el of scope.querySelectorAll('[data-focus-copy]')){
+      const source=el.getAttribute('data-focus-copy');
+      const copy=italian?translate(source):source;
+      const html=root.ItalianDailyFocusLanguage.formatExplanation(copy);
+      if(el.innerHTML!==html)el.innerHTML=html;
+      el.lang=italian?'it':'en-GB';
+    }
+    for(const el of scope.querySelectorAll('[data-focus-date]')){
+      el.textContent=new Intl.DateTimeFormat(italian?'it-IT':'en-GB',{timeZone:'Europe/London',day:'numeric',month:'short'}).format(new Date(el.dataset.focusDate));
+    }
+    for(const el of scope.querySelectorAll('[data-focus-weekday]')){
+      el.textContent=new Intl.DateTimeFormat(italian?'it-IT':'en-GB',{timeZone:'Europe/London',weekday:'short'}).format(new Date(el.dataset.focusWeekday+'T12:00:00Z')).replace(/\.$/,'');
     }
     const walker=document.createTreeWalker(scope,NodeFilter.SHOW_TEXT);
     const nodes=[];let node;
@@ -190,17 +314,21 @@
     for(const textNode of nodes){
       const el=textNode.parentElement;
       if(!el || el.closest(skip) || el.closest('script,style,textarea,input,option[data-focus-source]'))continue;
-      const old=originals.get(textNode) || textNode.data;
-      originals.set(textNode,old);
-      const converted=italian?translate(old):old.trim();
-      if(converted===old.trim() && old===textNode.data)continue;
-      textNode.data=old.replace(/\S[\s\S]*\S|\S/,converted);
+      const prior=originals.get(textNode);
+      const old=prior && textNode.data===prior.output ? prior.source : textNode.data;
+      let converted=italian?translate(old):old.trim();
+      if(el.closest(heading) && !el.closest('[data-ui-preserve-case]')){
+        converted=root.ItalianUI?.title ? root.ItalianUI.title(converted,locale) : converted.replace(/(^|\s)(\p{L})/gu,(all,space,letter)=>space+letter.toLocaleUpperCase(locale));
+      }
+      const output=old.replace(/\S[\s\S]*\S|\S/,converted);
+      originals.set(textNode,{source:old,output});
+      if(textNode.data!==output)textNode.data=output;
     }
-    for(const el of scope.querySelectorAll('[aria-label],[placeholder],[title]')){
-      if(el.closest(skip))continue;
+    for(const el of scope.querySelectorAll('[aria-label],[aria-valuetext],[placeholder],[title]')){
+      if(el.closest('[data-ui-no-translate],[data-focus-target],[data-focus-source],.editorial-label,.learning-it,.learning-gloss,.pronunciation,.phonetic,.df-model')||el.hasAttribute('data-focus-day'))continue;
       const previous=originalAttributes.get(el)||{};
       const updated={...previous};
-      for(const attr of ['aria-label','placeholder','title']){
+      for(const attr of ['aria-label','aria-valuetext','placeholder','title']){
         if(!el.hasAttribute(attr))continue;
         if(!Object.prototype.hasOwnProperty.call(previous,attr))updated[attr]=el.getAttribute(attr);
         const original=updated[attr];

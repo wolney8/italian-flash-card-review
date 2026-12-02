@@ -119,7 +119,7 @@ def check_navigation(browser, base):
                 check_worksheet_entries(page, base)
             page.goto(base + '/?page=home')
             header_link(page, 'Today').click()
-            page.get_by_role('tab', name='Practice', exact=False).click()
+            page.locator('#todayPracticeTab').click()
             route(page, 'daily-practice')
             theme(page, 'light')
 
@@ -149,7 +149,7 @@ def check_navigation(browser, base):
             assert answer.evaluate('el => [el.selectionStart,el.selectionEnd]') == [2, 5]
 
             # Activities now live in the catalogue, reached from the compact sidebar.
-            page.locator('.practice-primary-nav [data-practice-browse]').click()
+            page.locator('#todayPracticeTab').click()
             route(page, 'daily-practice')
             page.locator('[data-practice-topic="visual:sounds"] [data-topic-start]').click()
             route(page, 'visual-exercises')
@@ -172,7 +172,7 @@ def check_navigation(browser, base):
             language = page.locator('.course-site-language')
             language.click()
             assert page.evaluate("localStorage.getItem('italianCourseLanguageV1')") == 'it'
-            expect(instruction).to_have_text(english)
+            expect(instruction).not_to_have_text(english)
             expect(tile).to_have_attribute('data-placed', 'true')
             language.click()
             assert page.evaluate("localStorage.getItem('italianCourseLanguageV1')") == 'en'
@@ -189,7 +189,7 @@ def check_navigation(browser, base):
             expect(picker).to_have_value('sentence')
 
             header_link(page, 'Today').click()
-            page.get_by_role('tab', name='Practice', exact=False).click()
+            page.locator('#todayPracticeTab').click()
             route(page, 'daily-practice')
             assert 'activity' not in parse_qs(urlsplit(page.url).query)
             page.locator('[data-practice-topic="photos:jobs"] [data-topic-start]').click()
@@ -214,7 +214,7 @@ def check_navigation(browser, base):
             expect(page.locator('[data-library-ready]')).to_be_visible()
             theme(page, 'dark')
             header_link(page, 'Today').click()
-            page.get_by_role('tab', name='Practice', exact=False).click()
+            page.locator('#todayPracticeTab').click()
             route(page, 'daily-practice')
             theme(page, 'dark')
             assert not errors, errors

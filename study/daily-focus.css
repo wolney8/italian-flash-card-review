@@ -145,3 +145,9 @@
 @keyframes df-ready-arrive{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
 @media(max-width:600px){.daily-focus .df-adjustment-row,.daily-focus .df-topic-choices{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){.daily-focus .df-ready-early{animation:none}}
+
+/* Today uses one page title; Focus keeps a subordinate section heading. */
+.daily-focus .df-page-title{font-size:clamp(1.75rem,3.5vw,2.5rem);margin:0}
+.daily-focus .df-topic-tags{margin:4px 0 14px}
+.daily-focus [data-focus-copy]{line-height:inherit}
+.daily-focus .df-task h2{font-size:clamp(1.4rem,2.8vw,1.9rem)}

@@ -348,8 +348,8 @@
     const validResume=ready&&knownCollection(last.lesson);
     return `<main id="guidedMain" class="guided-main">
       <p class="guided-eyebrow">${coursePill()}</p>
-      <h1 tabindex="-1" class="guided-title editorial-hero-title">${labelPair('Scegli cosa studiare.','Choose what to study.')}</h1>
-      <section class="df-home" aria-labelledby="homeFocusTitle"><div><p class="guided-eyebrow">A little practice for today</p><h2 id="homeFocusTitle">Daily Focus</h2><p>A prepared mix from your course. Choose your time and begin.</p></div><a href="?page=today" class="guided-primary">Open Daily Focus</a></section>
+      <h1 tabindex="-1" class="guided-title editorial-hero-title">${labelPair('Italiano Per Principianti','Italian For Beginners')}</h1>
+      <section class="df-home" aria-labelledby="homeFocusTitle"><div><h2 id="homeFocusTitle">Daily Focus</h2><p>Timed drills from your lessons.</p></div><a href="?page=today" class="guided-primary">Open Daily Focus</a></section>
       <div class="guided-choices">
         <a href="?page=lessons" data-guide-to="lessons" class="guided-choice"><span class="guided-choice-icon" aria-hidden="true">▣</span><strong>${labelPair('Lezioni','Lesson flashcards')}</strong><b>${labelPair('Scegli una lezione','Choose a lesson')}</b></a>
         <a href="study/study-sheets.html?mode=learn" data-guide-to="topics" class="guided-choice"><span class="guided-choice-icon" aria-hidden="true">▤</span><strong>${labelPair('Schede di studio','Study sheets')}</strong><b>${labelPair('Scegli un argomento','Choose a topic')}</b></a>
@@ -371,14 +371,14 @@
   }
   function course() {
     const stage=(label,current,items)=>`<section class="guided-course-stage"><div><h2>${label}</h2><span>${current?'Currently studying':'Planned stages — no content available yet'}</span></div><div class="guided-semesters">${items.map((name,i)=>`<span class="guided-semester ${current&&i===0?'is-current':''}">${name}${current&&i===0?' · current':name==='Details to be confirmed'?'':' · later'}</span>`).join('')}</div></section>`;
-    return `<main class="guided-main" id="guidedMain">${crumbs([{label:'Course pathway'}])}<h1 class="guided-title" tabindex="-1">${labelPair('Percorso del corso','Course pathway')}</h1><p class="guided-lede">The programme moves through Beginners (three semesters), Intermediate (three semesters), then Advanced. Advanced semester details are still to be confirmed.</p><div class="guided-course-path">${stage('Beginners',true,['Semester 1','Semester 2','Semester 3'])}${stage('Intermediate',false,['Semester 1','Semester 2','Semester 3'])}${stage('Advanced',false,['Details to be confirmed'])}</div><section class="guided-learning-note"><strong>Learn it in stages.</strong><p>Laura has explained that some ideas introduced in early lessons will make more sense as later lessons and semesters develop them. Future semesters are shown only as a pathway, not as available content.</p></section><div class="guided-actions"><button class="guided-primary" data-guide-to="lessons">Open this semester’s lessons →</button></div></main>`;
+    return `<main class="guided-main" id="guidedMain">${crumbs([{label:'Course pathway'}])}<h1 class="guided-title" tabindex="-1">${labelPair('Percorso del corso','Course pathway')}</h1><p class="guided-lede">The programme moves through Beginners (three semesters), Intermediate (three semesters), then Advanced. Advanced semester details are still to be confirmed.</p><div class="guided-course-path">${stage('Beginners',true,['Semester 1','Semester 2','Semester 3'])}${stage('Intermediate',false,['Semester 1','Semester 2','Semester 3'])}${stage('Advanced',false,['Details to be confirmed'])}</div><p class="guided-muted">Future semesters have no study materials yet.</p><div class="guided-actions"><button class="guided-primary" data-guide-to="lessons">Open this semester’s lessons →</button></div></main>`;
   }
   function feedback() {
-    return `<main class="guided-main" id="guidedMain">${crumbs([{label:'Give feedback'}])}<h1 class="guided-title" tabindex="-1">Suggest a correction</h1><p class="guided-lede">Found a translation, pronunciation or teaching issue? Leave a short comment for the course organiser. You can also comment on a specific card or study sheet.</p><section class="guided-info"><strong>Most useful feedback includes:</strong><p>The lesson or card, what seems incorrect, and what you suggest changing. A name or initials is enough.</p></section><div class="guided-actions"><button type="button" class="guided-primary" data-guide-general-feedback>Leave general feedback</button><a class="guided-secondary" href="?page=lessons" data-guide-to="lessons">Find a flashcard</a><a class="guided-secondary" href="study/study-sheets.html?mode=review">Browse study sheets to review</a></div></main>`;
+    return `<main class="guided-main" id="guidedMain">${crumbs([{label:'Give feedback'}])}<h1 class="guided-title" tabindex="-1">Suggest a correction</h1><p class="guided-lede">Report a correction for a card, study sheet or the site.</p><section class="guided-info"><strong>Include:</strong><p>The lesson or card, the issue and your suggested correction.</p></section><div class="guided-actions"><button type="button" class="guided-primary" data-guide-general-feedback>Leave general feedback</button><a class="guided-secondary" href="?page=lessons" data-guide-to="lessons">Find a flashcard</a><a class="guided-secondary" href="study/study-sheets.html?mode=review">Browse study sheets to review</a></div></main>`;
   }
   function practiceCardProgress(){
     const summary=window.ItalianPracticeProgress.summary('cards:verbs',cardList(PRACTICE_COLLECTION.id).map(card=>card.key));
-    return '<section class="practice-flashcard-progress" lang="en-GB" data-ui-no-translate aria-label="Today’s verb flashcard progress">'+
+    return '<section class="practice-flashcard-progress" aria-label="Today’s verb flashcard progress">'+
       '<a class="practice-topic-back" href="/?page=today&tab=practice">All practice topics</a>'+
       window.ItalianPracticeProgressView.render(summary,{unit:'cards',label:'Today · overall',selfAssessed:true})+
       '<p class="practice-topic-unit">Rate your recall after revealing. Got it moves a card to green; Again and Not sure keep it in red.</p>'+
@@ -389,16 +389,16 @@
     const ratings=Object.values(round.results);
     const correct=ratings.filter(rating=>rating==='known').length;
     const wrong=ratings.length-correct;
-    return '<section id="practice-card-round-progress" class="practice-round-progress practice-flashcard-round" lang="en-GB" data-ui-no-translate aria-label="This flashcard round">'+
+    return '<section id="practice-card-round-progress" class="practice-round-progress practice-flashcard-round" aria-label="This flashcard round">'+
       window.ItalianPracticeProgressView.render({total:selected.length,correct,wrong},{unit:'cards',label:'This round',scope:'round',selfAssessed:true})+'</section>';
   }
   function practiceCardMeaning(card){
     if(!card.meaning)return '';
     const prompt=String(card.prompt||'').replace(/<[^>]+>/g,' ');
     const production=card.answerLang==='it'||(/say[\s\S]*in italian|use[\s\S]*to say|introduce yourself in italian/i.test(prompt)&&card.answerLang!=='en');
-    const content='<div class="learning-gloss" lang="en-GB">'+card.meaning+'</div>';
-    return production?'<aside class="practice-word-meaning" lang="en-GB" data-ui-no-translate><strong>English meaning</strong>'+content+'</aside>':
-      '<details class="practice-word-meaning" lang="en-GB" data-ui-no-translate><summary>English meaning</summary>'+content+'</details>';
+    const content='<div class="learning-gloss" lang="en-GB" data-ui-no-translate>'+card.meaning+'</div>';
+    return production?'<aside class="practice-word-meaning"><strong>English meaning</strong>'+content+'</aside>':
+      '<details class="practice-word-meaning"><summary>English meaning</summary>'+content+'</details>';
   }
   function refreshCardProgress(){
     const panel=root?.querySelector('.practice-flashcard-progress');

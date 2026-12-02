@@ -1,6 +1,6 @@
 /* Authored reference examples, separate from lesson records and saved progress.
  * The controls compare real grammatical choices, including unavailable forms. */
-import {escapeHTML as esc, grammarHTML, grammarLabel, italian, nounForm} from './grammar-reference-format.js?v=20261129stable1';
+import {escapeHTML as esc, grammarHTML, grammarLabel, italian, nounForm, referencePair} from './grammar-reference-format.js?v=20261129stable1';
 
 export const inBuilderDefaults = Object.freeze({gender:'feminine', number:'singular', type:'definite'});
 const choices = Object.freeze({
@@ -68,7 +68,7 @@ function exampleNoun(example) {
 function examplePhrase(example, result = true) {
   if (!example.supported) return '<span>A/an has no plural form</span>';
   const className = result ? 'formation-result' : 'formation-article';
-  return '<span class="in-builder-phrase" data-article="' + example.type + '" lang="it"><span class="' + className + '">' + esc(result ? example.result : example.article) + '</span> ' + exampleNoun(example) + '</span>';
+  return '<span class="in-builder-phrase" data-article="' + example.type + '" lang="it" translate="no" data-ui-preserve-case><span class="' + className + '">' + esc(result ? example.result : example.article) + '</span> ' + exampleNoun(example) + '</span>';
 }
 
 function nounNote(example) {
@@ -113,7 +113,7 @@ export function renderInExample(selection = {}, active = true) {
   const articleWord = supported ? esc(example.article) : 'No form';
   const resultWord = supported ? esc(example.result) : 'No form';
   const blocks = '<div class="in-builder-blocks" role="group" aria-label="' + esc(supported ? example.formula : 'A/an has no plural article form') + '">' +
-    '<article class="in-builder-block in-builder-place"><h4>Start</h4><p class="in-builder-word formation-base" lang="it">' + startWord +
+    '<article class="in-builder-block in-builder-place"><h4>Start</h4><p class="in-builder-word formation-base" lang="it" translate="no" data-ui-preserve-case>' + startWord +
     '</p><p class="in-builder-block-help">' + (partitive ? 'Build “some”' : 'Place word') + '</p></article>' +
     '<span class="in-builder-operator" aria-hidden="true">+</span>' +
     '<article class="in-builder-block in-builder-article"><h4>Article</h4><p class="in-builder-word formation-article' + (supported ? '' : ' in-builder-word-message') +
@@ -124,8 +124,8 @@ export function renderInExample(selection = {}, active = true) {
     '" lang="' + (supported ? 'it' : 'en-GB') + '">' + resultWord + '</p><p class="in-builder-block-help">' +
     (supported ? indefinite ? 'Keep separate' : 'Joined form' : 'Try “some”') + '</p></article></div>';
   const phrase = supported ? examplePhrase(example) : '<span lang="en-GB">No plural a/an form</span>';
-  const sentence = supported ? '<span lang="it" class="learning-it">' + (partitive ? 'Compro ' : 'Le chiavi sono ') + '</span>' +
-    examplePhrase(example) + '<span lang="it" class="learning-it">.</span>' : '<span lang="en-GB">Choose “some” for several things.</span>';
+  const sentence = supported ? '<span lang="it" translate="no" data-ui-preserve-case class="learning-it">' + (partitive ? 'Compro ' : 'Le chiavi sono ') + '</span>' +
+    examplePhrase(example) + '<span lang="it" translate="no" data-ui-preserve-case class="learning-it">.</span>' : '<span lang="en-GB">Choose “some” for several things.</span>';
   const result = '<div class="in-builder-result"><div><p class="in-builder-eyebrow">Whole phrase</p><p class="in-builder-whole">' + phrase +
     '</p><p class="learning-gloss" lang="en-GB">' + esc(supported ? example.english : 'A/an refers to one item.') +
     '</p></div><div><p class="in-builder-eyebrow">Full sentence</p><p class="in-builder-sentence">' + sentence +
@@ -170,7 +170,7 @@ export function renderInGuide(selection = {}, active = true) {
 function controlGroup(key, title, label, options) {
   const attribute = 'data-in-' + key;
   return '<fieldset class="in-builder-control' + (key === 'type' ? ' in-builder-control-type' : '') + '"><legend>' + title + '</legend><div class="in-builder-switch" role="group" aria-label="' + label + '">' +
-    options.map(([value, text, gloss]) => '<button type="button" ' + attribute + '="' + value + '" aria-pressed="' + (inBuilderDefaults[key] === value) + '">' + grammarLabel(value, text) + (gloss ? '<span class="in-builder-choice-gloss">' + gloss + '</span>' : '') + '</button>').join('') + '</div></fieldset>';
+    options.map(([value, text, gloss]) => '<button type="button" ' + attribute + '="' + value + '" aria-pressed="' + (inBuilderDefaults[key] === value) + '">' + grammarLabel(value, text) + (gloss ? '<span class="in-builder-choice-gloss">' + referencePair(gloss,{definite:'il / la',indefinite:'un / una',partitive:'del / della'}[value]) + '</span>' : '') + '</button>').join('') + '</div></fieldset>';
 }
 
 export function renderInBuilder() {
@@ -180,11 +180,11 @@ export function renderInBuilder() {
     '<div class="in-builder" data-in-builder><div class="in-builder-toolbar"><p class="in-builder-eyebrow">Worked example</p><button type="button" class="in-builder-reset" data-in-reset>Reset example</button></div>' +
     '<div class="in-builder-controls">' + controlGroup('gender', 'Gender', 'Choose grammatical gender', [['feminine','Feminine'],['masculine','Masculine']]) + controlGroup('number', 'Number', 'Choose grammatical number', [['singular','Singular'],['plural','Plural']]) + controlGroup('type', 'Article type', 'Choose article type', [['definite','Definite','the'],['indefinite','Indefinite','a / an'],['partitive','Partitive','some']]) + '</div>' +
     '<div class="in-builder-stage" data-in-example>' + selections.map(selection => renderInExample(selection, stateKey(selection) === defaults)).join('') + '</div>' +
-    '<p class="sr" data-in-announcement role="status" aria-live="polite" aria-atomic="true"></p>' +
+    '<p class="sr" data-in-announcement data-ui-managed-locale role="status" aria-live="polite" aria-atomic="true"></p>' +
     '<details class="in-builder-guide"><summary>Why this form?</summary><div data-in-guides>' + selections.map(selection => renderInGuide(selection, stateKey(selection) === defaults)).join('') + '</div></details>' +
     '<details class="in-builder-comparison-details"><summary>Compare with previous example</summary><p data-in-compare-hint>Change a setting to compare your previous and current examples.</p><div class="in-builder-change-note" data-in-change hidden></div></details>' +
     '<details class="in-builder-practice"><summary><span><strong>Your turn</strong><span>Practise “in the” with a new noun</span></span></summary><div class="in-builder-practice-body"><p class="in-builder-practice-prompt">Build <strong>“in the house”</strong>.</p><p>For this exercise, combine ' + italian('in') + ' with ' + italian('la casa') + ' (“the house”). Keep the definite article.</p>' +
-    '<form data-in-practice novalidate><label for="in-builder-answer">Type the whole Italian phrase</label><p class="in-builder-answer-help" id="in-builder-answer-help">Use the joined form and the noun. The joined form on its own is also accepted.</p><div class="in-builder-answer-row"><input id="in-builder-answer" name="phrase" type="text" lang="it" autocomplete="off" autocapitalize="none" spellcheck="false" aria-describedby="in-builder-answer-help"><button type="submit" class="primary">Check answer</button></div>' +
+    '<form data-in-practice novalidate><label for="in-builder-answer">Type the whole Italian phrase</label><p class="in-builder-answer-help" id="in-builder-answer-help">Use the joined form and the noun. The joined form on its own is also accepted.</p><div class="in-builder-answer-row"><input id="in-builder-answer" name="phrase" type="text" lang="it" translate="no" data-ui-preserve-case autocomplete="off" autocapitalize="none" spellcheck="false" aria-describedby="in-builder-answer-help"><button type="submit" class="primary">Check answer</button></div>' +
     '<div class="in-builder-feedback" data-in-feedback role="status" aria-live="polite" aria-atomic="true" hidden></div></form></div></details></div><p class="in-builder-caution"><strong>Check the Italian phrase first.</strong> When it uses ' + italian('in') + ' and a definite article, join them. English “the” does not always need an Italian article: ' + italian('in cucina') + ' already means “in the kitchen”.</p></section>';
 }
 
@@ -201,6 +201,20 @@ export function checkInAnswer(value) {
 
 function widgetSelection(widget) {
   return normaliseInSelection(Object.fromEntries(Object.keys(choices).map(key => [key, widget.querySelector('[data-in-' + key + '][aria-pressed="true"]')?.getAttribute('data-in-' + key)])));
+}
+
+function refreshAnnouncement(widget, {silent=false} = {}) {
+  const announcement=widget.querySelector('[data-in-announcement]');
+  const action=announcement?.dataset.action;
+  if(!action)return;
+  const example=getInExample(widgetSelection(widget));
+  const text=value=>window.ItalianReferenceLocale?.text(value) || value;
+  announcement.setAttribute('aria-live',silent?'off':'polite');
+  announcement.lang=window.ItalianUI?.language || 'en';
+  announcement.textContent=text(action)+' '+text(example.gender)+', '+text(example.number)+', '+text(example.type)+'. '+
+    (example.supported ? example.formula+'. '+example.result+' '+example.noun+'. '+text(example.english)+'.' : text('A/an has no plural form. Choose Compare with some for an alternative.'))+
+    (example.amount ? ' '+text('This example uses an amount of')+' '+text(example.meaning)+'.' : '');
+  if(silent)requestAnimationFrame(()=>{if(announcement.isConnected)announcement.setAttribute('aria-live','polite');});
 }
 
 function updateWidget(widget, selection, change, reset = false) {
@@ -223,10 +237,14 @@ function updateWidget(widget, selection, change, reset = false) {
   widget.querySelector('[data-in-compare-hint]').hidden = !reset;
   changeNote.innerHTML = reset ? '' : grammarHTML('<strong>' + esc(change) + ' changed.</strong><div class="in-builder-change-pair"><div><span>Previous example</span><p>' + examplePhrase(previous) + '</p>' + (previous.supported ? '<small>' + esc(previous.english) + '</small>' : '') + '</div><div><span>Current example</span><p>' + examplePhrase(example) + '</p>' + (example.supported ? '<small>' + esc(example.english) + '</small>' : '') + '</div></div>');
   // The fixed in + la casa practice and its draft remain visible and untouched.
-  widget.querySelector('[data-in-announcement]').textContent = (reset ? 'Example reset. ' : change + ' changed. ') + example.gender + ', ' + example.number + ', ' + example.type + '. ' + (example.supported ? example.formula + '. ' + example.result + ' ' + example.noun + '. ' + example.english + '.' : 'A/an has no plural form. Choose Compare with some for an alternative.') + (example.amount ? ' This example uses an amount of ' + example.meaning + '.' : '');
+  widget.querySelector('[data-in-announcement]').dataset.action=reset ? 'Example reset.' : change+' changed.';
+  refreshAnnouncement(widget);
 }
 
 export function bindInBuilder(root, signal) {
+  window.addEventListener('italian-interface-language-changed',()=>{
+    for(const widget of root.querySelectorAll('[data-in-builder]'))refreshAnnouncement(widget,{silent:true});
+  },{signal});
   root.addEventListener('click', event => {
     const button = event.target.closest('[data-in-gender], [data-in-number], [data-in-type], [data-in-show-partitive], [data-in-reset]');
     if (!button || !root.contains(button)) return;
@@ -252,7 +270,7 @@ export function bindInBuilder(root, signal) {
     const result = checkInAnswer(input.value);
     const feedback = form.querySelector('[data-in-feedback]');
     feedback.dataset.result = result.correct ? 'correct' : result.kind === 'empty' ? 'empty' : 'retry';
-    feedback.innerHTML = grammarHTML('<strong>' + esc(result.title) + '</strong><p>' + esc(result.explanation) + '</p>' + (result.model ? '<p class="learning-it" lang="it">in + la = nella</p><p class="learning-it in-builder-answer-model" lang="it">' + esc(result.model) + '</p>' : ''));
+    feedback.innerHTML = grammarHTML('<strong>' + esc(result.title) + '</strong><p>' + esc(result.explanation) + '</p>' + (result.model ? '<p class="learning-it" lang="it" translate="no" data-ui-preserve-case>in + la = nella</p><p class="learning-it in-builder-answer-model" lang="it" translate="no" data-ui-preserve-case>' + esc(result.model) + '</p>' : ''));
     feedback.hidden = false;
     input.setAttribute('aria-invalid', String(!result.correct && result.kind !== 'alternative'));
   }, {signal});

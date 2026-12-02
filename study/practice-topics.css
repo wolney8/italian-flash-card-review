@@ -39,6 +39,9 @@
 }
 .course-practice.daily-page #practice-topics-view > header p { max-width: 68ch; color: var(--muted); line-height: 1.65; }
 .course-practice.daily-page .practice-topics-note { max-width: 68ch; margin: 0 0 24px; color: var(--muted); font-size: .94rem; line-height: 1.6; }
+.course-practice.daily-page .practice-progress-help { margin: 0 0 26px; padding: 0; border: 0; background: none; }
+.course-practice.daily-page .practice-progress-help > summary { width: fit-content; min-height: 40px; padding: 4px 0; color: var(--muted); font-size: .875rem; }
+.course-practice.daily-page .practice-progress-help > p { padding: 8px 0 0; max-width: 65ch; color: var(--muted); font-size: .94rem; line-height: 1.6; }
 .course-practice.daily-page .practice-topics-group { margin: 0 0 30px; min-width: 0; }
 .course-practice.daily-page .practice-topics-group > h3 { margin: 0 0 6px; font-size: 1.125rem; font-weight: 600; line-height: 1.4; color: var(--ink); }
 .course-practice.daily-page .practice-topics-group > p { margin: 0 0 14px; color: var(--muted); font-size: .94rem; line-height: 1.6; }

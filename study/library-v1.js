@@ -146,12 +146,12 @@ function homeworkMarkup(lessonId) {
    '<li><a href="https://dashboard.blooket.com/set/'+esc(id)+'">'+pair(en,it)+'</a></li>').join('');
  const reference = (evidence?.reference || []).map(item => '<li><strong>'+esc(item.label)+'</strong> '+esc(item.task)+'<small class="homework-source">'+esc(item.source.file)+' · '+esc(item.source.locator)+'</small></li>').join('');
  return '<section class="library-homework" aria-labelledby="homework-title-'+lessonId+'"><h3 id="homework-title-'+lessonId+'">'+pair('Homework checklist','Compiti da completare')+'</h3>'+
-   '<p class="homework-intro" lang="en-GB" data-ui-no-translate>Tick each task when you finish it. Your ticks are saved in this browser.</p>'+
-   '<h4>'+pair('Course handbook','Libro di corso')+'</h4><p lang="it">Nuovo Espresso Plus 1</p><ul class="homework-list" lang="en-GB" data-ui-no-translate>'+pages+'</ul>'+
+   '<p class="homework-intro">Tick each task when you finish it. Your ticks are saved in this browser.</p>'+
+   '<h4>'+pair('Course handbook','Libro di corso')+'</h4><p lang="it">Nuovo Espresso Plus 1</p><ul class="homework-list">'+pages+'</ul>'+
    (lessonId==='L1'?'<p class="homework-source">Laura lists exercises 1 to 4 across pages 164 and 165 without assigning each exercise to one page.</p>':'')+
-   (evidence?.handouts.length?'<h4>'+pair('Worksheets and speaking','Schede e pratica orale')+'</h4><ul class="homework-list" lang="en-GB" data-ui-no-translate>'+rows(evidence.handouts,'handout')+'</ul>':'')+
+   (evidence?.handouts.length?'<h4>'+pair('Worksheets and speaking','Schede e pratica orale')+'</h4><ul class="homework-list">'+rows(evidence.handouts,'handout')+'</ul>':'')+
    (reference||quizzes?'<details class="homework-revision"><summary>'+pair('Further reading and optional revision','Approfondimenti e ripasso facoltativo')+'</summary>'+
-   (reference?'<h4>'+pair('Book references','Riferimenti nel libro')+'</h4><ul lang="en-GB" data-ui-no-translate>'+reference+'</ul>':'')+
+   (reference?'<h4>'+pair('Book references','Riferimenti nel libro')+'</h4><ul>'+reference+'</ul>':'')+
    (quizzes?'<h4>'+pair('Online practice','Esercizi online')+'</h4><ul>'+quizzes+'</ul>':'')+'</details>':'')+'</section>';
 }
 function extraMarkup(ids,lesson,browse){if(!ids.length)return '';return '<details class="library-extras"><summary>'+pair('Extra practice','Esercizi aggiuntivi')+'</summary>'+ids.filter(id=>sets[id]).map(id=>'<a class="library-topic-row" href="'+href(id,lesson,null,browse)+'"><span><strong>'+pair(sets[id].title,sets[id].it)+'</strong><small>'+progress([id])+'</small></span><span aria-hidden="true">›</span></a>').join('')+'</details>';}

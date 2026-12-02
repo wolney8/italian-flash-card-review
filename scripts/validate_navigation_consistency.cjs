@@ -60,7 +60,7 @@ assert.match(css,/\.course-site-navigation \.editorial-label-main\{[^}]*font-wei
 assert.match(css,/\.course-site-navigation \.editorial-label-sub\{[^}]*font-size:12px/);
 assert.match(css,/@media\(max-width:960px\)/);
 assert.match(css,/\.course-site-navigation\.is-open/);
-console.log('PASS '+variants+' identical header variants, responsive navigation and English-only breadcrumbs.');
+console.log('PASS '+variants+' identical header variants, responsive navigation and localisable breadcrumb source labels.');
 
 // Keep non-instructional metadata off live study pages.
 const detail=read('study/study-sheets-v5.js');

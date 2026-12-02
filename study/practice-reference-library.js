@@ -1,3 +1,4 @@
+import {renderTopicTags} from './study-topic-tags.js?v=20261202nav1';
 /* Permanent reference sheets share the course's existing catalogues and views.
  * Add a sheet here to expose it in both the sidebar and the reference catalogue. */
 import {renderComparison} from './present-conjugation-comparison.js?v=20261126references1';
@@ -32,7 +33,7 @@ function nounPhrase(phrase) {
 }
 
 function sourceNotes(keys) {
-  return '<details class="reference-extra grammar-sources" data-grammar-source data-ui-no-translate><summary>Grammar references</summary>' +
+  return '<details class="reference-extra grammar-sources" data-grammar-source><summary>Grammar references</summary>' +
     '<p>Further explanations of the grammar patterns used in this sheet.</p><ul>' +
     keys.map(key => '<li><a href="' + esc(grammarSources[key].url) + '" target="_blank" rel="noreferrer">' + esc(grammarSources[key].title) + '</a></li>').join('') + '</ul></details>';
 }
@@ -157,6 +158,7 @@ export function chooseReferenceVerb(verbs,current='',random=Math.random) {
 
 function referenceVerbs() {
   const records = typeof window === 'undefined' ? [] : window.ItalianVerbReference?.verbs || window.ItalianDailyVerbs?.verbs || [];
+  for (const verb of records) window.ItalianReferenceLocale?.registerVerb(verb);
   return [...records].sort((a,b) => a.name.localeCompare(b.name,'it'));
 }
 
@@ -164,7 +166,7 @@ function verbReference(name) {
   const verbs = referenceVerbs();
   const selected = verbs.find(verb => verb.name === name) || verbs[0];
   return '<div class="reference-verb-controls"><label class="reference-verb-picker" for="practice-reference-verb">Choose a verb' +
-    '<select id="practice-reference-verb">' + verbs.map(verb => '<option value="' + esc(verb.name) + '"' + (verb.name === selected.name ? ' selected' : '') + '>' + esc(verb.name) + ' (' + esc(verb.meaning) + ')</option>').join('') + '</select></label>' +
+    '<select id="practice-reference-verb">' + verbs.map(verb => '<option data-ui-preserve-case value="' + esc(verb.name) + '"' + (verb.name === selected.name ? ' selected' : '') + '>' + esc(verb.name) + ' (' + esc(verb.meaning) + ')</option>').join('') + '</select></label>' +
     '<button type="button" class="secondary reference-random-verb" data-reference-random>Choose a random verb</button></div>' +
     '<div id="practice-reference-verb-body">' + window.ItalianVerbReferenceView.render(selected) + '</div>';
 }
@@ -222,7 +224,7 @@ export function renderPracticeCTA(id,options={}) {
 
 export function renderReference(id, options = {}) {
   if (id === 'all') return '<div class="practice-reference-catalogue">' + referenceSheets.map(sheet =>
-    '<a class="practice-reference-card" data-reference="' + sheet.id + '" href="' + esc(referenceHref(sheet.id)) + '"><strong>' + esc(sheet.title) + '</strong><span>' + esc(sheet.description) + '</span><span class="reference-card-action">Open reference</span></a>'
+    '<a class="practice-reference-card" data-reference="' + sheet.id + '" href="' + esc(referenceHref(sheet.id)) + '"><strong>' + esc(sheet.title) + '</strong><span>' + esc(sheet.description) + '</span>' + renderTopicTags(sheet.id) + '<span class="reference-card-action">Open reference</span></a>'
   ).join('') + '</div>';
   const sheet = referenceFor(id);
   if (!sheet) return '';

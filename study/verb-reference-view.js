@@ -4,7 +4,7 @@
   'use strict';
   const esc = value => String(value ?? '').replace(/[&<>"']/g, character => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[character]));
   const lines = value => esc(value).replace(/\n/g, '<br>');
-  const formatItalian = (value, verb) => '<span class="learning-it" lang="it">' + (verb ? formatVerbText(value, verb) : lines(value)) + '</span>';
+  const formatItalian = (value, verb) => '<span class="learning-it" lang="it" translate="no" data-ui-preserve-case>' + (verb ? formatVerbText(value, verb) : lines(value)) + '</span>';
   const formatMeaning = value => '<span class="learning-gloss" lang="en-GB">' + lines(value) + '</span>';
   const regexEscape = value => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
@@ -171,8 +171,8 @@
   }
 
   function spellingNote(verb) {
-    if (verb.singleI) return '<p class="verb-spelling-note">The written stem changes before an ending beginning with <span lang="it">i</span>, so the word keeps one <span lang="it">i</span>. The table shows the exact spelling.</p>';
-    if (verb.hardC || /[cg]are$/.test(verb.name)) return '<p class="verb-spelling-note">For <span lang="it">-care</span> and <span lang="it">-gare</span> verbs, <span lang="it">h</span> stays with the written stem before <span class="verb-ending" lang="it">i</span> and <span class="verb-ending" lang="it">iamo</span> to keep the hard sound.</p>';
+    if (verb.singleI) return '<p class="verb-spelling-note">The written stem changes before an ending beginning with <span lang="it" translate="no" data-ui-preserve-case>i</span>, so the word keeps one <span lang="it" translate="no" data-ui-preserve-case>i</span>. The table shows the exact spelling.</p>';
+    if (verb.hardC || /[cg]are$/.test(verb.name)) return '<p class="verb-spelling-note">For <span lang="it" translate="no" data-ui-preserve-case>-care</span> and <span lang="it" translate="no" data-ui-preserve-case>-gare</span> verbs, <span lang="it" translate="no" data-ui-preserve-case>h</span> stays with the written stem before <span class="verb-ending" lang="it" translate="no" data-ui-preserve-case>i</span> and <span class="verb-ending" lang="it" translate="no" data-ui-preserve-case>iamo</span> to keep the hard sound.</p>';
     return '';
   }
 
@@ -199,29 +199,32 @@
     return 'Added practice' + (source?.label && source.label !== 'Added practice' ? ' · ' + source.label : '');
   }
 
+  const referencePair = (en,it) => root.ItalianUI?.pair(en,it) || '<span class="editorial-label"><span class="editorial-label-main" lang="en">'+esc(en)+'</span><span class="editorial-label-sub" lang="it">'+esc(it)+'</span></span>';
+
   function examples(verb) {
     const uses = verb.uses?.length ? verb.uses : [{category:'Example',italian:verb.example,english:verb.translation,source:{kind:'supplementary'}}];
     return '<div class="verb-use-grid">' + uses.map(use =>
       '<article class="verb-use" data-use-id="' + esc(use.id || 'example') + '" data-source-kind="' + esc(use.source?.kind || 'supplementary') + '">' +
       '<h5>' + esc(use.category || 'Example') + '</h5>' +
-      '<p class="verb-use-italian">' + formatItalian(use.italian, verb) + '</p><p class="verb-use-english">' + formatMeaning(use.english) + '</p>' +
+      '<p class="verb-use-italian">' + formatItalian(use.italian, verb) + '</p><p class="verb-use-english">' + referencePair(use.english,use.italian) + '</p>' +
       (use.note ? '<p class="verb-use-note">' + formatExplanation(use.note, verb) + '</p>' : '') + '</article>'
     ).join('') + '</div>';
   }
 
   function render(verb) {
+    root.ItalianReferenceLocale?.registerVerb(verb);
     const tense = present(verb);
     const hasEndings = tense.regularity === 'regular' && verb.parts?.length === 6 && people.every((_, index) => formParts(verb, index));
     const hasSounds = verb.sounds?.length === 6;
     const sourcePending = verb.sourceStatus === 'learner-report-pending-source';
-    const row = (person, index) => '<tr><th scope="row"><span lang="it">' + esc(person[0]) + '</span><span class="verb-person-gloss">' + esc(person[1]) + '</span></th>' +
-      '<td><span class="verb-written-form" lang="it">' + formatForm(verb, index) + '</span>' +
-      (hasSounds ? '<span class="verb-reading-guide">Say: ' + esc(verb.sounds[index]) + '</span>' : '') + '</td>' +
-      (hasEndings ? '<td lang="it"><span class="verb-ending">-' + esc(verb.parts[index].ending) + '</span></td>' : '') + '</tr>';
+    const row = (person, index) => '<tr><th scope="row"><span lang="it" translate="no" data-ui-preserve-case>' + esc(person[0]) + '</span><span class="verb-person-gloss">' + esc(person[1]) + '</span></th>' +
+      '<td><span class="verb-written-form" lang="it" translate="no" data-ui-preserve-case>' + formatForm(verb, index) + '</span>' +
+      (hasSounds ? '<span class="verb-reading-guide"><span>Say:</span> <span data-ui-no-translate data-ui-preserve-case>' + esc(verb.sounds[index]) + '</span></span>' : '') + '</td>' +
+      (hasEndings ? '<td lang="it" translate="no" data-ui-preserve-case><span class="verb-ending">-' + esc(verb.parts[index].ending) + '</span></td>' : '') + '</tr>';
     const meta = [tense.label, patternLabel(verb), familyLabel(verb)].filter(Boolean).join(' · ');
-    return '<section class="verb-reference-card" lang="en-GB" data-ui-no-translate aria-label="Forms and uses of ' + esc(verb.name) + '">' +
-      '<header class="verb-card-heading"><h3><span lang="it">' + esc(verb.name) + '</span><span class="verb-card-meaning">' + formatMeaning(verb.meaning) + '</span></h3>' +
-      '<p class="verb-card-meta">' + esc(meta) + '</p>' + (verb.sound ? '<p class="verb-reading-guide">Say the infinitive: ' + esc(verb.sound) + '</p>' : '') +
+    return '<section class="verb-reference-card" lang="en-GB" aria-label="Forms and uses of ' + esc(verb.name) + '">' +
+      '<header class="verb-card-heading"><h3><span lang="it" translate="no" data-ui-preserve-case>' + esc(verb.name) + '</span><span class="verb-card-meaning">' + referencePair(verb.meaning,verb.name) + '</span></h3>' +
+      '<p class="verb-card-meta">' + esc(meta) + '</p>' + (verb.sound ? '<p class="verb-reading-guide"><span>Say the infinitive:</span> <span data-ui-no-translate data-ui-preserve-case>' + esc(verb.sound) + '</span></p>' : '') +
       (sourcePending ? '<p class="verb-coverage-notice">' + esc(verb.source) + '</p>' : '') + '</header>' +
       '<div class="verb-reference-columns"><div class="verb-uses-column"><h4>When to use it</h4>' + (verb.usage ? '<p class="verb-usage-intro">' + formatExplanation(verb.usage, verb) + '</p>' : '') + examples(verb) + '</div>' +
       '<div class="verb-forms-column">' + (hasEndings ? formLegend() : '') + '<table class="verb-reference-table"><caption>All six present forms</caption><thead><tr><th scope="col">Subject</th><th scope="col">Present form</th>' +
