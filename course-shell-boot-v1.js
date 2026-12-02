@@ -2,7 +2,9 @@
 (function(root){'use strict';
 let released=false,timer;
 function ready(){if(released)return;const study=!!document.getElementById('studySheets');
- if(study){if(!document.getElementById('studyGuideHeader'))return;if(!document.querySelector('[data-library-ready],.study-pack-sheet[data-library-detail=ready]'))return;}
+ if(study){if(!document.getElementById('studyGuideHeader'))return;if(!document.querySelector('[data-library-ready],.study-pack-sheet[data-library-detail=ready]'))return;
+  if(document.documentElement.hasAttribute('data-study-catalogue')&&document.body.classList.contains('study-sheet-library')&&!document.querySelector('[data-library-catalogue-ready]'))return;
+ }
  else if(!document.querySelector('#guidedExperience .course-site-header'))return;
  root.ItalianUI?.refresh();
  requestAnimationFrame(()=>requestAnimationFrame(()=>{

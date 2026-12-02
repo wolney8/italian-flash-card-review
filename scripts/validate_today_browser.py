@@ -82,6 +82,9 @@ try:
   page.locator('.library-lesson-detail').wait_for(timeout=60000)
   assert page.locator('[data-library-lesson=L9]').count()==1
   assert page.locator('.library-homework [data-homework-item]').count()==8
+  homework_panel=page.locator('details.library-homework-disclosure')
+  assert homework_panel.get_attribute('open') is None
+  homework_panel.locator(':scope > summary').click()
   assert 'p. 171' in page.locator('.library-homework').inner_text()
   page.locator('.homework-revision summary').click()
   assert 'p. 233' in page.locator('.library-homework').inner_text()

@@ -91,7 +91,7 @@ export function metadataFor(topicId, options = {}) {
   else if(options.lessons?.length)courses=[{semester:positiveNumber(options.semester)||original.courses[0]?.semester||1,lessons:options.lessons}];
   else if(positiveNumber(options.semester)&&original.courses.length)courses=[{semester:options.semester,lessons:original.courses.flatMap(course=>course.lessons)}];
   courses=normaliseCourses(courses);
-  const tags=[...original.tags];
+  const tags=Array.isArray(options.tags)?options.tags.filter(value=>words[value]):[...original.tags];
   for(const value of [options.family,options.focus,options.group])if(words[value])tags.push(value);
   // Keep lessons available to existing consumers; courses is the semester-aware source.
   return {courses,lessons:[...new Set(courses.flatMap(course=>course.lessons))],tags:[...new Set(tags)]};

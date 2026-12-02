@@ -1,0 +1,536 @@
+/* Course workbook catalogue. Worksheet detail pages keep their existing layout. */
+html[data-study-catalogue] main > header.hero {
+  background: transparent !important;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.study-sheet-library.lesson-library.library-catalogue-enabled #studyNav {
+  display: none;
+}
+
+.study-sheet-library.lesson-library .library-catalogue-shell {
+  --green: var(--mint);
+  --primary: var(--mint);
+  --primary-ink: #fff9ef;
+  --semantic-informal: #8a4b00;
+  --semantic-formal: #6741a3;
+  --semantic-masculine: #165da6;
+  --semantic-feminine: #9d2e62;
+  --semantic-singular: #775500;
+  --semantic-plural: #146a56;
+  --semantic-definite: #4a4a9d;
+  --semantic-indefinite: #8a4525;
+  --semantic-partitive: #076571;
+  --grammar-stem: #285d47;
+  --grammar-ending: #8b4d15;
+  display: grid;
+  grid-template-columns: 210px minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+  min-width: 0;
+  color: var(--ink);
+}
+
+html[data-italian-theme="dark"] .study-sheet-library.lesson-library .library-catalogue-shell {
+  --primary-ink: #213327;
+  --semantic-informal: #ffbf69;
+  --semantic-formal: #d2b5ff;
+  --semantic-masculine: #9ac8ff;
+  --semantic-feminine: #ffb3d1;
+  --semantic-singular: #ffd166;
+  --semantic-plural: #9ee3cf;
+  --semantic-definite: #bec6ff;
+  --semantic-indefinite: #f0b790;
+  --semantic-partitive: #8ad5df;
+  --grammar-stem: #bcd4bd;
+  --grammar-ending: #f0c58b;
+}
+
+.study-sheet-library.lesson-library .library-catalogue-sidebar {
+  position: sticky;
+  top: 20px;
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--paper);
+}
+
+.study-sheet-library.lesson-library .library-catalogue-sidebar h2 {
+  margin: 5px 8px 10px;
+  font-family: inherit;
+  font-size: .875rem;
+  font-weight: 650;
+  line-height: 1.4;
+}
+
+.study-sheet-library.lesson-library .library-catalogue-nav {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.study-sheet-library.lesson-library .library-nav-link {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 10px;
+  min-width: 0;
+  min-height: 48px;
+  box-sizing: border-box;
+  padding: 10px 12px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--ink);
+  font-size: .95rem;
+  font-weight: 600;
+  line-height: 1.45;
+  text-align: left;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.study-sheet-library.lesson-library .library-nav-link:hover {
+  border-color: var(--line);
+  background: var(--paper2);
+}
+
+.study-sheet-library.lesson-library .library-nav-link[aria-current="page"] {
+  border-color: var(--mint);
+  background: color-mix(in srgb, var(--mint) 12%, var(--paper));
+  color: var(--mint);
+  box-shadow: inset 4px 0 0 var(--mint);
+}
+
+.study-sheet-library.lesson-library .library-nav-link svg {
+  flex: 0 0 22px;
+  width: 22px;
+  height: 22px;
+}
+
+.study-sheet-library.lesson-library .library-nav-link small {
+  display: block;
+  margin-top: 3px;
+  color: var(--muted);
+  font-size: .8125rem;
+  font-weight: 400;
+}
+
+.study-sheet-library.lesson-library .library-catalogue-sidebar hr {
+  height: 1px;
+  margin: 14px 8px;
+  border: 0;
+  background: var(--line);
+}
+
+.study-sheet-library.lesson-library .library-lesson-picker {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+  margin: 16px 0 6px;
+  color: var(--muted);
+  font-size: .875rem;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.study-sheet-library.lesson-library .library-lesson-picker select {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  min-height: 46px;
+  padding: 10px 30px 10px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--paper2);
+  color: var(--ink);
+  font: inherit;
+  font-size: .875rem;
+}
+
+.study-sheet-library.lesson-library :is(.library-catalogue-main, #libraryCatalogueResults) {
+  min-width: 0;
+}
+
+.study-sheet-library.lesson-library #libraryCatalogueFilters {
+  margin-bottom: 22px;
+}
+
+.study-sheet-library.lesson-library .library-section-heading {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+  margin: 24px 0 14px;
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 1.125rem;
+  font-weight: 650;
+  line-height: 1.45;
+}
+
+.study-sheet-library.lesson-library .library-section-heading:first-child {
+  margin-top: 0;
+}
+
+.study-sheet-library.lesson-library .library-section-heading::after {
+  content: '';
+  flex: 1;
+  min-width: 20px;
+  height: 1px;
+  background: var(--line);
+}
+
+.study-sheet-library.lesson-library .library-catalogue-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  min-width: 0;
+  margin: 0 0 24px;
+}
+
+.study-sheet-library.lesson-library .library-catalogue-card {
+  display: grid;
+  grid-template-rows: auto auto 1fr auto;
+  align-items: start;
+  gap: 12px;
+  min-width: 0;
+  margin: 0;
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--paper);
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.study-sheet-library.lesson-library .library-catalogue-card:focus-within {
+  border-color: var(--mint);
+}
+
+.study-sheet-library.lesson-library .library-card-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  min-width: 0;
+}
+
+.study-sheet-library.lesson-library .library-card-heading h3 {
+  min-width: 0;
+  margin: 0;
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 1.0625rem;
+  font-weight: 700;
+  line-height: 1.45;
+}
+
+.study-sheet-library.lesson-library .library-card-heading h3 a {
+  color: inherit;
+  text-decoration: none;
+  text-underline-offset: .2em;
+}
+
+.study-sheet-library.lesson-library .library-card-heading h3 a:hover {
+  text-decoration: underline;
+}
+
+.study-sheet-library.lesson-library .library-card-heading > :is(.library-semester-label, .study-semester-label) {
+  flex: 0 0 auto;
+  max-width: 43%;
+  padding-top: 2px;
+  color: var(--tag-semester);
+  font-size: .8125rem;
+  font-weight: 650;
+  line-height: 1.5;
+  text-align: right;
+}
+
+.study-sheet-library.lesson-library .library-card-tags {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+}
+
+.study-sheet-library.lesson-library .library-card-tags .study-topic-tags {
+  align-items: flex-start;
+  margin: 0;
+  padding: 0;
+}
+
+.study-sheet-library.lesson-library .library-card-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-content: start;
+  align-items: baseline;
+  gap: 4px 12px;
+  min-width: 0;
+  margin: 0;
+  color: var(--muted);
+  font-size: .875rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.5;
+}
+
+.study-sheet-library.lesson-library .library-card-meta > p {
+  width: 100%;
+  margin: 0;
+}
+
+.study-sheet-library.lesson-library .library-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding-top: 2px;
+}
+
+.study-sheet-library.lesson-library :is(.library-card-actions, .library-lesson-header .library-actions) :is(a, button) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-height: 44px;
+  max-width: 100%;
+  padding: 9px 13px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--paper);
+  color: var(--mint);
+  font: inherit;
+  font-size: .875rem;
+  font-weight: 600;
+  line-height: 1.5;
+  text-align: center;
+  text-decoration: none;
+  white-space: normal;
+  cursor: pointer;
+}
+
+.study-sheet-library.lesson-library :is(.library-card-actions, .library-lesson-header .library-actions) :is(.library-primary, .library-card-primary, .button:not(.secondary)) {
+  border-color: var(--mint);
+  background: var(--mint);
+  color: var(--primary-ink);
+}
+
+.study-sheet-library.lesson-library :is(.library-card-actions, .library-lesson-header .library-actions) :is(a, button):hover {
+  border-color: var(--mint);
+}
+
+/* Optional worksheet links stay inside the action row as a compact text list. */
+.study-sheet-library.lesson-library #top .library-worksheet-choices {
+  flex: 1 0 100%;
+  width: 100%;
+  min-width: 0;
+  margin: 4px 0 0;
+  padding: 0;
+  border: 0;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+  background: transparent;
+}
+
+.study-sheet-library.lesson-library #top .library-worksheet-choices > summary {
+  min-height: 44px;
+  padding: 10px 30px 10px 0;
+  border: 0;
+  border-radius: 0;
+  font-size: .875rem;
+  font-weight: 600;
+}
+
+.study-sheet-library.lesson-library #top .library-worksheet-choices > summary::after {
+  right: 8px;
+}
+
+.study-sheet-library.lesson-library #top .library-worksheet-choices > ul {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.study-sheet-library.lesson-library #top .library-worksheet-choices li {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+}
+
+.study-sheet-library.lesson-library #top .library-worksheet-choices li a {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  margin: 0;
+  padding: 8px 4px;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--ink);
+  font-size: .875rem;
+  font-weight: 400;
+  line-height: 1.5;
+  text-align: left;
+  text-decoration: none;
+  text-underline-offset: .2em;
+}
+
+.study-sheet-library.lesson-library #top .library-worksheet-choices li a:hover {
+  background: var(--paper2);
+  color: var(--mint);
+  text-decoration: underline;
+}
+
+.study-sheet-library.lesson-library .library-lesson-header {
+  margin: 0 0 20px;
+  min-width: 0;
+}
+
+.study-sheet-library.lesson-library .library-lesson-header .eyebrow {
+  margin: 0 0 6px;
+  color: var(--tag-lesson);
+  font-size: .875rem;
+  font-weight: 650;
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+.study-sheet-library.lesson-library .library-lesson-header h2 {
+  margin: 0;
+  font-family: 'Iowan Old Style', Georgia, serif;
+  font-size: clamp(1.6rem, 3vw, 2rem);
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.study-sheet-library.lesson-library .library-lesson-header .library-actions {
+  margin: 14px 0 0;
+}
+
+.study-sheet-library.lesson-library .library-homework-disclosure {
+  margin: 20px 0;
+}
+
+.study-sheet-library.lesson-library #top .library-homework-disclosure > summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 14px;
+}
+
+.study-sheet-library.lesson-library .library-homework-count {
+  margin-left: auto;
+  color: var(--muted);
+  font-size: .875rem;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+
+.study-sheet-library.lesson-library .library-homework-disclosure > .library-homework {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.study-sheet-library.lesson-library .library-homework-disclosure .library-homework h3:first-child {
+  margin-top: 0;
+}
+
+/* Retain the section's accessible name without repeating its visible summary. */
+.study-sheet-library.lesson-library #top .library-homework-disclosure > .library-homework > h3:first-child {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+.study-sheet-library.lesson-library .library-catalogue-shell :is(.editorial-label-main, .editorial-label-sub) {
+  font-size: inherit;
+  font-weight: inherit;
+  line-height: inherit;
+}
+
+.study-sheet-library.lesson-library .library-catalogue-shell :is(a, button, input, select, summary):focus-visible {
+  outline: 3px solid var(--pink);
+  outline-offset: 3px;
+}
+
+.study-sheet-library.lesson-library .library-catalogue-shell [hidden] {
+  display: none !important;
+}
+
+/* Each desktop pair shares title, tag, progress and action baselines. */
+@supports (grid-template-rows: subgrid) {
+  @media (min-width: 801px) {
+    .study-sheet-library.lesson-library .library-catalogue-card {
+      grid-row: span 4;
+      grid-template-rows: subgrid;
+      row-gap: 12px;
+    }
+    .study-sheet-library.lesson-library .library-card-heading { grid-row: 1; }
+    .study-sheet-library.lesson-library .library-card-tags { grid-row: 2; }
+    .study-sheet-library.lesson-library .library-card-meta { grid-row: 3; }
+    .study-sheet-library.lesson-library .library-card-actions { grid-row: 4; }
+  }
+}
+
+@media (max-width: 800px) {
+  .study-sheet-library.lesson-library .library-catalogue-shell {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+  }
+  .study-sheet-library.lesson-library .library-catalogue-sidebar {
+    position: static;
+    padding: 10px;
+  }
+  .study-sheet-library.lesson-library .library-catalogue-nav {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .study-sheet-library.lesson-library .library-nav-link {
+    min-height: 46px;
+    padding: 9px 10px;
+    font-size: .875rem;
+  }
+  .study-sheet-library.lesson-library .library-lesson-picker {
+    margin: 12px 2px 2px;
+  }
+  .study-sheet-library.lesson-library .library-catalogue-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .study-sheet-library.lesson-library .library-catalogue-card {
+    grid-template-rows: repeat(4, auto);
+  }
+}
+
+@media (max-width: 420px) {
+  .study-sheet-library.lesson-library .library-catalogue-card { padding: 15px; }
+  .study-sheet-library.lesson-library .library-card-actions :is(a, button) { flex: 1 1 120px; }
+  .study-sheet-library.lesson-library .library-card-heading { gap: 8px; }
+  .study-sheet-library.lesson-library .library-card-heading h3 { font-size: 1rem; }
+  .study-sheet-library.lesson-library .library-card-heading > :is(.library-semester-label, .study-semester-label) { font-size: .75rem; }
+}
+
+@media print {
+  .study-sheet-library.lesson-library :is(.library-catalogue-sidebar, #libraryCatalogueFilters, .library-card-actions) { display: none !important; }
+  .study-sheet-library.lesson-library .library-catalogue-shell { display: block; }
+  .study-sheet-library.lesson-library .library-catalogue-card { break-inside: avoid; }
+}
