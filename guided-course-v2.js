@@ -358,7 +358,7 @@
       }))
     });
   }
-  function coursePill() {return `<span class="guided-context">Beginners · Semester 1 of 3</span>`;}
+  function coursePill() {return `<span class="guided-context">Beginners</span>`;}
   function home() {
     const last=resume();
     const validResume=ready&&knownCollection(last.lesson);
@@ -642,7 +642,7 @@
     segments.push({label:title});
     previousPracticeHeader=chrome;
     document.title=title+' | Italian for Beginners';
-    root.innerHTML=chrome+'<div data-practice-host="'+page+'" aria-live="off"><p role="status">Loading exercise…</p></div>';
+    root.innerHTML=chrome+'<div data-practice-host="'+page+'" aria-live="off"><p role="status">Loading exercise…</p></div>'+window.ItalianCourseChrome.footer();
     practiceRoutes.mount(root.querySelector('[data-practice-host]'),page,crumbs(segments));
   }
   function render() {
@@ -658,7 +658,7 @@
     practiceRoutes?.unmount();
     previousPracticeHeader='';
     document.title=defaultTitle;
-    root.innerHTML=header()+ (state.page==='lessons'?lessons():state.page==='card'?cardPage():state.page==='topics'?topics():state.page==='feedback'?feedback():state.page==='course'?course():home()) + `<footer class="guided-footer">Italian for Beginners · Last updated 25 November 2026</footer>`;
+    root.innerHTML=header()+ (state.page==='lessons'?lessons():state.page==='card'?cardPage():state.page==='topics'?topics():state.page==='feedback'?feedback():state.page==='course'?course():home()) + window.ItalianCourseChrome.footer();
     if(state.page==='card')practiceRoutes?.mountFlashcardNavigation(root.querySelector('.flashcard-workspace'),currentCard());
     window.ItalianStudyLinks?.decorate();
     syncCardHeight();

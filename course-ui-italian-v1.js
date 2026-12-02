@@ -100,7 +100,7 @@ Study Sheets|||Schede di studio
 Comments|||Commenti
 Comment|||Commenta
 Italian for Beginners|||Italiano per principianti
-BSE Course · Beginners · Semester 1|||Corso BSE · Principianti · Primo semestre
+BSE Course · Beginners|||Corso BSE · Principianti
 Beginners · Semester 1|||Principianti · Primo semestre
 Course pathway|||Percorso del corso
 Choose a lesson|||Scegli una lezione
