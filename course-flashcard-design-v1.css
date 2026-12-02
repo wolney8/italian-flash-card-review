@@ -1,6 +1,69 @@
 /* Shared web presentation adapted from the 28 November Anki formatting repair.
-   Only guided card content is styled here. Routes, controls, fields and the
-   two-sided flip mechanism remain owned by their existing components. */
+   Card content and reveal-state colours only. Routes, control behaviour, fields
+   and the two-sided flip mechanism remain owned by their existing components. */
+
+/* A single answer edge connects the revealed card to its recall actions.
+   Tonal buttons retain written labels, so colour is an additional cue. */
+body.guided-enabled .flashcard-workspace {
+  --flashcard-answer-edge:var(--primary);
+  --flashcard-again-bg:#F6DFD7;
+  --flashcard-again-ink:#8D332C;
+  --flashcard-again-edge:#B76050;
+  --flashcard-unsure-bg:#F4E8C5;
+  --flashcard-unsure-ink:#71501C;
+  --flashcard-unsure-edge:#A87B35;
+  --flashcard-question-bg:#E0ECE3;
+  --flashcard-question-ink:#285D47;
+  --flashcard-question-edge:#789780;
+}
+body.guided-enabled:is(.nightMode,.night_mode) .flashcard-workspace {
+  --flashcard-again-bg:#633E38;
+  --flashcard-again-ink:#FFD9CF;
+  --flashcard-again-edge:#DA8B79;
+  --flashcard-unsure-bg:#5A482C;
+  --flashcard-unsure-ink:#F8D79B;
+  --flashcard-unsure-edge:#C59B54;
+  --flashcard-question-bg:#354A3B;
+  --flashcard-question-ink:#D4E4D2;
+  --flashcard-question-edge:#779780;
+}
+body.guided-enabled .flashcard-workspace .guided-flashcard-actions [data-guide-rate="again"] {
+  --flashcard-rating-bg:var(--flashcard-again-bg);
+  --flashcard-rating-ink:var(--flashcard-again-ink);
+  --flashcard-rating-edge:var(--flashcard-again-edge);
+}
+body.guided-enabled .flashcard-workspace .guided-flashcard-actions [data-guide-rate="unsure"] {
+  --flashcard-rating-bg:var(--flashcard-unsure-bg);
+  --flashcard-rating-ink:var(--flashcard-unsure-ink);
+  --flashcard-rating-edge:var(--flashcard-unsure-edge);
+}
+body.guided-enabled .flashcard-workspace .guided-flashcard-actions [data-guide-rate="known"] {
+  --flashcard-rating-bg:var(--flashcard-answer-edge);
+  --flashcard-rating-ink:var(--primary-ink);
+  --flashcard-rating-edge:var(--flashcard-answer-edge);
+}
+body.guided-enabled .flashcard-workspace .guided-flashcard-actions [data-guide-rate] {
+  background:var(--flashcard-rating-bg);
+  border-color:var(--flashcard-rating-edge);
+  color:var(--flashcard-rating-ink)!important;
+}
+body.guided-enabled .flashcard-workspace .guided-flashcard-actions [data-guide-rate]:hover {
+  border-color:var(--flashcard-rating-edge);
+  box-shadow:inset 0 0 0 1px var(--flashcard-rating-edge);
+  filter:none;
+}
+body.guided-enabled .flashcard-workspace:has(.review-card.show-answer) .guided-flashcard-actions [data-guide-flip] {
+  background:var(--flashcard-question-bg);
+  border-color:var(--flashcard-question-edge);
+  color:var(--flashcard-question-ink)!important;
+  filter:none;
+}
+body.guided-enabled .flashcard-workspace:has(.review-card.show-answer) .guided-flashcard-actions [data-guide-flip]:hover {
+  box-shadow:inset 0 0 0 1px var(--flashcard-question-edge);
+}
+body.guided-enabled .flashcard-workspace:has(.review-card.show-answer) .guided-flashcard-actions [data-guide-flip] :is(.editorial-label,.editorial-label-main,.editorial-label-sub) {
+  color:inherit!important; opacity:1;
+}
 
 body.guided-enabled .guided-card-host {
   width:100%; max-width:none; min-width:0; margin:0; text-align:left;
@@ -35,6 +98,13 @@ body.guided-enabled .guided-card-host .review-card .flip-shell {
 body.guided-enabled .guided-card-host .review-card .card-face {
   width:100%; max-width:none; min-width:0; margin:0; padding:1.5rem 1.75rem;
   border:0; border-radius:inherit; background:var(--paper); text-align:left;
+}
+body.guided-enabled .flashcard-workspace .guided-card-host .review-card.show-answer {
+  border-left-color:var(--flashcard-answer-edge);
+}
+body.guided-enabled .flashcard-workspace .guided-card-host .review-card .answer-side {
+  /* Inset colour adds no width and cannot move the answer or neighbouring UI. */
+  box-shadow:inset 3px 0 0 var(--flashcard-answer-edge);
 }
 /* The heading/tags and Reveal/Show Question control already identify the side. */
 body.guided-enabled .guided-card-host .card-face > :is(.side-label,.deck-label) { display:none; }

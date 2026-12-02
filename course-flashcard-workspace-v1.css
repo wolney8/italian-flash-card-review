@@ -36,6 +36,18 @@
 .flashcard-workspace .guided-result-stats { grid-template-columns:repeat(4,minmax(0,1fr)); }
 .flashcard-workspace .guided-complete { width:100%; max-width:none; padding:20px; box-sizing:border-box; }
 
+/* Only the new card enters; its container and controls keep their position. */
+@keyframes flashcard-enter {
+ from { opacity:0; transform:translateY(12px); }
+ to { opacity:1; transform:translateY(0); }
+}
+.flashcard-workspace .review-card.flashcard-entering {
+ animation:flashcard-enter 320ms cubic-bezier(.2,.75,.25,1);
+}
+@media(prefers-reduced-motion:reduce) {
+ .flashcard-workspace .review-card.flashcard-entering { animation:none; }
+}
+
 body.guided-focus-active .flashcard-workspace { max-width:900px; padding-top:16px; }
 body.guided-focus-active .flashcard-workspace .course-site-breadcrumb { display:flex!important; margin:0 0 18px; }
 body.guided-focus-active .flashcard-workspace .today-layout { display:block; }

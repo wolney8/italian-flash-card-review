@@ -298,6 +298,7 @@
   }
   function navigate(next, push = true, preserveCardPosition = false) {
     if(next.page==='topics'){location.href='study/study-sheets.html?mode=learn';return;}
+    const previousCardKey=root?.querySelector('.guided-card-host .review-card')?.dataset.key;
     const previousTop=preserveCardPosition
       ? root?.querySelector('.guided-card-host')?.getBoundingClientRect().top
       : null;
@@ -307,6 +308,12 @@
     if (push) history.pushState(null,'',urlFor(state));
     menuOpen = false;
     render();
+    const nextCard=root?.querySelector('.guided-card-host .review-card');
+    // Animate card changes, including a repeated card, without moving the
+    // surrounding navigation or the anchor used to preserve scroll position.
+    if(nextCard&&!isReducedMotion()&&(preserveCardPosition||nextCard.dataset.key!==previousCardKey)){
+      nextCard.classList.add('flashcard-entering');
+    }
     if(preserveCardPosition&&state.page==='card'&&!state.finished&&typeof previousTop==='number'){
       window.ItalianLearningSession.restoreAnchor(root.querySelector('.guided-card-host'),previousTop);
       requestAnimationFrame(()=>{
