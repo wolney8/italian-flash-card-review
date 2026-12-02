@@ -5,6 +5,7 @@ import {normaliseSearch, normaliseFilters, filterItems, filterOptions}
   from '../study/catalogue-filter-model.js';
 import {catalogueFiltersFromUrl, withCatalogueFilters}
   from '../study/catalogue-filters.js';
+import {metadataFor} from '../study/study-topic-tags.js';
 
 const items = [
   {id:'articles',title:'Articles',keywords:['caffè','l’acqua'],
@@ -79,4 +80,31 @@ assert.equal(referenceUrl.searchParams.get('verb'),'finire');
 assert.deepEqual(catalogueFiltersFromUrl('/?page=today&semester=no&courseLesson=-2'),
   {query:'',semester:'',lesson:'',tag:''});
 
-console.log('PASS: catalogue filters — bilingual search, same-course matching, combined filters, stable options and URL round trips.');
+// The supplementary topic must be discoverable and launch the shared on-site questions.
+globalThis.window={};
+const {practiceCatalogue,dailyPracticeExercises}=await import('../study/practice-topic-catalogue.js');
+const practiceCards=practiceCatalogue().flatMap(group=>group.topics);
+assert.equal(practiceCards.length,17);
+const conversation=practiceCards.find(topic=>topic.id==='daily:conversation-reading');
+assert.ok(conversation,'Conversation And Reading is absent from Practice Topics');
+assert.equal(conversation.title,'Conversation And Reading');
+assert.equal(conversation.unit,'questions');
+assert.equal(conversation.ids.length,14);
+assert.deepEqual(conversation.ids,window.ItalianSelfContainedPractice.exercises().map(question=>question.id));
+assert.deepEqual(dailyPracticeExercises('conversation-reading').map(question=>question.id),conversation.ids);
+assert.deepEqual(metadataFor(conversation.id).courses,[{semester:1,lessons:[5,6,9]}]);
+for(const tag of ['conversation','questions','numbers','verbs'])assert.ok(metadataFor(conversation.id).tags.includes(tag));
+for(const lesson of [5,6,9])assert.deepEqual(ids(filterItems([conversation],{semester:1,lesson})),[conversation.id]);
+assert.deepEqual(filterItems([conversation],{semester:2,lesson:5}),[]);
+const authoredTranslations={translate:(text,language)=>language==='it'?window.ItalianSelfContainedPractice.messages[text]||text:text};
+assert.deepEqual(ids(filterItems(practiceCards,{query:'conversazione lettura'},authoredTranslations)),[conversation.id]);
+for(const [href,retry] of [[conversation.href,null],[conversation.retryHref,'wrong']]){
+ const target=new URL(href,'https://italian.invalid');
+ assert.equal(target.pathname,'/');
+ assert.equal(target.searchParams.get('page'),'today');
+ assert.equal(target.searchParams.get('tab'),'practice');
+ assert.equal(target.searchParams.get('topic'),'conversation-reading');
+ assert.equal(target.searchParams.get('retry'),retry);
+}
+
+console.log('PASS: catalogue filters — bilingual search, same-course matching, combined filters, stable options, URL round trips and the shared Conversation And Reading topic.');

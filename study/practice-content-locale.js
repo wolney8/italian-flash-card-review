@@ -3,6 +3,9 @@
 (function (root) {
   'use strict';
   const pairs = `
+Correct.|||Corretto.
+The answer is|||La risposta è
+Answer|||Risposta
 This pattern changes the stem for some persons. Recall the stem pattern and person ending together.|||Questo schema modifica la radice per alcune persone. Ricorda insieme la forma della radice e la desinenza personale.
 Start from the infinitive and recall the person ending. Check the spelling where the stem and ending meet.|||Parti dall’infinito e ricorda la desinenza personale. Controlla l’ortografia dove si incontrano radice e desinenza.
 Age is expressed as a quantity of time. Recall the plural noun that follows the number.|||L’età si esprime come una quantità di tempo. Ricorda il nome plurale che segue il numero.

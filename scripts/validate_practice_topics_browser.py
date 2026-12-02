@@ -82,8 +82,8 @@ def new_page(browser, width=1280):
 def catalogue(page, base):
     page.goto(base + '/?page=today&tab=practice', wait_until='domcontentloaded')
     expect(page.locator('#practice-topics-view')).to_be_visible(timeout=60000)
-    expect(page.locator('[data-practice-topic]')).to_have_count(16)
-    expect(page.locator('[data-topic-progress] .practice-progress-track')).to_have_count(16, timeout=60000)
+    expect(page.locator('[data-practice-topic]')).to_have_count(17)
+    expect(page.locator('[data-topic-progress] .practice-progress-track')).to_have_count(17, timeout=60000)
 
 
 def topic_card(page, topic):

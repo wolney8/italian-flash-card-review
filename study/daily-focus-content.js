@@ -115,15 +115,16 @@ async function dependencies() {
     ensure(()=>root.ItalianDailyVerbs,'daily-verbs.js?v=20261202practicequality1'),
     ensure(()=>root.ItalianDailyPatterns,'daily-patterns.js?v=20261202practicequality1'),
     ensure(()=>root.ItalianDailyPhrases,'daily-phrases.js?v=20261202practicequality1'),
-    ensure(()=>root.ItalianLibraryContent,'library-content-v1.js?v=20261111library'),
+    ensure(()=>root.ItalianLibraryContent,'library-content-v1.js?v=20261202selfcontained1'),
+    ensure(()=>root.ItalianSelfContainedPractice,'self-contained-practice.js?v=20261202selfcontained1'),
     ensure(()=>root.ItalianPracticeBank,'practice-bank-v1.js?v=20261111library'),
     ensure(()=>root.ItalianPracticeOptions,'practice-options-v1.js?v=20261111r1'),
-    ensure(()=>root.ITALIAN_L6,'../lesson6/content.js?v=20261109numbers'),
-    ensure(()=>root.ITALIAN_L7,'../lesson7/content.js?v=20261116infinitive'),
+    ensure(()=>root.ITALIAN_L6,'../lesson6/content.js?v=20261202selfcontained1'),
+    ensure(()=>root.ITALIAN_L7,'../lesson7/content.js?v=20261202selfcontained1'),
     ensure(()=>root.ItalianLesson8,'../lesson8-practice/content.js?v=20261121',true)
   ]);
   await ensure(()=>root.ItalianVerbReference,'verb-reference-v1.js?v=20261125cards');
-  await ensure(()=>root.ItalianLesson8.buildCoreSheets,'../lesson8-practice/core-study.js?v=20261123');
+  await ensure(()=>root.ItalianLesson8.buildCoreSheets,'../lesson8-practice/core-study.js?v=20261202selfcontained1');
   await ensure(()=>root.ItalianLesson8.sheets,'../lesson8-practice/study.js?v=20261121');
 }
 async function baseSheets() {
@@ -140,7 +141,7 @@ async function allSheets() {
   const initial = (await baseSheets()).concat(root.ITALIAN_L6.sheets || [],root.ITALIAN_L7.sheets || [],root.ITALIAN_L7.lesson6Supplements?.sheets || []);
   const enhanced = root.ItalianPracticeBank.enhance(initial,[],root.ItalianPracticeOptions,root.ItalianVerbReference.verbs);
   const rows = enhanced.concat(root.ItalianLibraryContent.sheets || [],root.ItalianLesson8.sheets || [],root.ItalianLesson9?.sheets || []);
-  return [...new Map(rows.map(sheet=>[sheet.slug,sheet])).values()];
+  return root.ItalianSelfContainedPractice.enhance([...new Map(rows.map(sheet=>[sheet.slug,sheet])).values()]);
 }
 async function waitForCards() {
   const ready=()=>root.__COURSE_DATA_READY__ && (!root.ItalianLesson9 || root.__LESSON9_READY__) && root.ItalianFlashcards?.cardList('L1')?.length;
@@ -195,6 +196,9 @@ function sheetQuestion(q,sheet,index) {
     id:'sheet:'+id,sourceId:id,aliases:[id,sheet.slug+'-q'+(index+1)],topicId,topicTitle:titles[topicId],type:'question',
     task:q.task,stimulus:clone(q.stimulus),answer,answers:clone(q.answers || [answer]),
     answerLang:q.answerLang || 'it',choices:clone(q.choices || []),hint,explanation,supportLines:lines,
+    ...(q.conceptTags?{conceptTags:clone(q.conceptTags)}:{}),
+    ...(q.explanationAdditional?{explanationAdditional:true}:{}),
+    ...(q.practiceLevel?{practiceLevel:q.practiceLevel}:{}),
     optionalSubjects:clone(q.optional_subjects || []),answerMode:q.answer_mode || 'accent',
     source:clone(source),sourceLabel:sourceText(source),origin:'study-sheet',sheetId:sheet.slug,sheetTitle:sheet.title,
     difficulty:q.type==='choice'?'gentle':q.kind==='sentence'?'challenge':'standard',timeSeconds:30,

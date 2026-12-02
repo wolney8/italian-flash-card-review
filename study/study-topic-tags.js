@@ -27,6 +27,7 @@ export const topicMetadata = Object.freeze({
   'in-the':{courses:[{semester:1,lessons:[3,8]}],tags:['prepositions','definite']},
   'from-the':{courses:[{semester:1,lessons:[3,8]}],tags:['prepositions','definite','indefinite']},
   questions:{courses:[{semester:1,lessons:[2,6,8]}],tags:['questions','conversation']},
+  'conversation-reading':{courses:[{semester:1,lessons:[5,6,9]}],tags:['conversation','questions','numbers','verbs']},
   'useful-phrases':{courses:[{semester:1,lessons:[2,6,8]}],tags:['questions','conversation']},
   objects:{courses:[{semester:1,lessons:[8]}],tags:['verbs','objects']},
   sounds:{courses:[{semester:1,lessons:[2,5]}],tags:['sounds']},

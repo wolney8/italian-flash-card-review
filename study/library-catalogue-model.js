@@ -1,4 +1,4 @@
-import {metadataFor, topicTagDefinitions} from './study-topic-tags.js?v=20261202filters1';
+import {metadataFor, topicTagDefinitions} from './study-topic-tags.js?v=20261202selfcontained1';
 
 /* Presentation metadata only. Set IDs, worksheet IDs and question order remain owned
    by the source catalogue. A related lesson is not a new homework assignment. */

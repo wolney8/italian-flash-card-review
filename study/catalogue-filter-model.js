@@ -1,4 +1,4 @@
-import {metadataFor, topicTagDefinitions} from './study-topic-tags.js?v=20261202filters1';
+import {metadataFor, topicTagDefinitions} from './study-topic-tags.js?v=20261202selfcontained1';
 
 /* Pure catalogue filtering. The caller supplies authored translations for search. */
 export function normaliseSearch(value) {

@@ -1,6 +1,7 @@
 import './daily-verbs.js?v=20261202practicequality1';
 import './daily-patterns.js?v=20261202practicequality1';
 import './daily-phrases.js?v=20261202practicequality1';
+import './self-contained-practice.js?v=20261202selfcontained1';
 import {referencePracticeTopics, referencePracticeExercises} from './reference-practice-questions.js?v=20261202practicequality1';
 import {getVisualItems} from './visual-exercise-bank.js?v=20261202practicequality1';
 
@@ -19,6 +20,7 @@ export const dailyPracticeTopics = Object.freeze([
   {...extra.get('noun-endings'),description:'Singular, Plural And Spelling Changes'},
   {...patterns.find(topic => topic.id === 'prepositions'),description:'Simple And Joined Prepositions'},
   {id:'questions',title:'Questions And Classroom Phrases',description:'Question Words And Classroom Requests'},
+  {id:'conversation-reading',title:'Conversation And Reading',description:'Wellbeing, Family Ages And Personal Profiles'},
   {id:'objects',title:'Direct Objects',description:'Who Or What Receives The Action'},
   {...patterns.find(topic => topic.id === 'sounds'),description:'Hard And Soft C And G'},
   {...extra.get('spelling'),description:'Letter Names And City Code Words'}
@@ -29,6 +31,7 @@ export function dailyPracticeExercises(topic) {
   if (!questions.has(topic)) {
     const rows = topic === 'verbs' ? window.ItalianDailyVerbs.verbs.flatMap(verb =>
       window.ItalianDailyVerbs.exercises(verb.name).map(question => ({...question,verbName:verb.name}))) :
+      topic === 'conversation-reading' ? window.ItalianSelfContainedPractice.exercises() :
       ['questions','objects'].includes(topic) ? window.ItalianDailyPhrases.exercises(topic) :
       extra.has(topic) ? referencePracticeExercises(topic) : window.ItalianDailyPatterns.exercises(topic);
     questions.set(topic, rows);

@@ -16,7 +16,7 @@ const context = vm.createContext({window, URL, document: {
   addEventListener() {}
 }});
 for (const file of [
-  'study/daily-verbs.js', 'lesson7/content.js', 'study/library-content-v1.js',
+  'study/daily-verbs.js', 'lesson7/content.js', 'study/library-content-v1.js', 'study/self-contained-practice.js',
   'lesson8-practice/content.js', 'lesson8-practice/core-study.js', 'lesson8-practice/study.js'
 ]) vm.runInContext(read(file), context, {filename: file});
 
@@ -62,6 +62,17 @@ function unchanged(question) {
   assert.equal(result.model, question.model || question.answer || question.answers?.[0]);
   assert.equal(result.task, question.task);
 }
+
+test('Supplementary conversation and reading retains exact answers in Focus grading', () => {
+  const questions=window.ItalianSelfContainedPractice.exercises();
+  assert.equal(questions.length,14);
+  for(const question of questions){
+    graded(question,[question.answer,...question.answers],['','risposta sicuramente sbagliata']);
+    for(const choice of question.choices||[]){
+      if(!question.answers.includes(choice))graded(question,[],[choice]);
+    }
+  }
+});
 
 test('The screenshot question accepts lavoro or o and rejects the wrong person', () => {
   const question = find(l7, 'Italian-l7-class-lavorare-1');

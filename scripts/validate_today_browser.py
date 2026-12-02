@@ -34,7 +34,7 @@ try:
    expect(page.locator('[data-today-nav=topics]')).to_have_attribute('aria-current','page')
    expect(page).to_have_url(base+'/?page=today&tab=practice')
    expect(page.locator('#practice-topics-view')).to_be_visible(timeout=60000)
-   expect(page.locator('[data-practice-topic]')).to_have_count(16)
+   expect(page.locator('[data-practice-topic]')).to_have_count(17)
    expect(page.locator('.today-navigation a')).to_have_count(3)
    expect(page.locator('.practice-sidebar')).to_be_hidden()
    assert page.locator('.study-tag-key').get_attribute('open') is None
@@ -72,6 +72,29 @@ try:
   page.goto(base+'/?page=daily-practice',timeout=60000)
   page.wait_for_url('**/?page=today&tab=practice',timeout=20000)
   expect(page.locator('#practice-topics-view')).to_be_visible(timeout=60000)
+  conversation=page.locator('[data-practice-topic="daily:conversation-reading"]')
+  expect(conversation).to_be_visible()
+  expect(conversation.locator('.practice-topic-progress')).to_have_attribute('data-total','14')
+  conversation.locator('[data-topic-start]').click()
+  page.locator('#exercise .panel').wait_for(timeout=60000)
+  question=page.evaluate('''() => {
+    const state=JSON.parse(localStorage.getItem('italianDailyPractice.v1'));
+    const session=state.sessions['conversation-reading'];
+    return ItalianSelfContainedPractice.exercises().find(question=>question.id===session.ids[session.index]);
+  }''')
+  assert question and question['id'].startswith('scp-'),'The practice route must use the shared supplementary questions'
+  if question.get('choices'):
+   options=page.locator('#exercise input[type=radio]')
+   values=options.evaluate_all('nodes=>nodes.map(node=>node.value)')
+   options.nth(values.index(question['answer'])).check()
+  else:
+   page.locator('#exercise input[name=answer]').fill(question['answer'])
+  page.locator('#exercise button[type=submit]').click()
+  expect(page.locator('#exercise .feedback')).to_be_visible()
+  expect(page.locator('#exercise .feedback.review')).to_have_count(0)
+  assert page.evaluate('(id)=>ItalianPracticeProgress.entries("daily:conversation-reading").some(row=>row.id===id&&row.status==="correct")',question['id'])
+  page.goto(base+'/?page=today&tab=practice',timeout=60000)
+  expect(page.locator('#practice-topics-view')).to_be_visible(timeout=60000)
   page.locator('[data-practice-topic="daily:verbs"] [data-topic-start]').click()
   page.locator('#exercise .panel').wait_for(timeout=60000)
   page.goto(base+'/?page=card&lesson=L9',timeout=60000)
@@ -81,18 +104,19 @@ try:
   page.goto(base+'/study/study-sheets.html?mode=learn&browse=lesson&lesson=L9',timeout=60000)
   page.locator('.library-lesson-detail').wait_for(timeout=60000)
   assert page.locator('[data-library-lesson=L9]').count()==1
-  assert page.locator('.library-homework [data-homework-item]').count()==8
-  homework_panel=page.locator('details.library-homework-disclosure')
-  assert homework_panel.get_attribute('open') is None
-  homework_panel.locator(':scope > summary').click()
-  assert 'p. 171' in page.locator('.library-homework').inner_text()
-  page.locator('.homework-revision summary').click()
-  assert 'p. 233' in page.locator('.library-homework').inner_text()
-  page.goto(base+'/study/study-sheets.html?mode=learn&sheet=l9-ere-class',timeout=60000)
-  page.wait_for_function("ItalianStudyData?.some(sheet=>sheet.slug==='l9-ere-class')",timeout=60000)
+  expect(page.locator('.library-homework, .library-homework-disclosure, [data-homework-item]')).to_have_count(0)
+  worksheet=page.locator('.library-lesson-detail .library-card-primary[href*="sheet=l9-ere-class"]')
+  expect(worksheet).to_be_visible()
+  worksheet.click()
+  page.locator('.quiz-question:not([hidden])').wait_for(timeout=60000)
+  assert parse_qs(urlsplit(page.url).query)['lesson']==['L9']
+  assert page.evaluate('ItalianStudyContext.set.id')=='l9-ere-class'
+  assert page.evaluate('ItalianGuidedStudy.getState().step')=='practise'
+  assert page.locator('.quiz-question:not([hidden])').get_attribute('data-progress-key').startswith('l9-ere-class-q')
+  expect(page.locator('.quiz-question:not([hidden]) .check-button')).to_be_visible()
   assert page.evaluate("ItalianStudyData.find(s=>s.slug==='l9-ere-class').questions.length")==30
   context.close()
   browser.close()
-  print('PASS: Today navigation and aliases, reference retention, 4 menu items, simple comment icon, Lesson 9 cards, sheets and sourced homework.')
+  print('PASS: Today navigation and aliases, reference retention, 4 menu items, simple comment icon, Lesson 9 cards, on-site worksheet practice and no homework checklist.')
 finally:
  srv.shutdown()

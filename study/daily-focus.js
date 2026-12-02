@@ -1,9 +1,9 @@
-import './daily-focus-content.js?v=20261202practicequality1';
+import './daily-focus-content.js?v=20261202selfcontained1';
 import './practice-hints.js?v=20261202practicequality1';
 import './verb-reference-view.js?v=20261126references1';
 import './daily-focus-language.js?v=20261125focus1';
 import './daily-focus-ui-locale.js?v=20261202disclosures1';
-import './practice-content-locale.js?v=20261202practicequality1';
+import './practice-content-locale.js?v=20261202selfcontained1';
 import {renderQuestionTags} from './question-topic-tags.js?v=20261202filters1';
 
 export async function mountPractice(main, signal) {
@@ -111,7 +111,7 @@ export async function mountPractice(main, signal) {
     return '<p>'+explain(text)+'</p>';
   }
   function explanation(item) {
-    if (item.supportLines?.length) return item.supportLines.map(line=>'<p>'+(line.it?it(line.it):'')+(line.it&&line.en?' = ':'')+(line.en?meaning(line.en):'')+'</p>').join('');
+    if (item.supportLines?.length) return item.supportLines.map(line=>'<p>'+(line.it?it(line.it):'')+(line.it&&line.en?' = ':'')+(line.en?meaning(line.en):'')+'</p>').join('')+(item.explanationAdditional&&item.explanation?'<p>'+explain(item.explanation)+'</p>':'');
     if (item.type==='flashcard' || item.type==='spoken') return (item.meaning?'<p>'+meaning(item.meaning)+'</p>':'')+(item.usage?'<p>'+explain(item.usage)+'</p>':'');
     const parts=String(item.explanation || '').split(' = ');
     if (parts.length===2 && !/[.!?]\s+[A-Z]/.test(parts[1])) return '<p>'+it(parts[0])+' = '+meaning(parts[1])+'</p>';

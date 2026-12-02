@@ -32,6 +32,19 @@ try:
     page.goto(base+'/?page=daily-focus',wait_until='domcontentloaded',timeout=60000)
     page.locator('#focusTimeTitle').wait_for(timeout=60000)
     assert_true(page.locator('.df-duration [name=duration]:checked').get_attribute('value')=='5','Default must be five minutes')
+    supplementary=page.evaluate('''async () => {
+      const pool=await ItalianDailyFocusContent.buildPool();
+      const source=Object.values(ItalianSelfContainedPractice.additions).flat();
+      return source.map(question=>{
+        const matches=pool.filter(item=>item.sourceId===question.id);
+        return {id:question.id,count:matches.length,origin:matches[0]?.origin,
+          model:matches[0]?.answer,expected:question.model,
+          accepted:matches.length===1 && question.answers.every(answer=>ItalianDailyFocusContent.matchAnswer(matches[0],answer))};
+      });
+    }''')
+    assert_true(len(supplementary)==14,'Focus is missing supplementary practice sources')
+    assert_true(all(row['count']==1 and row['origin']=='study-sheet' and row['model']==row['expected'] and row['accepted'] for row in supplementary),
+      'Focus must include each supplementary question once with its canonical answer: '+json.dumps(supplementary))
 
     week=page.evaluate('ItalianDailyFocus.weekly().map(row=>row.day)')
     parsed=[datetime.strptime(day,'%Y-%m-%d') for day in week]

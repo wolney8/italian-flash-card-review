@@ -23,13 +23,15 @@ for(const file of [
   'lesson6/content.js','lesson7/content.js','lesson7/integration.js',
   'lesson8-practice/content.js','lesson8-practice/core-study.js','lesson8-practice/study.js',
   'lesson8-practice/catalogue.js','lesson9/content.js','lesson9/catalogue.js',
-  'study/daily-verbs.js','study/verb-reference-view.js','study/verb-reference-v1.js'
+  'study/daily-verbs.js','study/verb-reference-view.js','study/verb-reference-v1.js',
+  'study/self-contained-practice.js'
 ])vm.runInNewContext(read(file),context,{filename:file});
 const bank=require('../study/practice-bank-v1.js'),options=require('../study/practice-options-v1.js');
 const encoded=read('study/study-sheets-v5.js').match(/const B="([^"]+)"/)[1];
 const original=JSON.parse(zlib.gunzipSync(Buffer.from(encoded,'base64')));
-const sheets=bank.enhance(original.concat(window.ITALIAN_L6.sheets,window.ItalianLesson7Integration.sheets()),
-  [],options,window.ItalianVerbReference.verbs).concat(window.ItalianLibraryContent.sheets);
+const sheets=window.ItalianSelfContainedPractice.enhance(bank.enhance(
+  original.concat(window.ITALIAN_L6.sheets,window.ItalianLesson7Integration.sheets()),
+  [],options,window.ItalianVerbReference.verbs).concat(window.ItalianLibraryContent.sheets));
 const map=window.ItalianLibraryMap;
 const sets=Object.fromEntries(sheets.map(sheet => [sheet.slug,{
   id:sheet.slug,sheet:sheet.slug,title:map.labels[sheet.slug]?.[0] || sheet.title,
@@ -52,7 +54,7 @@ assert.equal(catalogue.categories.length,6);
 assert.equal(catalogue.categories.find(category=>category.id==='reference').en,'Mixed Revision');
 const questionKeys=ids => new Set(ids.flatMap(id=>sets[id].indices.map(index=>sets[id].sheet+'-q'+(index+1))));
 assert.deepEqual(catalogue.lessons.map(record=>questionKeys(record.mainSetIds).size),
-  [21,96,61,75,93,149,93,115,86],'Main lesson progress keeps its original question scope');
+  [21,96,61,75,96,157,93,115,92],'Main lesson progress includes the supplementary questions without changing original scopes');
 for(const record of [...catalogue.lessons,...catalogue.topics]) {
   assert.equal(typeof record.searchText,'string');
   assert.equal(record.setIds.length,new Set(record.setIds).size);

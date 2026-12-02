@@ -269,11 +269,11 @@ sheet('l6-age-dialogue','Age and introductions','Use the numbers in a formal and
  'Ask about age, name and origin using the formal and informal dialogue.',[
  learn(table('Asking someone’s age',['Register','Question','Answer from the minutes'],[['Informal','Quanti anni hai?','Io ho venticinque anni.'],['Formal','Quanti anni ha?','Io ho venticinque anni.']])),
  example(table('The supplied conversation',['Formal','Informal'],[['Come si chiama?','Come ti chiami?'],['Mi chiamo Marco.','Mi chiamo Marco.'],['Quanti anni ha?','Quanti anni hai?'],['Ho 25 anni.','Ho 25 anni.'],['Di dove è? / Da dove viene?','Di dove sei? / Da dove vieni?'],['Sono di Napoli. / Vengo da Napoli.','Sono di Napoli. / Vengo da Napoli.'],['Sono italiano.','Sono italiano.']])),
- example(bullets('Try the paired speaking activity',[
-  'The minutes supply <b>Posso darle del tu? / Posso darti del tu?</b> for the formal-to-informal activity. Read the two dialogue columns aloud.',
-  'The numbers handout gives another age: <b>Io ho trentaquattro anni.</b> The minutes use 25; the handout uses 34. Both examples are retained.',
-  'The classroom identity cards were not supplied. Use the Marco / 25 / Napoli dialogue above rather than an invented identity.'
- ]))
+ example({...bullets('Try The Conversation Aloud',[
+  "<span class=\"editorial-label\"><span class=\"editorial-label-main\" lang=\"en\">Read the formal dialogue, then repeat it using tu. <b>Come si chiama?</b> becomes <b>Come ti chiami?</b>.</span><span class=\"editorial-label-sub\" lang=\"it\">Leggi il dialogo formale, poi ripetilo usando tu. <b>Come si chiama?</b> diventa <b>Come ti chiami?</b>.</span></span>",
+  "<span class=\"editorial-label\"><span class=\"editorial-label-main\" lang=\"en\">Change the age while keeping avere: <b>Ho venticinque anni</b> = “I am twenty-five”; <b>Ho trentaquattro anni</b> = “I am thirty-four”.</span><span class=\"editorial-label-sub\" lang=\"it\">Cambia l’età mantenendo avere: <b>Ho venticinque anni</b>; <b>Ho trentaquattro anni</b>.</span></span>",
+  "<span class=\"editorial-label\"><span class=\"editorial-label-main\" lang=\"en\">Use the information in the dialogue: <b>Marco, 25, Napoli</b>. Ask about his name, age and origin, then swap roles.</span><span class=\"editorial-label-sub\" lang=\"it\">Usa le informazioni del dialogo: <b>Marco, 25, Napoli</b>. Chiedi nome, età e provenienza, poi scambiate i ruoli.</span></span>"
+ ]),titleIt:'Prova Il Dialogo Ad Alta Voce'})
  ],[
  q('l6-dialogue-age-informal','Choose the informal age question.','Quanti anni hai?','Look at the final verb.',{choices:['Quanti anni ha?','Quanti anni hai?'],source:sourceText('minutes',2),origin:'Adapted recall from the supplied dialogue',explanation:'Quanti anni hai? · informal.'}),
  q('l6-dialogue-age-formal','Choose the formal age question.','Quanti anni ha?','Look at the final verb.',{choices:['Quanti anni ha?','Quanti anni hai?'],source:sourceText('minutes',2),origin:'Adapted recall from the supplied dialogue',explanation:'Quanti anni ha? · formal.'}),
@@ -426,15 +426,22 @@ applyHints('l6-age-dialogue',[
  ['With a friend, choose a tu form of chiamarsi.','Con un amico scegli la forma di tu del verbo chiamarsi.'],
  ['A friend’s origin uses di dove and the tu form of essere.','Per la provenienza di un amico usa di dove ed essere alla seconda singolare.']
 ]);
-numberSheet.study_sections.push(example(bullets('Homework in your coursebook',[
- bilingual('Page 20, exercise 1. Choose each family member’s age.','Pagina 20, esercizio 1. Scegli l’età di ogni familiare.'),
- bilingual('Page 20, exercise 2A–B. Complete the number list, then check with the book audio.','Pagina 20, esercizio 2A–B. Completa la lista dei numeri, poi controlla con l’audio del libro.'),
- bilingual('Page 21, exercise 3. Tick the numbers you hear.','Pagina 21, esercizio 3. Segna i numeri che senti.'),
- bilingual('Page 21, exercise 4A. Look at the picture and answer the questions.','Pagina 21, esercizio 4A. Guarda l’immagine e rispondi alle domande.')
-])));
-intonationSheet.study_sections.push(example(bullets('Homework in your coursebook',[
- bilingual('Page 175, exercise 19. Listen and add ? or . to each sentence. Listen again and repeat.','Pagina 175, esercizio 19. Ascolta e aggiungi ? o . a ogni frase. Riascolta e ripeti.')
-])));
+numberSheet.study_sections.push(example({...bullets('Numbers In Everyday Use',[
+ bilingual('Build <b>34</b> from <b>trenta + quattro → trentaquattro</b>. Say the complete number, then write it as one word.',
+  'Forma <b>34</b> con <b>trenta + quattro → trentaquattro</b>. Di’ il numero completo, poi scrivilo in una sola parola.'),
+ bilingual('Before uno and otto, the tens lose their final vowel: <b>venti + uno → ventuno</b>; <b>venti + otto → ventotto</b>.',
+  'Davanti a uno e otto, le decine perdono la vocale finale: <b>venti + uno → ventuno</b>; <b>venti + otto → ventotto</b>.'),
+ bilingual('Use avere for ages: <b>Mia sorella ha ventiquattro anni.</b> = “My sister is twenty-four.” Change the number to give a different age.',
+  'Usa avere per l’età: <b>Mia sorella ha ventiquattro anni.</b> Cambia il numero per indicare un’età diversa.'),
+ bilingual('Read <b>20, 21, 28, 30, 31, 38</b> aloud in Italian. Use the number table here to check, then try the writing practice.',
+  'Leggi <b>20, 21, 28, 30, 31, 38</b> ad alta voce in italiano. Controlla con la tabella dei numeri qui presente, poi prova gli esercizi scritti.')
+]),titleIt:'I Numeri Nella Vita Quotidiana'}));
+intonationSheet.study_sections.push(example({...bullets('Say A Statement And A Question',[
+ bilingual('<b>Claudia è di Vienna.</b> states that Claudia is from Vienna. <b>Claudia è di Vienna?</b> asks whether she is. The words stay the same; the punctuation and intonation change.',
+  '<b>Claudia è di Vienna.</b> afferma che Claudia è di Vienna. <b>Claudia è di Vienna?</b> chiede conferma. Le parole restano uguali; cambiano punteggiatura e intonazione.'),
+ bilingual('Read both versions aloud, following the two curves shown here. Then turn another statement on this page into a question.',
+  'Leggi entrambe le versioni ad alta voce, seguendo le due curve qui mostrate. Poi trasforma in domanda un’altra affermazione di questa pagina.')
+]),titleIt:'Pronuncia Un’Affermazione E Una Domanda'}));
 
 // Keep the action and the material the learner acts on in separate blocks.
 function practiceTask(slug, build) {
