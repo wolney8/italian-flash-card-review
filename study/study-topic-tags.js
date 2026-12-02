@@ -16,6 +16,7 @@ const words = {
   ire:['3rd Conjugation','3ª Coniugazione','ire'], auxiliary:['Auxiliaries','Ausiliari','auxiliary'],
   regular:['Regular','Regolari','regular'], irregular:['Irregular','Irregolari','irregular']
 };
+export const topicTagDefinitions = Object.freeze(words);
 export const topicMetadata = Object.freeze({
   verbs:{courses:[{semester:1,lessons:[1,3,4,6,7,8,9]}],tags:['verbs','present']},
   'verb-endings':{courses:[{semester:1,lessons:[7,8,9]}],tags:['verbs','endings']},

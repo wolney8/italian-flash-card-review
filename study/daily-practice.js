@@ -14,7 +14,9 @@ import {bindInBuilder} from './grammar-in-builder.js?v=20261129stable1';
 import {bindFromBuilder} from './grammar-from-builder.js?v=20261129from1';
 import {bindPhrasesReference} from './grammar-phrases-reference.js?v=20261129phonetics1';
 import {bindSpellingReference} from './grammar-spelling-reference.js?v=20261129phonetics1';
-import {renderTopicTags,renderSemesterLabel,verbTagOptions} from './study-topic-tags.js?v=20261202cards2';
+import {renderTopicTags,renderSemesterLabel,verbTagOptions} from './study-topic-tags.js?v=20261202filters1';
+import {renderQuestionTags} from './question-topic-tags.js?v=20261202filters1';
+import {mountCatalogueFilters,catalogueFiltersFromUrl,withCatalogueFilters} from './catalogue-filters.js?v=20261202filters1';
 import './practice-content-locale.js?v=20261202navigation';
 
 export function mountPractice(main, signal) {
@@ -63,6 +65,9 @@ export function mountPractice(main, signal) {
   let photoIds = null;
   let photoLoadFailed = false;
   let catalogue = [];
+  let catalogueSelection = catalogueFiltersFromUrl(location.href);
+  const topicFilters = mountCatalogueFilters(byId('practice-topic-filters'),{filters:catalogueSelection,onChange:filterCatalogue,signal});
+  const referenceFilters = mountCatalogueFilters(byId('practice-reference-filters'),{kind:'references',items:referenceSheets,filters:catalogueSelection,onChange:filterCatalogue,signal});
   byId('reference-links').innerHTML = referenceSheets.map(sheet =>
     '<a class="practice-nav-row" data-reference="'+sheet.id+'" href="'+esc(referenceHref(sheet.id))+'">'+esc(sheet.title)+'</a>'
   ).join('');
@@ -224,7 +229,7 @@ export function mountPractice(main, signal) {
     const entryValue = result?.value ?? session.draft ?? '';
     const inputs = choices ? '<fieldset class="choice-list"><legend class="sr">Choose one answer</legend>'+q.choices.map(c => '<label data-ui-no-translate lang="'+answerLang+'"><input type="radio" required name="answer" value="'+esc(c)+'"'+(entryValue===c?' checked':'')+'>'+esc(c)+'</label>').join('')+'</fieldset>'
       : '<label class="entry">Your answer<input type="text" name="answer" lang="'+answerLang+'"'+(answerPolicy.guidance?' aria-describedby="practiceAnswerGuidance"':'')+' required autocomplete="off" autocapitalize="none" spellcheck="false" value="'+esc(entryValue)+'"></label>'+(answerPolicy.guidance?'<p id="practiceAnswerGuidance" class="typed-answer-guidance">'+explain(answerPolicy.guidance,q.verbName)+'</p>':'');
-    box.innerHTML = '<article class="panel">'+renderRoundProgress()+'<div class="meter">Question '+(session.index+1)+' of '+session.ids.length+'</div><h3 class="question-title" tabindex="-1">'+explain(answerPolicy.task,q.verbName)+'</h3><div class="stimulus">'+stim+(q.answerLang !== 'en' ? verbMeaning : '')+'</div>'+(audioWord ? '<button type="button" class="listen" data-action="listen" data-word="'+esc(audioWord)+'"'+(italianVoice()?'':' hidden')+'>Hear the Italian</button>' : '')+
+    box.innerHTML = '<article class="panel">'+renderRoundProgress()+'<div class="meter">Question '+(session.index+1)+' of '+session.ids.length+'</div>'+renderQuestionTags(q,{topicId:state.topic,verb})+'<h3 class="question-title" tabindex="-1">'+explain(answerPolicy.task,q.verbName)+'</h3><div class="stimulus">'+stim+(q.answerLang !== 'en' ? verbMeaning : '')+'</div>'+(audioWord ? '<button type="button" class="listen" data-action="listen" data-word="'+esc(audioWord)+'"'+(italianVoice()?'':' hidden')+'>Hear the Italian</button>' : '')+
       '<form>'+inputs+(result ? '' : '<details><summary>Hint</summary><p>'+explain(q.hint,q.verbName)+'</p></details><div class="controls"><button class="primary" type="submit">Check answer</button><button type="button" class="secondary" data-action="reveal">Show answer</button></div>')+'</form>'+
       (result ? '<div role="status" class="feedback '+(result.correct?'':'review')+'"><p><b>'+(result.correct?'Correct.':result.revealed?'Answer':'The answer is')+'</b> <span data-ui-no-translate class="'+(answerLang==='it'?'learning-it':'learning-gloss')+'" lang="'+answerLang+'">'+modelMarkup+'</span></p>'+explanation+verbMeaning+'</div><div class="controls"><button class="primary" data-action="next">'+(session.index+1===session.ids.length?'Finish round':'Next question')+'</button></div>' : '')+'</article>';
     if (result) box.querySelectorAll('input').forEach(el => {el.disabled=true;});
@@ -280,6 +285,35 @@ export function mountPractice(main, signal) {
     return window.ItalianFlashcards?.cardList('PRACTICE').map(card => card.key) || null;
   }
 
+  function catalogueHref(href) { return withCatalogueFilters(href,catalogueSelection); }
+
+  function updateCatalogueLinks() {
+    for(const link of main.querySelectorAll('a[data-practice-browse], a[data-reference], a[data-reference-practice], a[data-daily-practice], a[data-topic-start], a[data-topic-retry]')) {
+      link.href=catalogueHref(link.getAttribute('href'));
+    }
+  }
+
+  function applyCatalogueFilters() {
+    const topics=topicFilters.update({items:catalogue.flatMap(group=>group.topics),filters:catalogueSelection});
+    const visibleTopics=new Set(topics.map(topic=>topic.id));
+    const holder=byId('practice-topic-catalogue');
+    for(const card of holder.querySelectorAll('[data-practice-topic]'))card.hidden=!visibleTopics.has(card.dataset.practiceTopic);
+    for(const group of holder.querySelectorAll('.practice-topics-group'))group.hidden=!group.querySelector('[data-practice-topic]:not([hidden])');
+    const sheets=referenceFilters.update({items:referenceSheets,filters:catalogueSelection});
+    if(activeReference==='all') {
+      const visibleSheets=new Set(sheets.map(sheet=>sheet.id));
+      for(const card of byId('practice-reference-body').querySelectorAll('.practice-reference-card'))card.hidden=!visibleSheets.has(card.dataset.reference);
+    }
+    updateCatalogueLinks();
+  }
+
+  function filterCatalogue(selection) {
+    catalogueSelection=selection;
+    applyCatalogueFilters();
+    history.replaceState({},'',catalogueHref(location.href));
+    main.dispatchEvent(new CustomEvent('italian-practice-location-changed',{bubbles:true}));
+  }
+
   function renderCatalogue() {
     catalogue = practiceCatalogue({photoIds,cardIds:cardIds()});
     const holder = byId('practice-topic-catalogue');
@@ -306,6 +340,7 @@ export function mountPractice(main, signal) {
       retry.textContent = 'Redo wrong ('+(summary?.wrong || 0)+')';
       retry.setAttribute('aria-label','Redo '+(summary?.wrong || 0)+' '+(summary?.wrong===1?'answer':'answers')+' in '+topic.title);
     }
+    applyCatalogueFilters();
   }
 
   function setView(view) {
@@ -326,7 +361,7 @@ export function mountPractice(main, signal) {
   function showTopics({push=false,focus=false} = {}) {
     activeReference = '';
     setView('topics');
-    if (push) history.pushState({},'',practiceTopicsHref);
+    if (push) history.pushState({},'',catalogueHref(practiceTopicsHref));
     renderCatalogue();
     main.dispatchEvent(new CustomEvent('italian-practice-location-changed',{bubbles:true}));
     if (focus) {
@@ -338,7 +373,7 @@ export function mountPractice(main, signal) {
   }
 
   function currentDrillHref() {
-    return dailyTopicHref(state.topic,{family:state.family,group:state.group,verb:state.verb,focus:state.focus[state.topic] || 'all',...(retryMode?{retry:'wrong'}:{})});
+    return catalogueHref(dailyTopicHref(state.topic,{family:state.family,group:state.group,verb:state.verb,focus:state.focus[state.topic] || 'all',...(retryMode?{retry:'wrong'}:{})}));
   }
 
   function showDrill(config, {push=false,focus=false,freshRetry=false} = {}) {
@@ -349,6 +384,8 @@ export function mountPractice(main, signal) {
       retryMode === (config.retry === 'wrong');
     if (sameDrill) {
       activeReference='';setView('drill');renderDailyProgress();
+      lastDrillUrl=catalogueHref(lastDrillUrl);
+      updateCatalogueLinks();
       if(push&&!retryMode&&session.index===session.ids.length){start(session.round+1);render();}
       if(push)history.pushState({},'',lastDrillUrl);
       main.dispatchEvent(new CustomEvent('italian-practice-location-changed',{bubbles:true}));
@@ -368,6 +405,7 @@ export function mountPractice(main, signal) {
     loadTopic({freshRetry});
     if(push&&!retryMode&&session.index===session.ids.length){start(session.round+1);render();}
     lastDrillUrl = currentDrillHref();
+    updateCatalogueLinks();
     if (push) history.pushState({},'',lastDrillUrl);
     main.dispatchEvent(new CustomEvent('italian-practice-location-changed',{bubbles:true}));
     if (focus) focusView(byId('topic-title'));
@@ -376,7 +414,7 @@ export function mountPractice(main, signal) {
   function referenceUrl(id, verb = '') {
     const query = new URLSearchParams({page:'today',tab:'practice',reference:id});
     if(id==='verb-forms'&&verb)query.set('verb',verb);
-    return '/?'+query;
+    return catalogueHref('/?'+query);
   }
 
   function focusView(target) {
@@ -412,6 +450,8 @@ export function mountPractice(main, signal) {
     byId('practice-reference-view').querySelector('.reference-back').hidden=activeReference==='all';
     byId('practice-reference-view').querySelector('[data-reference-return]').hidden=!lastDrillUrl;
     byId('practice-reference-view').querySelector('[data-reference-return]').textContent = lastDrillUrl ? 'Return to practice' : 'Browse practice topics';
+    byId('practice-reference-filters').hidden=activeReference!=='all';
+    applyCatalogueFilters();
     main.dispatchEvent(new CustomEvent('italian-practice-location-changed',{bubbles:true}));
     if(focus)focusView(byId('practice-reference-title'));
   }
@@ -419,6 +459,7 @@ export function mountPractice(main, signal) {
   function restoreRoute() {
     const url=new URL(location.href);
     if(url.searchParams.get('page')!=='today'||url.searchParams.get('tab')!=='practice')return;
+    catalogueSelection=catalogueFiltersFromUrl(url.href);
     if (url.searchParams.has('reference')) showReference(url.searchParams.get('reference'),{verb:url.searchParams.get('verb')||''});
     else if (url.searchParams.has('topic')) showDrill(Object.fromEntries(url.searchParams));
     else showTopics();

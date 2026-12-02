@@ -379,7 +379,7 @@
   function practiceCardProgress(){
     const summary=window.ItalianPracticeProgress.summary('cards:verbs',cardList(PRACTICE_COLLECTION.id).map(card=>card.key));
     return '<section class="practice-flashcard-progress" aria-label="Today’s verb flashcard progress">'+
-      '<a class="practice-topic-back" href="/?page=today&tab=practice">All practice topics</a>'+
+      '<a class="practice-topic-back" href="'+esc(urlFor({page:'daily-practice'}))+'">All practice topics</a>'+
       window.ItalianPracticeProgressView.render(summary,{unit:'cards',label:'Today · overall',selfAssessed:true})+
       '<p class="practice-topic-unit">Rate your recall after revealing. Got it moves a card to green; Again and Not sure keep it in red.</p>'+
       '<div class="practice-progress-actions">'+(summary.wrong?'<a class="practice-topic-retry" href="/?page=card&lesson=PRACTICE&retry=wrong">Redo wrong ('+summary.wrong+')</a>':'<span>No cards need another try today.</span>')+'</div></section>';

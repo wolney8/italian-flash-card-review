@@ -2,13 +2,14 @@ import './visual-ui-locale.js?v=20261202nav1';
 import './practice-content-locale.js?v=20261202nav1';
 import './practice-progress.js?v=20261201topics1';
 import './practice-progress-view.js?v=20261201topics1';
+import {catalogueFiltersFromUrl,withCatalogueFilters} from './catalogue-filters.js?v=20261202filters1';
 
 export function mountPractice(main, signal) {
   const byId = id => main.querySelector('#'+id);
   const progress = window.ItalianPracticeProgress;
   const progressView = window.ItalianPracticeProgressView;
   const topicId = 'photos:jobs';
-  const topicsHref = '/?page=today&tab=practice';
+  const topicsHref = withCatalogueFilters('/?page=today&tab=practice',catalogueFiltersFromUrl(location.href));
   const roles = {
     insegnante: {italian:'l’insegnante', english:'teacher'},
     cuoco: {italian:'il cuoco / la cuoca', english:'cook'},
