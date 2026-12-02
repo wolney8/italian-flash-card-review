@@ -22,6 +22,6 @@ html[data-ui-language] :is(.practice-topic-description,.practice-topics-group>p,
 
 html[data-ui-language] :is(.practice-progress-caption,.practice-progress-balance,.study-topic-position,.sheet-library-count,.guided-sheet-position){text-transform:capitalize}
 
-/* Retire the old English pseudo-footer so the actual, translatable footer is visible. */
-html[data-ui-language] .site-footer{font-size:14px!important}
-html[data-ui-language] .site-footer::after{content:none!important}
+/* Legacy metadata owns .site-footer; the visible copy follows the selected locale. */
+html[data-ui-language] .site-footer{display:none!important}
+html[data-ui-language] .ui-language-footer{margin:32px auto 20px;padding:0 20px;text-align:center;font-size:14px;line-height:1.5;color:var(--muted);text-transform:capitalize}

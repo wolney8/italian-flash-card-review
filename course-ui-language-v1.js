@@ -29,7 +29,7 @@
 
   let locale='en';
   try{const saved=localStorage.getItem(KEY)||localStorage.getItem(OLD_KEY);if(saved==='it'||saved==='en')locale=saved;}catch(_){}
-  const nodeState=new WeakMap(),blockState=new WeakMap(),attributeState=new WeakMap();
+  const nodeState=new WeakMap(),blockState=new WeakMap(),attributeState=new WeakMap(),footerState=new WeakMap();
   const CONTROL='[data-guide-label-order],[data-study-editorial-language]';
   const SCOPE=[
     'h1','h2','h3','h4','h5','h6','th','caption','legend','summary','button','a','option',
@@ -190,9 +190,27 @@
     all[name]={source,output};attributeState.set(el,all);
     if(value!==output)el.setAttribute(name,output);
   }
+  function localiseLegacyFooter(){
+    const legacy=document.querySelector('.site-footer');if(!legacy)return;
+    let record=footerState.get(legacy);
+    if(!record){
+      const view=document.createElement('footer');view.className='ui-language-footer';
+      view.setAttribute('data-ui-managed-locale','');
+      record={source:norm(legacy.textContent),view};footerState.set(legacy,record);
+      // Old metadata observers own this hidden node. Translate a separate visible footer
+      // so they cannot repeatedly overwrite the chosen language during page load.
+      legacy.setAttribute('data-ui-managed-locale','');legacy.setAttribute('aria-hidden','true');
+      legacy.after(view);
+    }
+    const output=translate(record.source);
+    if(record.view.textContent!==output)record.view.textContent=output;
+    record.view.lang=locale;
+    record.view.hidden=Boolean(document.querySelector('.guided-footer'));
+  }
   function refresh(){
     scheduled=false;if(!document.body)return;
     observer?.disconnect();flushes++;
+    localiseLegacyFooter();
     document.documentElement.dataset.uiLanguage=locale;document.documentElement.lang=locale;
     // CSS removes the alternate label from layout and the accessibility tree.
     // Leave bilingual source markup intact: legacy decorators compare exact HTML.

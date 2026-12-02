@@ -102,13 +102,12 @@ def progress_counts(scope, total, correct=0, wrong=0, round_score=False):
     expect(track).to_have_attribute('aria-label', re.compile(r'\b' + str(total) + r'\b.*' + ('this round' if round_score else 'full topic')))
     if not correct + wrong:
         expect(track).to_have_attribute('aria-label', re.compile('No answers yet'))
-    shares = track.evaluate("""node => {
-      const style=getComputedStyle(node);
-      return [parseFloat(style.getPropertyValue('--correct-width')),parseFloat(style.getPropertyValue('--wrong-width'))];
-    }""")
     expected_green = 100 * correct / (correct + wrong) if correct + wrong else 0
     expected_fill = 100 if correct + wrong else 0
-    assert abs(shares[0] - expected_green) < .001 and abs(sum(shares) - expected_fill) < .001, ('Tug of war has the wrong assessed balance or empty state', shares)
+    # Cold-load progress can be replaced as the final card data arrives. Retry
+    # against the live locator instead of measuring a just-detached element.
+    expect(track).to_have_css('--correct-width', f'{expected_green:.4f}%')
+    expect(track).to_have_css('--wrong-width', f'{expected_fill - expected_green:.4f}%')
     colours = scope.evaluate("""node => {
       const find = selector => getComputedStyle(node.querySelector(selector)).backgroundColor;
       return {correct:find('.practice-progress-correct'),wrong:find('.practice-progress-wrong')};

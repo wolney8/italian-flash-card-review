@@ -4,7 +4,7 @@
   'use strict';
   const esc = value => String(value ?? '').replace(/[&<>"']/g, character => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[character]));
   const lines = value => esc(value).replace(/\n/g, '<br>');
-  const formatItalian = (value, verb) => '<span class="learning-it" lang="it" translate="no" data-ui-preserve-case>' + (verb ? formatVerbText(value, verb) : lines(value)) + '</span>';
+  const formatItalian = (value, verb) => '<span class="learning-it" lang="it">' + (verb ? formatVerbText(value, verb) : lines(value)) + '</span>';
   const formatMeaning = value => '<span class="learning-gloss" lang="en-GB">' + lines(value) + '</span>';
   const regexEscape = value => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 

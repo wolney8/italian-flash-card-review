@@ -73,7 +73,8 @@ async function main() {
     const instruction = front.match(/<(?:p|div)\b[^>]*class="instruction"[^>]*>/);
     assert.ok(instruction, card.key + ' missing instruction');
     assert.match(instruction[0], /\blang="en"/, card.key);
-    assert.ok(front.includes('data-ui-no-translate'), card.key + ' English instruction must survive a UI language change');
+    assert.doesNotMatch(instruction[0], /data-ui-no-translate/, card.key + ' instructions must follow the selected UI language');
+    assert.doesNotMatch(front, /<div class="recall-exercise"[^>]*data-ui-no-translate/, card.key + ' recall wrappers must not block instruction translation');
     assert.doesNotMatch(front, /\u2014|&mdash;|&#8212;|&#x2014;/i, card.key);
     const html = renderCard(card, i + 1, cards.length);
     assert.ok(html.includes('<div class="front-body">' + front + '</div>'), card.key + ' course bypasses the recall renderer');
@@ -94,7 +95,7 @@ async function main() {
     assert.equal((front.match(/class="recall-cue"/g) || []).length, exercise.stimulus.length, card.key);
     for (const row of exercise.stimulus) {
       assert.ok(['it','en'].includes(row.lang) && row.text.trim(), card.key + ' invalid cue');
-      assert.ok(front.includes('lang="' + row.lang + '">' + escapeHtml(row.text) + '</span>'), card.key);
+      assert.ok(front.includes('data-ui-no-translate data-ui-preserve-case lang="' + row.lang + '">' + escapeHtml(row.text) + '</span>'), card.key + ' exercise cue must retain its source language');
       if (row.label) assert.ok(front.includes('lang="en">' + escapeHtml(row.label) + '</span>'), card.key);
     }
   }

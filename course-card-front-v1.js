@@ -12,6 +12,7 @@
     const exercise = root.ItalianLesson8CardTasks?.get(card.key) || root.ItalianEarlyCardTasks?.get(card);
     if (!exercise) {
       return (card.prompt || '')
+        .replace(/<(div|p) class="instruction">/g, '<$1 class="instruction" lang="en">')
         .replace(/(<(?:div|p)\b[^>]*class="[^"]*\binstruction\b[^"]*"[^>]*?)\sdata-ui-no-translate(?:="[^"]*")?/g, '$1')
         .replace(/(<div class="recall-exercise")\sdata-ui-no-translate/g, '$1')
         .replace(/(^|>)([^<]+)/g, (_, start, text) =>

@@ -973,8 +973,12 @@ def check_practice(page, base, width):
     assert query(page).get('reference') == 'verb-forms' and query(page).get('verb') == initial_verb
     expect(page.locator('#practice-reference-verb')).to_have_value(initial_verb)
     page.go_back()
+    assert query(page).get('reference') == 'all'
+    expect(page.locator('#practice-reference-body .practice-reference-card[data-reference=verb-forms]')).to_be_visible()
+    page.go_back()
     assert query(page).get('reference') == 'verb-endings'
     six_person_comparison(page.locator('#practice-reference-body'))
+    page.go_forward()
     page.go_forward()
     page.go_forward()
     expect(page.locator('#practice-reference-verb')).to_have_value(selected_verb)

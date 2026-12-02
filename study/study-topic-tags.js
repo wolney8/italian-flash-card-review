@@ -78,5 +78,5 @@ export function renderTopicTags(topicId, options = {}) {
   }).join('')+'</div>';
 }
 export function renderTagKey(){
-  return '<details class="study-tag-key"><summary>Tag Key</summary><dl><div><dt><span class="study-tag study-tag-course">S1</span></dt><dd>Semester 1</dd></div><div><dt><span class="study-tag study-tag-course">L2</span></dt><dd>Lesson 2</dd></div><div><dt><span class="study-tag study-tag-verbs">Verbs</span></dt><dd>Subject</dd></div></dl><p>Lesson tags show related course material.</p></details>';
+  return '<details class="study-tag-key"><summary>Tag Key</summary><dl><div><dt><span class="study-tag study-tag-course">S1</span></dt><dd>Semester 1</dd></div><div><dt><span class="study-tag study-tag-course">L2</span></dt><dd>Lesson 2</dd></div><div><dt><span class="study-tag study-tag-verbs"><span class="editorial-label"><span class="editorial-label-main" lang="en">Verbs</span><span class="editorial-label-sub" lang="it">Verbi</span></span></span></dt><dd>Topic</dd></div></dl><p>Lesson tags show related course material.</p></details>';
 }
