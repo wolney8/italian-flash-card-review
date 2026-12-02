@@ -923,6 +923,8 @@ def check_practice(page, base, width):
     expect(page.locator('[data-practice-topic]')).to_have_count(16)
     page.locator('[data-practice-topic="daily:verbs"] [data-topic-start]').click()
     page.locator('#exercise .panel').wait_for(timeout=60000)
+    expect(page.locator('#overview')).not_to_have_attribute('open', '')
+    page.locator('#overview > summary').click()
     expect(page.locator('#overview')).to_have_attribute('open', '')
     six_person_comparison(page.locator('#overview-body'))
     sidebar_consistency(page)

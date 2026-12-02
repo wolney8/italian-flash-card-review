@@ -87,7 +87,7 @@
     "Adjust difficulty, speaking or study areas":"Regola difficoltà, pratica orale o argomenti",
     "Difficulty":"Difficoltà","Gentle":"Facile","Standard":"Standard","Challenge":"Sfida",
     "Spoken recall":"Ripasso orale","Offer spoken recall":"Proponi il ripasso orale",
-    "Gentle shows hints. Standard keeps them optional. Challenge favours longer recall where available. Time and difficulty are separate.":"Facile mostra i suggerimenti. Standard li rende facoltativi. Sfida privilegia risposte più articolate, quando disponibili. Tempo e difficoltà sono indipendenti.",
+    "Gentle favours reading and choice questions. Challenge favours recall without choices. Hints stay closed until you open them. Time and difficulty are separate.":"Facile privilegia letture e domande a scelta. Sfida privilegia risposte senza opzioni. I suggerimenti restano chiusi finché non li apri. Tempo e difficoltà sono indipendenti.",
     "Spoken recall is self-assessed. You can always answer quietly.":"La pratica orale è autovalutata. Puoi sempre rispondere in silenzio.",
     "Study areas (optional)":"Argomenti da studiare (facoltativo)",
     "How should we choose topics?":"Come scegliamo gli argomenti?",

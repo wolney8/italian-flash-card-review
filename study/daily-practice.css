@@ -262,11 +262,23 @@
 .course-practice .practice-reference-heading > p:last-child { color:var(--muted); max-width:65ch; }
 .course-practice .reference-eyebrow { font-size:.85rem; color:var(--green); font-weight:600; }
 .course-practice .practice-reference-catalogue { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; }
-.course-practice .practice-reference-card { display:grid; grid-template-rows:auto 1fr auto; gap:10px; min-width:0; min-height:160px; padding:20px; border:1px solid var(--line); border-radius:12px; background:var(--paper); color:var(--ink); text-decoration:none; }
+.course-practice .practice-reference-card { display:grid; grid-template-rows:auto 1fr auto auto; align-items:start; gap:10px; min-width:0; min-height:0; padding:20px; border:1px solid var(--line); border-radius:12px; background:var(--paper); color:var(--ink); text-decoration:none; }
+.course-practice .practice-reference-card[hidden] { display:none; }
 .course-practice .practice-reference-card:hover { border-color:var(--green); background:var(--paper2); }
 .course-practice .practice-reference-card > strong { font-size:1.08rem; }
 .course-practice .practice-reference-card > span:not(.reference-card-action) { color:var(--muted); font-size:.93rem; }
 .course-practice .reference-card-action { color:var(--green); font-size:.9rem; font-weight:600; }
+/* Paired cards share title, description, tag and action rows. Longer copy or
+   wrapped pills size the shared row without shifting the neighbouring card. */
+@supports (grid-template-rows:subgrid) {
+  @media (min-width:721px) {
+    .course-practice .practice-reference-card { grid-row:span 4; grid-template-rows:subgrid; }
+    .course-practice .practice-reference-card > strong { grid-row:1; }
+    .course-practice .practice-reference-card > span:not(.reference-card-action) { grid-row:2; }
+    .course-practice .practice-reference-card > .study-topic-tags { grid-row:3; align-self:start; }
+    .course-practice .practice-reference-card > .reference-card-action { grid-row:4; }
+  }
+}
 .course-practice #practice-reference-body > .conj-reference { margin-top:0; }
 .course-practice .reference-verb-picker { display:grid; gap:7px; max-width:440px; margin-bottom:24px; font-weight:600; }
 .course-practice .reference-verb-picker select { width:100%; min-width:0; }
@@ -284,5 +296,5 @@
 .course-practice .reference-table-scroll:focus-visible { outline:3px solid var(--editorial-focus); outline-offset:3px; }
 @media (max-width:720px) {
   .course-practice .practice-reference-catalogue, .course-practice .reference-note-grid { grid-template-columns:minmax(0,1fr); }
-  .course-practice .practice-reference-card { min-height:130px; }
+  .course-practice .practice-reference-card { grid-template-rows:repeat(4,auto); }
 }

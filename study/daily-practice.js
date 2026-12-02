@@ -1,6 +1,6 @@
 import './daily-verbs.js?v=20261125language';
 import './verb-reference-view.js?v=20261126references1';
-import './verb-reference-v1.js?v=20261125cards';
+import './verb-reference-v1.js?v=20261202disclosures1';
 import './daily-patterns.js';
 import './daily-phrases.js';
 import './typed-answer-policy.js?v=20261126words1';
@@ -53,7 +53,6 @@ export function mountPractice(main, signal) {
   let session;
   let refVerb = '';
   let referenceKey = null;
-  let overviewScope = null;
   let activeReference = '';
   let referenceViewKey = '';
   let activeView = 'topics';
@@ -173,12 +172,6 @@ export function mountPractice(main, signal) {
     if(!panel.dataset.loaded){
       byId('overview-body').innerHTML=grammarHTML(renderComparison(verbs));
       panel.dataset.loaded='true';
-    }
-    const all=state.family==='all'&&state.group==='all'&&state.verb==='all';
-    const mode=all?'all':'filtered';
-    if(overviewScope!==mode){
-      if(all)panel.open=true;
-      overviewScope=mode;
     }
   }
 

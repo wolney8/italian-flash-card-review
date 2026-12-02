@@ -43,6 +43,8 @@ try:
    assert page.locator('.practice-shortcuts').get_attribute('open') is None
    page.locator('[data-practice-topic="daily:verbs"] [data-topic-start]').click()
    page.locator('#exercise .panel').wait_for(timeout=60000)
+   assert page.locator('#overview').get_attribute('open') is None
+   page.locator('#overview > summary').click()
    assert page.locator('#overview').get_attribute('open') is not None
    assert page.locator('#overview .conj-matrix').count()==1
    expect(page.locator('#overview .conj-matrix tbody tr')).to_have_count(6)

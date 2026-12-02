@@ -17,7 +17,7 @@ for(const verb of reference.verbs){
 const referenceMarkup=reference.markup();
 assert.equal((referenceMarkup.match(/class="verb-reference-table"/g)||[]).length,35);
 assert.equal((referenceMarkup.match(/<th scope="row">/g)||[]).length,210,'Every form is in the visible six-row table');
-assert.equal((referenceMarkup.match(/class="verb-entry" open/g)||[]).length,1,'Open only the first reference entry by default');
+assert.equal((referenceMarkup.match(/class="verb-entry" open/g)||[]).length,0,'Every verb reference entry starts collapsed');
 assert.ok(!referenceMarkup.includes('verb-plurals'),'Plural forms must not require another disclosure');
 assert.ok(referenceMarkup.includes('id="di-da-dove"')&&referenceMarkup.includes('id="agreement"'),'Retain the explanatory comparisons');
 const enhanced=B.enhance(baseline,categories,O,window.ItalianVerbReference.verbs);

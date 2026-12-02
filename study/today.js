@@ -18,7 +18,7 @@ export function mountPractice(main, signal) {
   async function resource(tab){
     if(!templates.has(tab)){
       const page=tab==='focus'?'daily-focus':'daily-practice';
-      const response=await fetch(new URL('study/'+page+'.html?v=20261202filters1',ROOT));
+      const response=await fetch(new URL('study/'+page+'.html?v=20261202disclosures1',ROOT));
       if(!response.ok)throw Error('Cannot load this practice view.');
       const doc=new DOMParser().parseFromString(await response.text(),'text/html');
       const node=doc.querySelector('main.course-practice');
@@ -27,7 +27,7 @@ export function mountPractice(main, signal) {
     }
     if(!modules.has(tab)){
       const page=tab==='focus'?'daily-focus':'daily-practice';
-      modules.set(tab,import(new URL('study/'+page+'.js?v=20261202filters1',ROOT).href));
+      modules.set(tab,import(new URL('study/'+page+'.js?v=20261202disclosures1',ROOT).href));
     }
     return {node:document.importNode(templates.get(tab),true),module:await modules.get(tab)};
   }
