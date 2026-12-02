@@ -338,7 +338,10 @@ def main():
             context = browser.new_context(viewport={'width': 1000, 'height': 850}, reduced_motion='reduce')
             context.route('**/*', lambda route: route.continue_()
                           if urlparse(route.request.url).netloc == urlparse(base).netloc else route.abort())
-            context.add_init_script(INIT)
+            # Init scripts also run in blank/embedded documents where storage can
+            # be denied. Seed only the course page; real course errors still fail.
+            context.add_init_script('if (window === window.top && location.origin === '
+                                    + json.dumps(base) + ') {\n' + INIT + '\n}')
             page = context.new_page()
             errors = []
             page.on('pageerror', lambda error: errors.append(str(error)))
