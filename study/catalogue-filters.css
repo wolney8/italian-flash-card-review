@@ -1,0 +1,38 @@
+/* Shared catalogue navigation. Controls stay mounted during filtering. */
+.course-practice .catalogue-filters {
+  margin: 0 0 24px;
+  padding: 18px 20px 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--paper);
+}
+.course-practice .catalogue-filter-controls { display: grid; gap: 14px; }
+.course-practice :is(.catalogue-course-controls, .catalogue-search-controls) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; }
+.course-practice .catalogue-course-controls { padding-bottom: 14px; border-bottom: 1px solid var(--line); }
+.course-practice .catalogue-filters label { display: grid; gap: 6px; min-width: 0; margin: 0; font-size: .875rem; font-weight: 650; line-height: 1.45; }
+.course-practice .catalogue-filters :is(input,select) { box-sizing: border-box; width: 100%; min-width: 0; min-height: 46px; margin: 0; padding: 10px 12px; border: 1px solid var(--practice-control-border, var(--line)); border-radius: 8px; background: var(--paper2); color: var(--ink); font: inherit; font-size: .94rem; font-weight: 400; line-height: 1.5; }
+.course-practice .catalogue-filters input { text-transform: none; }
+.course-practice .catalogue-filters input::placeholder { color: var(--muted); opacity: 1; }
+.course-practice .catalogue-filters select { padding-right: 28px; }
+.course-practice .catalogue-search-input { display: block; position: relative; min-width: 0; }
+.course-practice .catalogue-search-input svg { position: absolute; left: 12px; top: 50%; width: 18px; height: 18px; transform: translateY(-50%); color: var(--muted); pointer-events: none; }
+.course-practice .catalogue-search-input input { padding-left: 39px; }
+.course-practice .catalogue-filter-summary { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px 14px; min-height: 40px; margin-top: 10px; }
+.course-practice .catalogue-filter-summary p { margin: 0; color: var(--muted); font-size: .875rem; }
+.course-practice .catalogue-filters button { min-height: 40px; padding: 6px 10px; border: 1px solid var(--practice-control-border, var(--line)); border-radius: 8px; background: transparent; color: var(--green); font: inherit; font-size: .875rem; font-weight: 600; }
+.course-practice .catalogue-filter-summary button { border-color: transparent; text-decoration: underline; text-underline-offset: .2em; }
+.course-practice .catalogue-filters :is(input,select,button):focus-visible { outline: 3px solid var(--green); outline-offset: 3px; }
+.course-practice .catalogue-empty { padding: 20px 0 8px; border-top: 1px solid var(--line); }
+.course-practice .catalogue-empty h3 { margin: 0 0 8px; font-family: inherit; font-size: 1.125rem; }
+.course-practice .catalogue-empty p { margin: 0 0 14px; color: var(--muted); }
+.course-practice :is(.catalogue-filters, .catalogue-filters *, .practice-topic-card, .practice-topics-group, .practice-reference-card)[hidden] { display: none !important; }
+.course-practice .panel > .question-topic-tags { margin: 10px 0 16px; }
+.course-practice .panel > .question-topic-tags + .question-title { margin-top: 0; }
+.df-task > .question-topic-tags { margin: 8px 0 16px; }
+@media (max-width: 720px) {
+  .course-practice .catalogue-filters { padding: 14px; }
+  .course-practice .catalogue-search-controls { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 360px) {
+  .course-practice .catalogue-course-controls { grid-template-columns: minmax(0, 1fr); }
+}

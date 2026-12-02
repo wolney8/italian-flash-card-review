@@ -1,6 +1,8 @@
 /* Identical shared course header/navigation/breadcrumb styling on every screen. */
 .course-site-header{width:100%;max-width:1080px;margin:0 auto 16px;padding:22px 0 16px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:14px;color:var(--ink);font:500 16px/1.4 'Avenir Next',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif}
 .course-site-header *{box-sizing:border-box}
+.course-site-footer.guided-footer{display:flex;flex-wrap:wrap;justify-content:center;align-items:baseline;gap:.5rem 1rem;width:100%;max-width:1080px;box-sizing:border-box;margin:2rem auto 0;padding:1.25rem 0;border-top:1px solid var(--line);color:var(--muted);font-size:14px;line-height:1.5;text-align:center}
+.course-site-footer.guided-footer :is(.editorial-label,.editorial-label-main,.editorial-label-sub){font-size:inherit;font-weight:inherit}
 .course-site-brand{display:flex;align-items:center;gap:12px;min-width:0;flex-shrink:0;color:var(--ink)!important;text-decoration:none}
 .course-site-brandmark{display:grid;place-items:center;width:43px;height:43px;flex:0 0 43px;background:var(--paper2);border:1px solid var(--line);border-radius:50%;color:var(--accent,var(--pink));font:600 21px/1 Georgia,serif}
 .course-site-brand-copy strong{display:block;font:600 23px/1.13 'Iowan Old Style',Georgia,serif;letter-spacing:-.03em;white-space:nowrap}

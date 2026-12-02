@@ -89,57 +89,31 @@ def set_theme(page, theme):
 
 
 def sidebar_consistency(page):
-    primary = page.locator('.practice-primary-nav')
-    expect(primary.locator('a')).to_have_count(2)
-    expect(primary.locator('[data-practice-browse]')).to_be_visible()
-    expect(primary.locator('[data-reference=all]')).to_be_visible()
-    shortcuts = page.locator('.practice-shortcuts')
-    assert shortcuts.get_attribute('open') is None, 'Reference shortcuts should start collapsed'
-    shortcuts.locator('summary').click()
-    links = page.locator('#reference-links')
-    expect(links).to_be_visible()
-    assert links.get_attribute('aria-label') == 'Reference sheets'
-    expect(links.locator('a')).to_have_count(10)
-    for reference in ['verb-endings', 'verb-forms', 'articles', 'in-the', 'from-the', 'useful-phrases', 'noun-endings', 'sounds', 'numbers', 'spelling']:
-        link = links.locator('[data-reference="' + reference + '"]')
-        expect(link).to_be_visible()
-        target = parse_qs(urlsplit(link.get_attribute('href')).query)
-        assert target.get('page') == ['today'] and target.get('tab') == ['practice']
-        assert target.get('reference') == [reference]
-    rows = page.locator('#topics a, #topics button').evaluate_all("""elements => elements.map(element => {
-      const style=getComputedStyle(element);
-      return {label:element.textContent.trim(),uniform:element.classList.contains('practice-nav-row'),
-        level:element.closest('.practice-primary-nav')?'primary':'shortcut',
-        font:style.fontFamily,size:style.fontSize,padding:style.padding,border:style.borderRadius,
-        height:element.getBoundingClientRect().height};
-    })""")
-    assert rows and all(row['uniform'] for row in rows), rows
-    assert len({(row['font'], row['border']) for row in rows}) == 1, rows
-    # The two primary destinations are deliberately larger than the secondary
-    # shortcuts, with roomier primary padding on mobile. Each navigation level
-    # must retain internally consistent text and spacing.
-    for level in ['primary', 'shortcut']:
-        styles = {(row['size'], row['padding']) for row in rows if row['level'] == level}
-        assert len(styles) == 1, (level, rows)
-    assert all(row['height'] >= 43 for row in rows), rows
+    primary = page.locator('.today-navigation')
+    expect(primary.locator('a')).to_have_count(3)
+    expect(page.locator('#todayFocusTab')).to_be_visible()
+    expect(page.locator('#todayPracticeTab')).to_be_visible()
+    expect(page.locator('#todayReferenceTab')).to_be_visible()
+    expect(page.locator('.practice-sidebar')).to_be_hidden()
+    assert page.locator('.study-tag-key').get_attribute('open') is None
+    routes = primary.locator('a').evaluate_all("nodes => nodes.map(n => ({href:n.getAttribute('href'),height:n.getBoundingClientRect().height,font:getComputedStyle(n).fontFamily,border:getComputedStyle(n).borderRadius}))")
+    assert all(row['height'] >= 44 for row in routes), routes
+    assert len({(row['font'], row['border']) for row in routes}) == 1, routes
+    assert parse_qs(urlsplit(routes[0]['href']).query).get('page') == ['today']
+    assert parse_qs(urlsplit(routes[1]['href']).query).get('tab') == ['practice']
+    assert parse_qs(urlsplit(routes[2]['href']).query).get('reference') == ['all']
 
 
 def open_reference(page, reference):
-    if reference == 'all':
-        link = page.locator('.practice-primary-nav [data-reference=all]')
-    else:
-        shortcuts = page.locator('.practice-shortcuts')
-        if shortcuts.get_attribute('open') is None:
-            shortcuts.locator('summary').click()
-        link = page.locator('#reference-links [data-reference="' + reference + '"]')
-    link.click()
+    page.locator('#todayReferenceTab').click()
     expect(page.locator('#practice-reference-view')).to_be_visible()
+    if reference != 'all':
+        page.locator('.practice-reference-card[data-reference="' + reference + '"]').click()
     expect(page.locator('#practice-drill')).to_be_hidden()
     expect(page.locator('#practice-topics-view')).to_be_hidden()
-    expect(link).to_have_attribute('aria-current', 'page')
     assert query(page).get('reference') == reference
-    expect(page.locator('.practice-primary-nav [data-reference=all]')).to_have_attribute('aria-current', 'page')
-    assert page.locator('.practice-primary-nav [data-practice-browse]').get_attribute('aria-current') is None
+    expect(page.locator('#todayReferenceTab')).to_have_attribute('aria-current', 'page')
+    assert page.locator('#todayPracticeTab').get_attribute('aria-current') is None
 
 
 def pronunciation_legibility(body):
@@ -949,9 +923,17 @@ def check_practice(page, base, width):
     expect(page.locator('[data-practice-topic]')).to_have_count(16)
     page.locator('[data-practice-topic="daily:verbs"] [data-topic-start]').click()
     page.locator('#exercise .panel').wait_for(timeout=60000)
+    expect(page.locator('#overview')).not_to_have_attribute('open', '')
+    page.locator('#overview > summary').click()
     expect(page.locator('#overview')).to_have_attribute('open', '')
     six_person_comparison(page.locator('#overview-body'))
     sidebar_consistency(page)
+    page.select_option('#group', 'regular')
+    page.select_option('#family', 'auxiliary')
+    expect(page.locator('#group')).to_have_value('all')
+    expect(page.locator('#practice-topic-tags')).not_to_contain_text('Regular')
+    page.select_option('#verb', 'essere')
+    expect(page.locator('#practice-topic-tags .study-course-tags')).to_have_text('S1L6')
     page.select_option('#family', 'ire')
     page.select_option('#verb', 'finire')
     page.select_option('#focus', 'ending')
@@ -960,7 +942,7 @@ def check_practice(page, base, width):
     answer = page.locator('#exercise input[name=answer]')
     answer.fill('tentativo salvato')
     original_input = answer.element_handle()
-    title = page.locator('#exercise .question-title').inner_text()
+    title = page.locator('#exercise .question-title').text_content()
     state = page.evaluate("localStorage.getItem('italianDailyPractice.v1')")
 
     open_reference(page, 'all')
@@ -993,8 +975,12 @@ def check_practice(page, base, width):
     assert query(page).get('reference') == 'verb-forms' and query(page).get('verb') == initial_verb
     expect(page.locator('#practice-reference-verb')).to_have_value(initial_verb)
     page.go_back()
+    assert query(page).get('reference') == 'all'
+    expect(page.locator('#practice-reference-body .practice-reference-card[data-reference=verb-forms]')).to_be_visible()
+    page.go_back()
     assert query(page).get('reference') == 'verb-endings'
     six_person_comparison(page.locator('#practice-reference-body'))
+    page.go_forward()
     page.go_forward()
     page.go_forward()
     expect(page.locator('#practice-reference-verb')).to_have_value(selected_verb)

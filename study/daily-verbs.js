@@ -274,11 +274,20 @@
   }
 
   function endingHelp(verb, index) {
-    if (verb.isc) return [3, 4].includes(index) ? 'Noi and voi use the short stem ' + verb.name.slice(0, -3) + '-.' : 'The stem includes isc for this person.';
-    if (verb.singleI && [1, 3].includes(index)) return 'The stem and ending share a single written i.';
-    if (verb.hardC && [1, 3].includes(index)) return 'The h keeps the c hard before an ending that starts with i.';
-    if (verb.reflexive) return 'The reflexive pronoun is already in the cue.';
-    return 'Use the present endings for -' + verb.family + ' verbs.';
+    if (verb.isc) return 'The stem shown already includes any spelling change. Supply the ending for the person in the cue.';
+    if (verb.singleI && [1, 3].includes(index)) return 'Check where the stem and ending meet; do not write the same vowel twice.';
+    if (verb.hardC && [1, 3].includes(index)) return 'Keep the hard sound when the ending changes the following vowel.';
+    if (verb.reflexive) return 'The reflexive pronoun is already in the cue. Recall the ending for that person.';
+    return 'Find the person first, then recall the present ending for -' + verb.family + ' verbs. Keep the stem already shown.';
+  }
+
+  function formHelp(verb, person) {
+    const approach = verb.kind === 'regular'
+      ? verb.isc ? 'This pattern changes the stem for some persons. Recall the stem pattern and person ending together.'
+        : verb.singleI || verb.hardC ? 'Start from the infinitive and recall the person ending. Check the spelling where the stem and ending meet.'
+          : 'Start from the infinitive, remove its family ending, then add the ending for this person.'
+      : 'Recall the whole form for this person; regular endings alone will not produce this irregular verb.';
+    return person.hint + ' ' + approach + (verb.reflexive ? ' Match the short reflexive pronoun as well as the verb.' : '');
   }
 
   function rowsForPerson(verb, person) {
@@ -289,8 +298,8 @@
     const stimulus = [ {label: 'Subject', text: person.label, lang: 'it'}, {label: 'Meaning', text: person.gloss, lang: 'en'} ];
     const explanation = person.label + ' ' + form + '. ' + person.hint;
     const rows = [
-      {id: id + '-match', skill: 'match', type: 'choice', task: 'Choose the form of ' + verb.name + ' (' + verb.meaning + ') for this subject.', stimulus, answer: form, choices: optionsFor(verb.forms, index), hint: person.hint, explanation},
-      {id: id + '-whole', skill: 'whole', type: 'text', task: 'Write the whole present form of ' + verb.name + ' (' + verb.meaning + ').', stimulus, answer: form, hint: verb.reflexive ? 'Include the reflexive pronoun before the verb.' : person.hint, explanation}
+      {id: id + '-match', skill: 'match', type: 'choice', task: 'Choose the form of ' + verb.name + ' (' + verb.meaning + ') for this subject.', stimulus, answer: form, choices: optionsFor(verb.forms, index), hint: formHelp(verb, person), explanation},
+      {id: id + '-whole', skill: 'whole', type: 'text', task: 'Write the whole present form of ' + verb.name + ' (' + verb.meaning + ').', stimulus, answer: form, hint: formHelp(verb, person), explanation}
     ];
     if (verb.kind === 'regular') {
       const {stem, ending} = verb.parts[index];
@@ -313,7 +322,7 @@
         task: 'Choose the subject that fits this form of ' + verb.name + '. If several fit, choose the group.',
         stimulus: [{label: 'Verb form', text: form, lang: 'it'}],
         answer, choices: optionsFor(subjects, index),
-        hint: 'Think about who is doing the action. Voi means you are speaking to a group. Loro means you are talking about them.',
+        hint: 'Recall which person uses this verb form. If the same form appears twice in the table, include both subjects.',
         explanation: form + ' goes with ' + answer + '.'
       }];
     });
@@ -381,50 +390,50 @@
   // test that phrase's meaning, not an unrelated grammar rule or a literal gloss.
   // Tuple: verb, use ID, English task, Italian gap, answer, hint, two wrong meanings.
   const phrasePrompts = [
-    ['essere', 'origin-question', 'Complete the question about where someone is from.', 'Di ___ sei?', 'dove', 'Di dove asks about origin. Sei addresses one person informally.', 'Where do you live?', 'What is your name?'],
+    ['essere', 'origin-question', 'Complete the question about where someone is from.', 'Di ___ sei?', 'dove', 'The missing word asks about a place, not a person or a time.', 'Where do you live?', 'What is your name?'],
     ['essere', 'laura-use-20-1', 'Use essere to complete this sentence about how a group feels.', '___ felici.', 'Siamo', 'We is noi. Use the noi form of essere.', 'They are happy.', 'We are at home.'],
-    ['essere', 'laura-use-23-1', 'Complete the phrase meaning there are.', 'Ci ___ dei libri.', 'sono', 'Libri is plural. Compare c’è for one thing with ci sono for several.', 'There is a book.', 'The books are at home.'],
-    ['avere', 'age-question', 'Complete the question about someone’s age.', 'Quanti ___ hai?', 'anni', 'Italian asks how many years someone has. Anni is plural.', 'How are you?', 'How many brothers do you have?'],
-    ['avere', 'laura-use-04-1', 'Complete the phrase for feeling hungry.', 'Ho ___.', 'fame', 'Italian uses avere + fame for hunger.', 'I am thirsty.', 'I am sleepy.'],
-    ['avere', 'laura-use-05-1', 'Complete the phrase for feeling thirsty.', 'Ho ___.', 'sete', 'Italian uses avere + sete for thirst.', 'I am hungry.', 'I am cold.'],
-    ['avere', 'laura-use-07-1', 'Complete the phrase for personally feeling cold.', 'Ho ___.', 'freddo', 'Ho freddo describes your feeling. Fa freddo describes the weather.', 'The weather is cold.', 'I am hot.'],
-    ['avere', 'laura-use-09-1', 'Complete the phrase for feeling sleepy.', 'Ho ___.', 'sonno', 'Italian uses avere + sonno when you feel sleepy.', 'I am hungry.', 'I am scared.'],
+    ['essere', 'laura-use-23-1', 'Complete the phrase meaning there are.', 'Ci ___ dei libri.', 'sono', 'This sentence says several things are present. Match the verb to that plural meaning.', 'There is a book.', 'The books are at home.'],
+    ['avere', 'age-question', 'Complete the question about someone’s age.', 'Quanti ___ hai?', 'anni', 'Age is expressed as a quantity of time. Recall the plural noun that follows the number.', 'How are you?', 'How many brothers do you have?'],
+    ['avere', 'laura-use-04-1', 'Complete the phrase for feeling hungry.', 'Ho ___.', 'fame', 'Italian uses avere followed by a noun for this physical feeling. Recall the feeling word, not an adjective.', 'I am thirsty.', 'I am sleepy.'],
+    ['avere', 'laura-use-05-1', 'Complete the phrase for feeling thirsty.', 'Ho ___.', 'sete', 'Italian uses avere followed by a noun for this physical feeling. Recall the feeling word, not an adjective.', 'I am hungry.', 'I am cold.'],
+    ['avere', 'laura-use-07-1', 'Complete the phrase for personally feeling cold.', 'Ho ___.', 'freddo', 'The cue describes how a person feels. After avere, recall the noun for the feeling; do not use a weather expression.', 'The weather is cold.', 'I am hot.'],
+    ['avere', 'laura-use-09-1', 'Complete the phrase for feeling sleepy.', 'Ho ___.', 'sonno', 'Italian uses avere followed by a noun for this physical feeling. Recall the feeling word, not an adjective.', 'I am hungry.', 'I am scared.'],
     ['fare', 'laura-use-25-1', 'Complete the phrase for making a cake.', 'fare una ___', 'torta', 'Fare means “to make” in this example. Una introduces one feminine noun.', 'to do homework', 'to make a drawing'],
     ['fare', 'laura-use-25-2', 'Complete the phrase for making a drawing.', 'fare un ___', 'disegno', 'Fare means “to make” in this example. Un introduces one masculine noun.', 'to make a cake', 'to play sport'],
     ['fare', 'laura-use-26-1', 'Use fare to complete the phrase for playing sport.', '___ sport', 'fare', 'This is the infinitive phrase, so use the “to do” form.', 'to do homework', 'to make a drawing'],
-    ['fare', 'laura-use-26-2', 'Complete the phrase for doing homework.', 'fare i ___', 'compiti', 'Compiti is plural. The masculine plural article is i.', 'to make a cake', 'to play sport'],
+    ['fare', 'laura-use-26-2', 'Complete the phrase for doing homework.', 'fare i ___', 'compiti', 'The article already marks masculine plural. Recall the noun for work a teacher assigns outside class.', 'to make a cake', 'to play sport'],
     ['fare', 'laura-use-27-1', 'Complete the article before insegnante.', 'fare ___insegnante', 'l’', 'With a job, fare takes the definite article. Insegnante begins with a vowel.', 'to be a nurse', 'to make a drawing'],
     ['fare', 'laura-use-28-1', 'Use fare to complete the phrase about cold weather.', '___ freddo', 'fa', 'Weather uses the third-person singular form of fare.', 'I am cold.', 'It is hot.'],
-    ['fare', 'laura-use-28-2', 'Use fare to complete the phrase about hot weather.', '___ caldo', 'fa', 'Use fa for the weather. Ho caldo is about how you feel.', 'I am hot.', 'It is cold.'],
+    ['fare', 'laura-use-28-2', 'Use fare to complete the phrase about hot weather.', '___ caldo', 'fa', 'Weather statements use third-person singular. Recall the present form of the verb given in the task.', 'I am hot.', 'It is cold.'],
     ['fare', 'laura-use-29-1', 'Complete the calculation with the result in Italian.', 'due più due fa ___', 'quattro', 'Fa means “equals” in this calculation. Write the result as an Italian word.', 'two plus four equals six', 'the road is three kilometres'],
     ['fare', 'laura-use-29-2', 'Use fare to complete Laura’s distance example.', 'la strada ___ tre chilometri', 'fa', 'La strada is singular. Fare can express a measurement.', 'the road is four kilometres', 'two plus two equals four'],
     ['fare', 'job-question', 'Use fare to ask one friend about their job.', 'Che lavoro ___?', 'fai', 'Use the tu form for one friend. Lavoro means “job” in this question.', 'Where do you work?', 'How are you today?'],
-    ['stare', 'laura-use-31-1', 'Complete the phrase about staying at home.', 'Sto ___ stasera', 'a casa', 'The useful phrase is stare a casa. Stasera means “tonight”.', 'I am at work tonight.', 'I am well tonight.'],
-    ['stare', 'laura-use-32-1', 'Complete the phrase for standing.', 'stare ___', 'in piedi', 'Piedi means “feet”. The expression uses in.', 'sitting', 'staying at home'],
+    ['stare', 'laura-use-31-1', 'Complete the phrase about staying at home.', 'Sto ___ stasera', 'a casa', 'Recall the two-word place phrase for staying at home. The verb is already supplied.', 'I am at work tonight.', 'I am well tonight.'],
+    ['stare', 'laura-use-32-1', 'Complete the phrase for standing.', 'stare ___', 'in piedi', 'Recall the position phrase. It uses a preposition followed by a plural body-part noun.', 'sitting', 'staying at home'],
     ['stare', 'wellbeing-question', 'Use stare to ask one friend how they feel today.', 'Come ___ oggi?', 'stai', 'Use tu when speaking informally to one person.', 'Where do you work today?', 'What is your job?'],
-    ['venire', 'origin-informal', 'Complete the question about where someone comes from.', '___ dove vieni tu?', 'Da', 'Venire uses da for origin. Essere uses di.', 'Where do you live? (informal)', 'When are you coming?'],
+    ['venire', 'origin-informal', 'Complete the question about where someone comes from.', '___ dove vieni tu?', 'Da', 'The origin construction depends on the verb. Choose the preposition used for movement from a source.', 'Where do you live? (informal)', 'When are you coming?'],
     ['venire', 'origin-formal', 'Use venire to complete this polite question.', 'Da dove ___ Lei?', 'viene', 'Polite Lei takes the same form as lui and lei.', 'Where do you live? (formal)', 'When are you coming?'],
-    ['chiamarsi', 'name-question', 'Complete the informal question about someone’s name.', 'Ciao! Come ___?', 'ti chiami', 'Include ti with the tu form of chiamarsi.', 'Hi! How are you?', 'Hi! Where are you from?'],
-    ['chiamarsi', 'name-answer', 'Use chiamarsi to complete John’s introduction.', '___ John.', 'Mi chiamo', 'Use mi with the io form of chiamarsi.', 'His name is John.', 'Your name is John.'],
-    ['lavorare', 'office', 'Complete the phrase about working in an office.', 'Io lavoro ___.', 'in un ufficio', 'Use in for a workplace. Ufficio is masculine.', 'I work as a chef.', 'I study in an office.'],
-    ['lavorare', 'chef', 'Complete the phrase for working as a chef.', 'Marco lavora ___ cuoco.', 'come', 'Come means “as” when you describe a professional role.', 'Marco works in a school.', 'Marco is studying to be a chef.'],
-    ['lavorare', 'school', 'Complete the teacher’s workplace.', 'L’insegnante lavora in una ___.', 'scuola', 'Scuola is feminine. The phrase uses in una.', 'The teacher works in an office.', 'The teacher speaks Italian.'],
-    ['parlare', 'spanish', 'Use parlare to complete the sentence.', 'Io ___ spagnolo.', 'parlo', 'The io ending of a regular -ARE verb is -o.', 'I study Spanish.', 'I speak Italian.'],
-    ['parlare', 'slowly', 'Complete the phrase about speaking slowly.', 'La nonna parla ___.', 'lentamente', 'Lentamente describes how she speaks.', 'The grandma speaks loudly.', 'The children talk a lot.'],
-    ['mangiare', 'pizza', 'Use mangiare to ask one friend about pizza.', 'Tu ___ la pizza?', 'mangi', 'Use the tu form. Write one i in mangi.', 'Do we eat pizza?', 'Do you make pizza?'],
-    ['mangiare', 'together', 'Complete the phrase about eating with us.', 'Voi mangiate ___?', 'con noi', 'Con means “with”. Noi means “we” or “us”.', 'Do we eat with you?', 'Do you eat alone?'],
-    ['studiare', 'italian', 'Use studiare to complete the sentence about we.', 'Noi ___ l’italiano.', 'studiamo', 'Noi uses -iamo. Studiamo has one written i before amo.', 'They study Italian.', 'We speak Italian.'],
-    ['studiare', 'exam', 'Complete the phrase about studying for an exam.', 'I ragazzi studiano ___ l’esame.', 'per', 'Per means “for” in this study phrase.', 'The kids study English.', 'The kids have finished the exam.'],
-    ['scrivere', 'spelling-question', 'Use scrivere to complete the spelling question.', 'Come si ___ “letto” in italiano?', 'scrive', 'Come si scrive asks for the spelling, rather than the meaning.', 'What does letto mean?', 'How do you say bed in Italian?'],
-    ['dire', 'translation-question', 'Use dire to complete the translation question.', 'Come si ___ “bed” in italiano?', 'dice', 'The useful expression is come si dice: “how do you say”.', 'How do you spell letto in Italian?', 'What does letto mean?'],
-    ['significare', 'meaning-question', 'Use significare to ask what a word means.', 'Che cosa ___ “letto”?', 'significa', 'The word letto is the singular subject of significa.', 'How do you spell letto?', 'Where is the bed?'],
-    ['potere', 'repeat-formal', 'Use potere to complete this polite request.', 'Come, scusi? ___ ripetere, per favore?', 'Può', 'Polite Lei uses può. Keep the accent on ò.', 'Can you spell it, please?', 'Can you speak more slowly, please?'],
+    ['chiamarsi', 'name-question', 'Complete the informal question about someone’s name.', 'Ciao! Come ___?', 'ti chiami', 'This is a reflexive verb. Match both the short pronoun and the verb to one friend.', 'Hi! How are you?', 'Hi! Where are you from?'],
+    ['chiamarsi', 'name-answer', 'Use chiamarsi to complete John’s introduction.', '___ John.', 'Mi chiamo', 'The speaker introduces themself. Both parts of this reflexive expression must match the first person.', 'His name is John.', 'Your name is John.'],
+    ['lavorare', 'office', 'Complete the phrase about working in an office.', 'Io lavoro ___.', 'in un ufficio', 'Build a place phrase: preposition, indefinite article, then the workplace noun. Check the noun’s gender and first sound.', 'I work as a chef.', 'I study in an office.'],
+    ['lavorare', 'chef', 'Complete the phrase for working as a chef.', 'Marco lavora ___ cuoco.', 'come', 'The missing word introduces a professional role. Distinguish the job from the place where someone works.', 'Marco works in a school.', 'Marco is studying to be a chef.'],
+    ['lavorare', 'school', 'Complete the teacher’s workplace.', 'L’insegnante lavora in una ___.', 'scuola', 'The article already tells you the missing place is feminine singular. Recall where a teacher normally teaches.', 'The teacher works in an office.', 'The teacher speaks Italian.'],
+    ['parlare', 'spanish', 'Use parlare to complete the sentence.', 'Io ___ spagnolo.', 'parlo', 'Find the first-person singular form. Remove the infinitive ending and add the ending for the speaker.', 'I study Spanish.', 'I speak Italian.'],
+    ['parlare', 'slowly', 'Complete the phrase about speaking slowly.', 'La nonna parla ___.', 'lentamente', 'You need a word describing the manner of speaking. Recall the adverb for the speed shown in the English meaning.', 'The grandma speaks loudly.', 'The children talk a lot.'],
+    ['mangiare', 'pizza', 'Use mangiare to ask one friend about pizza.', 'Tu ___ la pizza?', 'mangi', 'Use the form for one friend. Check the join between the stem and ending so you do not double a shared vowel.', 'Do we eat pizza?', 'Do you make pizza?'],
+    ['mangiare', 'together', 'Complete the phrase about eating with us.', 'Voi mangiate ___?', 'con noi', 'The missing phrase names the people joining the meal. Use a preposition followed by the pronoun that includes the speaker.', 'Do we eat with you?', 'Do you eat alone?'],
+    ['studiare', 'italian', 'Use studiare to complete the sentence about we.', 'Noi ___ l’italiano.', 'studiamo', 'The subject includes the speaker and other people. Recall its present ending, then check the vowel where stem and ending meet.', 'They study Italian.', 'We speak Italian.'],
+    ['studiare', 'exam', 'Complete the phrase about studying for an exam.', 'I ragazzi studiano ___ l’esame.', 'per', 'The missing preposition introduces the purpose of studying. It does not name a place or a companion.', 'The kids study English.', 'The kids have finished the exam.'],
+    ['scrivere', 'spelling-question', 'Use scrivere to complete the spelling question.', 'Come si ___ “letto” in italiano?', 'scrive', 'This asks about spelling. Recall the verb for writing and use its third-person singular form after si.', 'What does letto mean?', 'How do you say bed in Italian?'],
+    ['dire', 'translation-question', 'Use dire to complete the translation question.', 'Come si ___ “bed” in italiano?', 'dice', 'This asks for a translation. Recall the verb for saying and use its third-person singular form after si.', 'How do you spell letto in Italian?', 'What does letto mean?'],
+    ['significare', 'meaning-question', 'Use significare to ask what a word means.', 'Che cosa ___ “letto”?', 'significa', 'The word you are asking about is a singular subject. Choose the present form that agrees with it.', 'How do you spell letto?', 'Where is the bed?'],
+    ['potere', 'repeat-formal', 'Use potere to complete this polite request.', 'Come, scusi? ___ ripetere, per favore?', 'Può', 'Address one person politely. Recall the third-person singular form of the modal verb and check its accent.', 'Can you spell it, please?', 'Can you speak more slowly, please?'],
     ['ripetere', 'repeat-informal', 'Complete the informal request to repeat something.', 'Come, scusa? Puoi ___, per favore?', 'ripetere', 'After puoi, the next verb stays in its infinitive form.', 'Can you spell it, please?', 'Can you speak more slowly, please?'],
-    ['dispiacere', 'sympathy', 'Complete the phrase for expressing sympathy.', 'Mi ___!', 'dispiace', 'Learn mi dispiace as a useful whole expression.', 'I am pleased!', 'Please repeat!'],
-    ['prendere', 'take-book', 'Use prendere to complete the sentence about taking a book.', '___ il libro.', 'Prendo', 'Use the io form: the regular -ERE ending is -o.', 'I read the book.', 'I write the book.'],
+    ['dispiacere', 'sympathy', 'Complete the phrase for expressing sympathy.', 'Mi ___!', 'dispiace', 'Think of the Italian construction as “it saddens me”. The short pronoun is already given; recall the third-person verb.', 'I am pleased!', 'Please repeat!'],
+    ['prendere', 'take-book', 'Use prendere to complete the sentence about taking a book.', '___ il libro.', 'Prendo', 'Use the first-person singular of this regular verb. Keep the stem and recall the ending for the speaker.', 'I read the book.', 'I write the book.'],
     ['prendere', 'catch-bus', 'Use prendere to complete the sentence about transport.', '___ l’autobus.', 'Prendo', 'With transport, prendere means “to take” or “to catch”.', 'I drive the bus.', 'I wait for the bus.'],
-    ['prendere', 'have-coffee', 'Complete the café order with the missing drink.', 'Prendo un ___.', 'caffè', 'In this café example, prendo means “I’ll have”. Caffè has a final accent.', 'I’ll have a sandwich.', 'I make a coffee.'],
-    ['prendere', 'have-sandwich', 'Complete the café order with the missing food.', 'Prendo un ___.', 'panino', 'Panino means “sandwich”. Prendo can introduce an order.', 'I’ll have a coffee.', 'I make a sandwich.']
+    ['prendere', 'have-coffee', 'Complete the café order with the missing drink.', 'Prendo un ___.', 'caffè', 'The article shows that the drink is masculine singular. Recall its Italian name and check the final accent.', 'I’ll have a sandwich.', 'I make a coffee.'],
+    ['prendere', 'have-sandwich', 'Complete the café order with the missing food.', 'Prendo un ___.', 'panino', 'This is a café order. Recall the masculine singular food noun indicated by the English meaning.', 'I’ll have a coffee.', 'I make a sandwich.']
   ];
 
   const phraseAlternatives = {
@@ -438,6 +447,13 @@
     'prendere/take-book': ['Io prendo'],
     'prendere/catch-bus': ['Io prendo']
   };
+
+  function meaningHelp(name) {
+    if (name === 'avere') return 'Read the words after the verb: possession wording can describe age or a physical feeling. Match the whole phrase.';
+    if (name === 'fare') return 'Use the rest of the phrase to decide whether fare describes making, an activity, the weather, a job or a measurement.';
+    if (name === 'stare') return 'Check whether the phrase describes a state, a position or staying somewhere. Notice whether it asks a question.';
+    return 'Identify who is speaking or being addressed. Then compare the action, place and question wording in each choice.';
+  }
 
   function phrasePractice(verb) {
     return phrasePrompts.filter(row => row[0] === verb.name).flatMap((row, index) => {
@@ -454,7 +470,7 @@
           answer, answers: phraseAlternatives[verb.name + '/' + useId] || [], answerLang: 'it', hint, explanation, source: use.source},
         {id: id + '-meaning', skill: 'phrase', type: 'choice', task: 'What does this Italian phrase mean?',
           stimulus: [{label: 'Phrase', text: phraseText, lang: 'it'}],
-          answer: use.english, answerLang: 'en', choices, hint, explanation, source: use.source}
+          answer: use.english, answerLang: 'en', choices, hint: meaningHelp(verb.name), explanation, source: use.source}
       ];
     });
   }

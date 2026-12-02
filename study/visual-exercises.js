@@ -1,10 +1,13 @@
-import {createVisualActivities, visualItemId, getVisualItems, createVisualRetryQueue, visualAssessmentRecords, visualRoundSummary, visualRoundOutcomes} from './visual-exercise-bank.js?v=20261201topics1';
+import './visual-ui-locale.js?v=20261202practicequality1';
+import './practice-content-locale.js?v=20261202practicequality1';
+import {createVisualActivities, visualItemId, getVisualItems, createVisualRetryQueue, visualAssessmentRecords, visualRoundSummary, visualRoundOutcomes} from './visual-exercise-bank.js?v=20261202practicequality1';
 import './practice-progress.js?v=20261201topics1';
 import './practice-progress-view.js?v=20261201topics1';
-import {createArticleRounds, ARTICLE_VARIANT_COUNT} from './visual-article-rounds.js?v=20261130review1';
+import {createArticleRounds, ARTICLE_VARIANT_COUNT} from './visual-article-rounds.js?v=20261202practicequality1';
 import {createSkipDeadline, normaliseSkipDeadline, remainingSkipSeconds, canSkip} from './visual-skip-policy.js?v=20261130review1';
-import {renderRoundExamples, renderResultDetail} from './visual-result-review.js?v=20261130review1';
+import {renderRoundExamples, renderResultDetail} from './visual-result-review.js?v=20261202nav1';
 import {escapeHTML as esc} from './grammar-reference-format.js?v=20261129stable1';
+import {catalogueFiltersFromUrl,withCatalogueFilters} from './catalogue-filters.js?v=20261202filters1';
 
 export function mountPractice(main, signal) {
 
@@ -35,15 +38,16 @@ export function mountPractice(main, signal) {
   let retryIds = new Set(), retryAnchors = new Map();
   const panel = main.querySelector('.tile-panel');
   const topicContext = document.createElement('div');
+  const topicsHref=esc(withCatalogueFilters('/?page=today&tab=practice',catalogueFiltersFromUrl(location.href)));
   topicContext.className = 'visual-topic-context';
-  topicContext.innerHTML = '<a class="practice-topics-back" href="/?page=today&amp;tab=practice">All practice topics</a>' +
+  topicContext.innerHTML = '<a class="practice-topics-back" href="'+topicsHref+'">All practice topics</a>' +
     '<div id="visual-topic-progress"></div>' +
     '<section class="practice-retry-panel" id="visual-retry" aria-labelledby="visual-retry-title" hidden>' +
     '<h2 id="visual-retry-title">Retry today’s answers</h2><p id="visual-retry-count"></p>' +
     '<p id="visual-retry-help">Fixed matches keep the context in place. Only the tiles you are retrying count towards this check.</p>' +
     '<div id="visual-retry-complete" hidden><p id="visual-retry-result" role="status"></p>' +
     '<div class="controls"><button type="button" class="primary" id="visual-retry-again">Retry remaining matches</button>' +
-    '<a href="/?page=today&amp;tab=practice">Return to practice topics</a></div></div></section>';
+    '<a href="'+topicsHref+'">Return to practice topics</a></div></div></section>';
   panel.before(topicContext);
   const roundProgress = document.createElement('div');
   roundProgress.id = 'visual-round-progress';

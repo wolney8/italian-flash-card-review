@@ -87,22 +87,22 @@ export function getNameSpelling(value = '') {
 
 const pron = (guide,ipa) => pronunciationGuide({guide,ipa,status:'derived',source:pronunciationSource});
 const gloss = text => '<span class="spelling-gloss" lang="en-GB">'+esc(text)+'</span>';
-const codePhrase = row => '<span lang="it"><span class="spelling-letter-name">'+esc(row.name[0].toUpperCase()+row.name.slice(1))+
+const codePhrase = row => '<span lang="it" translate="no" data-ui-preserve-case><span class="spelling-letter-name">'+esc(row.name[0].toUpperCase()+row.name.slice(1))+
   '</span> di <span class="spelling-code-word">'+esc(row.word)+'</span></span>';
 
 function alphabetTable(rows, extra=false) {
   return '<div class="grammar-table-scroll spelling-table-scroll" role="region" aria-label="'+(extra?'Five extra letters':'Italian alphabet and Laura’s spelling words')+'" tabindex="0">'+
     '<table class="grammar-table spelling-table"><caption>'+(extra?'Five extra letters used in names and borrowed words':'Laura’s spelling words, with the Italian letter names')+'</caption>'+
     '<thead><tr><th scope="col">Letter</th><th scope="col">Say the letter</th><th scope="col">Make it clear</th></tr></thead><tbody>'+rows.map(row=>
-      '<tr><th scope="row"><span class="spelling-letter">'+row.letter+'</span></th><td>'+italian(row.name)+pron(row.nameGuide,row.nameIpa)+
+      '<tr><th scope="row"><span class="spelling-letter" lang="it" translate="no" data-ui-preserve-case>'+row.letter+'</span></th><td>'+italian(row.name)+pron(row.nameGuide,row.nameIpa)+
       '</td><td><p class="spelling-code">'+codePhrase(row)+'</p>'+pron(row.guide,row.ipa)+'</td></tr>').join('')+'</tbody></table></div><p class="spelling-scroll-hint">Swipe or scroll across to see the full spelling phrase.</p>';
 }
 
 function tokenCard(token,style,index) {
   const spoken = style==='codes'?token.phrase:token.name;
   return '<li class="spelling-token" data-spelling-character="'+esc(token.character)+'" style="--spelling-column:'+(index%2+1)+';--spelling-row:'+(Math.floor(index/2)+1)+';--spelling-index:'+(index+1)+'">'+
-    '<span class="spelling-token-letter" aria-label="'+esc(token.label)+'">'+(token.kind==='mark'?esc(token.label):esc(token.character))+'</span>'+
-    '<span class="spelling-token-text" lang="it">'+(style==='codes' && token.kind==='letter'?codePhrase(token):esc(spoken))+'</span>'+
+    '<span class="spelling-token-letter" data-ui-preserve-case '+(token.kind==='mark'?'':'lang="it" translate="no" ' )+'aria-label="'+esc(token.label)+'">'+(token.kind==='mark'?esc(token.label):esc(token.character))+'</span>'+
+    '<span class="spelling-token-text" lang="it" translate="no" data-ui-preserve-case>'+(style==='codes' && token.kind==='letter'?codePhrase(token):esc(spoken))+'</span>'+
     pron(style==='codes'?token.guide:token.nameGuide,style==='codes'?token.ipa:token.nameIpa)+'</li>';
 }
 
@@ -118,7 +118,7 @@ function nameBuilder() {
     '<div class="spelling-builder" data-name-spelling><form data-spelling-form><label for="spelling-name-input">Name to spell</label>'+
     '<div class="spelling-input-row"><input id="spelling-name-input" name="spelling-name" type="text" value="Marco" maxlength="30" autocomplete="off" spellcheck="false" aria-describedby="spelling-name-help spelling-name-status" />'+
     '<button type="submit">Show spelling</button></div><p class="spelling-input-help" id="spelling-name-help">Up to 30 characters. A–Z, Italian accented vowels, spaces, apostrophes and hyphens.</p></form>'+
-    '<div class="spelling-presets" role="group" aria-label="Try an example name"><span>Try:</span>'+['Marco','Anna','Will'].map(name=>'<button type="button" data-spelling-name="'+name+'">'+name+'</button>').join('')+'</div>'+
+    '<div class="spelling-presets" role="group" aria-label="Try an example name"><span>Try:</span>'+['Marco','Anna','Will'].map(name=>'<button type="button" data-ui-preserve-case translate="no" data-spelling-name="'+name+'">'+name+'</button>').join('')+'</div>'+
     '<div class="spelling-mode-switch" role="group" aria-label="How to spell the name"><button type="button" data-spelling-mode="letters" aria-pressed="false">Letter names</button><button type="button" data-spelling-mode="codes" aria-pressed="true">With code words</button></div>'+
     '<p class="spelling-name-status" id="spelling-name-status" role="status" aria-live="polite" data-spelling-status>Showing MARCO. Five letters.</p>'+
     '<div class="spelling-output" data-spelling-output tabindex="0" role="region" aria-label="Spelling result">'+
@@ -129,8 +129,8 @@ function nameBuilder() {
 export function renderSpellingReference() {
   return '<div class="spelling-reference">'+grammarLegend()+referencePronunciationKey()+
     '<p class="spelling-intro">Use the <strong>Italian name of the letter</strong> when you spell. Add a familiar code word to make it clear: '+italian('Erre di Roma')+' identifies the letter <strong>R</strong>.</p>'+
-    '<div class="spelling-building-blocks" aria-label="How the spelling phrase works"><div><span>Written letter</span><strong>R</strong></div><div><span>Say its name</span><strong lang="it">erre</strong></div><div><span>Add a clear example</span><strong lang="it">di Roma</strong></div></div>'+
-    '<div class="spelling-feature"><p lang="it"><span class="spelling-letter-name">Erre</span> di <span class="spelling-code-word">Roma</span></p>'+gloss('R as in Roma (Rome).')+pron('EHR-reh dee ROH-mah','ˈɛrre di ˈroma')+'</div>'+
+    '<div class="spelling-building-blocks" aria-label="How the spelling phrase works"><div><span>Written letter</span><strong>R</strong></div><div><span>Say its name</span><strong lang="it" translate="no" data-ui-preserve-case>erre</strong></div><div><span>Add a clear example</span><strong lang="it" translate="no" data-ui-preserve-case>di Roma</strong></div></div>'+
+    '<div class="spelling-feature"><p lang="it" translate="no" data-ui-preserve-case><span class="spelling-letter-name">Erre</span> di <span class="spelling-code-word">Roma</span></p>'+gloss('R as in Roma (Rome).')+pron('EHR-reh dee ROH-mah','ˈɛrre di ˈroma')+'</div>'+
     nameBuilder()+
     '<section class="grammar-section" aria-labelledby="spelling-core-title"><h3 id="spelling-core-title">The 21 letters and Laura’s code words</h3><p>These are the words on Laura’s sheet. Most are towns or cities; '+italian('Hotel')+' and '+italian('Zebra')+' are other clear examples.</p>'+alphabetTable(spellingAlphabet)+'</section>'+
     '<section class="grammar-section" aria-labelledby="spelling-extra-title"><h3 id="spelling-extra-title">J, K, W, X and Y</h3><p>These five extra letters appear in names and borrowed words. The code words below preserve the handwritten additions to the sheet.</p>'+alphabetTable(extraSpellingLetters,true)+
@@ -139,8 +139,8 @@ export function renderSpellingReference() {
     '<article class="grammar-example-card"><h4>'+grammarLabel('informal')+'</h4><p>'+italian('Come si scrive il tuo nome?')+'</p>'+gloss('How do you spell your name?')+pron('KOH-meh see SKREE-veh eel TOO-oh NOH-meh','ˈkome si ˈskrive il ˈtuo ˈnome')+'</article>'+
     '<article class="grammar-example-card"><h4>'+grammarLabel('formal')+'</h4><p>'+italian('Come si scrive il suo nome?')+'</p>'+gloss('How do you spell your name?')+pron('KOH-meh see SKREE-veh eel SOO-oh NOH-meh','ˈkome si ˈskrive il ˈsuo ˈnome')+'</article>'+
     '<article class="grammar-example-card"><h4>A polite request · '+grammarLabel('formal')+'</h4><p>'+italian('Può fare lo spelling, per favore?')+'</p>'+gloss('Can you spell it, please?')+pron('pwoh FAH-reh loh SPEHL-lin pehr fah-VOH-reh','pwɔ ˈfare lo ˈspɛllin per faˈvore')+'</article></div></section>'+
-    '<section class="grammar-section" aria-labelledby="spelling-sounds-title"><h3 id="spelling-sounds-title">Small sounds that make a difference</h3><div class="grammar-example-grid">'+
-    '<article class="grammar-example-card"><h4>Give double consonants time</h4><p>Hold the doubled sound in '+italian('erre')+', '+italian('elle')+' and '+italian('Domodossola')+'. The guide shows the join: <strong>EHR-reh</strong>, <strong>EHL-leh</strong>, <strong>DOSS-soh</strong>.</p></article>'+
+    '<section class="grammar-section" aria-labelledby="spelling-sounds-title"><h3 id="spelling-sounds-title">Pronunciation patterns</h3><div class="grammar-example-grid">'+
+    '<article class="grammar-example-card"><h4>Double consonants</h4><p>Hold the doubled sound in '+italian('erre')+', '+italian('elle')+' and '+italian('Domodossola')+'. The guide shows the join: <strong>EHR-reh</strong>, <strong>EHL-leh</strong>, <strong>DOSS-soh</strong>.</p></article>'+
     '<article class="grammar-example-card"><h4>Italian H is silent</h4><p>Spell H as '+italian('acca')+'. In '+italian('Hotel')+', say <strong>oh-TEHL</strong>, without an English H sound.</p></article>'+
     '<article class="grammar-example-card"><h4>Keep GN together</h4><p>In '+italian('Bologna')+', '+italian('gn')+' is one long “ny” sound, /ɲɲ/. The G is not a separate hard sound.</p></article>'+
     '<article class="grammar-example-card"><h4>Names have their own stress</h4><p>Say <strong>an-KOH-nah</strong>, <strong>EE-moh-lah</strong> and <strong>JEH-noh-vah</strong>. IPA distinguishes the closed O in '+italian('Roma')+' from the open O in '+italian('Como')+'.</p></article></div></section>'+
@@ -168,9 +168,11 @@ export function bindSpellingReference(root,signal) {
     const input=builder.querySelector('#spelling-name-input');
     const mode=builder.querySelector('[data-spelling-mode][aria-pressed="true"]')?.dataset.spellingMode || 'codes';
     const model=getNameSpelling(input.value);
+    const status='Showing '+model.name+'. '+model.tokens.length+' character'+(model.tokens.length===1?'':'s')+'.';
+    window.ItalianReferenceLocale?.register([[status,'Visualizzazione di '+model.name+'. '+model.tokens.length+' caratter'+(model.tokens.length===1?'e':'i')+'.'],[model.error,model.unsupported.length?'Questi caratteri richiedono una spiegazione separata: '+model.unsupported.join(' ')+'.':window.ItalianReferenceLocale?.text(model.error)]]);
     input.setAttribute('aria-invalid',String(!model.valid));
     builder.querySelectorAll('[data-spelling-panel]').forEach(panel=>{panel.innerHTML=spellingResult(model,panel.dataset.spellingPanel);});
-    builder.querySelector('[data-spelling-status]').textContent=model.valid?'Showing '+model.name+'. '+model.tokens.length+' character'+(model.tokens.length===1?'':'s')+'.':model.error;
+    builder.querySelector('[data-spelling-status]').textContent=window.ItalianReferenceLocale?.text(model.valid?status:model.error) || (model.valid?status:model.error);
     setMode(builder,mode);
   }
   // The persistent practice root is mounted before reference pages are rendered.

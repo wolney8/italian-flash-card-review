@@ -5,6 +5,7 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from datetime import datetime, timedelta
 import json
+import re
 import shutil
 import threading
 from playwright.sync_api import sync_playwright
@@ -52,7 +53,7 @@ try:
 
     # Italian interface labels and weekday names. Content IDs and progress do not change.
     page.evaluate("ItalianUI.setLanguage('it')")
-    page.wait_for_function("document.documentElement.dataset.uiLanguage==='it' && document.querySelector('#focusWeekTitle')?.textContent==='Una settimana di pratica'",timeout=15000)
+    page.wait_for_function("document.documentElement.dataset.uiLanguage==='it' && document.querySelector('#focusWeekTitle')?.textContent.toLowerCase()==='questa settimana'",timeout=15000)
     days=page.locator('.df-week .df-day > span:first-child').all_inner_texts()
     assert_true(days==['lun','mar','mer','gio','ven','sab','dom'],'Italian weekdays are incorrect: '+str(days))
     assert_true(page.locator('#focusTopicMode').input_value()=='blend','Language switch lost study-area mode')
@@ -61,7 +62,7 @@ try:
 
     page.select_option('#focusTopicMode','only')
     page.locator('input[name=focusTopic][value=articles]').check()
-    page.locator('.df-duration label').filter(has_text='2 min').click()
+    page.locator('.df-duration label').filter(has_text=re.compile(r'2 min',re.I)).click()
     page.locator('[data-focus-action=start]').click()
     page.locator('.df-task').wait_for(timeout=20000)
     session=page.evaluate('ItalianDailyFocus.getSession()')
@@ -69,6 +70,24 @@ try:
     assert_true(all(s['item']['topicId']=='articles' for s in session['steps']),'Restricted topic leaked into drill')
     assert_true(session['focusMode']=='only','Session did not capture study-area settings')
     assert_true('articoli' in page.locator('.df-task .df-step-meta').inner_text().lower(),'Topic label not Italian')
+
+    # Interface translation must not rebuild a drill or clear an unsaved issue.
+    original_task=session['steps'][session['index']]['item']['task']
+    assert_true(page.locator('#focusTaskTitle').inner_text()!=original_task,'Focus task remained in English')
+    page.locator('[data-focus-action=show-issue]').click()
+    page.locator('#focusIssueNote').fill('Draft retained across ENG / ITA')
+    if page.locator('#focusAnswer').count():
+      page.locator('#focusAnswer').fill('answer draft')
+    before=page.evaluate('({id:ItalianDailyFocus.getSession().id,index:ItalianDailyFocus.getSession().index,ids:ItalianDailyFocus.getSession().steps.map(s=>s.item.id),draft:ItalianDailyFocus.currentStep().draft})')
+    page.evaluate("ItalianUI.setLanguage('en')")
+    page.wait_for_function("document.querySelector('.daily-focus')?.lang==='en-GB'",timeout=15000)
+    assert_true(page.locator('#focusIssueNote').input_value()=='Draft retained across ENG / ITA','Language switch discarded the issue draft')
+    page.evaluate("ItalianUI.setLanguage('it')")
+    page.wait_for_function("document.querySelector('.daily-focus')?.lang==='it'",timeout=15000)
+    assert_true(page.locator('#focusIssueNote').input_value()=='Draft retained across ENG / ITA','Return to Italian discarded the issue draft')
+    after=page.evaluate('({id:ItalianDailyFocus.getSession().id,index:ItalianDailyFocus.getSession().index,ids:ItalianDailyFocus.getSession().steps.map(s=>s.item.id),draft:ItalianDailyFocus.currentStep().draft})')
+    assert_true(before==after,'Language switch changed the session, question order, position or answer draft')
+    page.locator('[data-focus-action=hide-issue]').click()
 
     # Complete three comparable steps by actual buttons; a wrong answer counts.
     for index in range(3):

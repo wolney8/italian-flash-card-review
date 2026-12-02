@@ -95,7 +95,7 @@ import {ARTICLE_NOUNS} from './visual-article-review.js?v=20261130review1';
         'di + ' + pluralThe + ' gives ' + some + '. ' + phrase(some,plural) + ' = some ' + pluralMeaning + '.');
       add('one-to-some','Change this to “some”. Write the article and the plural noun.',
         [it(phrase(indefinite,noun)),en(englishOne(singularMeaning),'Meaning')],phrase(some,plural),
-        'The plural of ' + noun + ' is ' + plural + '. Choose the matching partitive article.',
+        'Keep the noun’s gender. Recall its plural spelling, choose the matching plural definite article, then form the partitive.',
         'Italian has no plural form of ' + indefinite + '. ' + phrase(some,plural) + ' = some ' + pluralMeaning + '.');
     }
     for (const [noun,meaning,article,gender,start] of massNouns) {
@@ -205,7 +205,7 @@ import {ARTICLE_NOUNS} from './visual-article-review.js?v=20261130review1';
         rows.push({id:'prepositions-' + prep + '-' + noun,practiceWord:vocabularyKey(noun),
           task:'Fill the gap with the Italian form for “' + meanings[prep] + '”.',
           stimulus:[en(meanings[prep] + ' ' + gloss,'Meaning'),it('___ ' + noun)],answer:word,
-          hint:'Start with ' + phrase(article,noun) + '. Join ' + prep + ' to the article.',
+          hint:'Choose the definite article from the noun’s gender, number and first sound. Then join ' + prep + ' to that article.',
           explanation:prep + ' + ' + article + ' gives ' + word + '. ' + phrase(word,noun) + ' = ' + meanings[prep] + ' ' + gloss + '.'});
       }
     }

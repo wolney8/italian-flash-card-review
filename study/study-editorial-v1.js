@@ -112,6 +112,7 @@
   function initialise(){
     italianFirst=get(LABEL_KEY,'it')!=='en';
     applyTheme();renderHeader();decoratePage();
+    if(!document.querySelector('.course-site-footer'))document.querySelector('main')?.insertAdjacentHTML('afterend',window.ItalianCourseChrome.footer());
     const root=document.getElementById('studySheets');
     if(root){
       let scheduled=false;

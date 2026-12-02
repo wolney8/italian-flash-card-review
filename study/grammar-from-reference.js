@@ -60,7 +60,7 @@ const sources = Object.freeze([
 
 function examplePhrase(prefix, example, number) {
   const gap = prefix.endsWith('’') ? '' : ' ';
-  return '<span class="from-noun-phrase" lang="it"><span class="formation-result">' + esc(prefix) + '</span>' + gap +
+  return '<span class="from-noun-phrase" lang="it" translate="no" data-ui-preserve-case><span class="formation-result">' + esc(prefix) + '</span>' + gap +
     nounForm({...example, number}) + '</span>';
 }
 
@@ -96,7 +96,7 @@ function model(phrase, meaning) {
 }
 
 function sourceNotes() {
-  return '<details class="reference-extra grammar-sources from-sources" data-grammar-source data-ui-no-translate><summary>Course links and grammar sources</summary>' +
+  return '<details class="reference-extra grammar-sources from-sources" data-grammar-source><summary>Course links and grammar sources</summary>' +
     '<p>Lesson 3 introduces origins and residence. Lesson 8 develops jobs and workplaces. The builder and expanded tables add reference practice around those conversations.</p>' +
     '<ul>' + sources.map(([title, url]) => '<li><a href="' + esc(url) + '" target="_blank" rel="noreferrer">' + esc(title) + '</a></li>').join('') + '</ul></details>';
 }

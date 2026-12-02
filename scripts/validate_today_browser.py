@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Today tabs, previous URLs, and Lesson 9 source-backed content in a real browser."""
+"""Today navigation, previous URLs, and Lesson 9 source-backed content in a real browser."""
 from http.server import SimpleHTTPRequestHandler,ThreadingHTTPServer
 from functools import partial
 from pathlib import Path
@@ -21,7 +21,7 @@ try:
    errors=[]
    page.on('pageerror',lambda e:errors.append(str(e)))
    page.goto(base+'/?page=today',timeout=60000)
-   expect(page.locator('[data-today-tab=focus]')).to_have_attribute('aria-selected','true')
+   expect(page.locator('[data-today-nav=focus]')).to_have_attribute('aria-current','page')
    page.locator('#focusTimeTitle').wait_for(timeout=60000)
    if width==1180:
     expect(page.locator('#courseSiteNavigation a')).to_have_count(4)
@@ -30,22 +30,28 @@ try:
     comment=page.locator('.course-site-comment')
     assert comment.locator('svg').count()==1
     assert comment.locator('svg path').count()==1,'Comments icon must have no cross-line'
-   page.get_by_role('tab',name='Practice',exact=False).click()
-   expect(page.locator('[data-today-tab=practice]')).to_have_attribute('aria-selected','true')
+   page.locator('#todayPracticeTab').click()
+   expect(page.locator('[data-today-nav=topics]')).to_have_attribute('aria-current','page')
    expect(page).to_have_url(base+'/?page=today&tab=practice')
    expect(page.locator('#practice-topics-view')).to_be_visible(timeout=60000)
    expect(page.locator('[data-practice-topic]')).to_have_count(16)
-   expect(page.locator('.practice-primary-nav a')).to_have_count(2)
+   expect(page.locator('.today-navigation a')).to_have_count(3)
+   expect(page.locator('.practice-sidebar')).to_be_hidden()
+   assert page.locator('.study-tag-key').get_attribute('open') is None
+   expect(page.locator('[data-practice-topic="daily:articles"] .study-semester-label .editorial-label-main')).to_have_text('Semester 1')
+   expect(page.locator('[data-practice-topic="daily:articles"] .study-tag-course')).to_have_text(['L2','L4–6'])
    assert page.locator('.practice-shortcuts').get_attribute('open') is None
    page.locator('[data-practice-topic="daily:verbs"] [data-topic-start]').click()
    page.locator('#exercise .panel').wait_for(timeout=60000)
+   assert page.locator('#overview').get_attribute('open') is None
+   page.locator('#overview > summary').click()
    assert page.locator('#overview').get_attribute('open') is not None
    assert page.locator('#overview .conj-matrix').count()==1
    expect(page.locator('#overview .conj-matrix tbody tr')).to_have_count(6)
    for row in page.locator('#overview .conj-matrix tbody tr').all():
     expect(row).to_be_visible()
    assert page.locator('#overview .conj-plural').count()==0
-   expect(page.locator('.practice-primary-nav [data-reference=all]')).to_be_visible()
+   expect(page.locator('#todayReferenceTab')).to_be_visible()
    page.locator('#ref-title').click()
    assert page.locator('#reference').get_attribute('open') is not None
    if page.locator('#exercise input[type=radio]').count():
@@ -56,9 +62,9 @@ try:
    page.locator('#exercise [data-action=next]').wait_for(timeout=10000)
    page.locator('#exercise [data-action=next]').click()
    assert page.locator('#reference').get_attribute('open') is not None
-   page.get_by_role('tab',name='Focus',exact=False).click()
+   page.locator('#todayFocusTab').click()
    page.locator('#focusTimeTitle').wait_for(timeout=60000)
-   expect(page.locator('[data-today-tab=focus]')).to_have_attribute('aria-selected','true')
+   expect(page.locator('[data-today-nav=focus]')).to_have_attribute('aria-current','page')
    assert page.evaluate('document.documentElement.scrollWidth<=innerWidth+2'),'Today overflows at '+str(width)
    context.close()
   context=browser.new_context(viewport={'width':1280,'height':900},reduced_motion='reduce')
@@ -84,6 +90,6 @@ try:
   assert page.evaluate("ItalianStudyData.find(s=>s.slug==='l9-ere-class').questions.length")==30
   context.close()
   browser.close()
-  print('PASS: Today tabs and aliases, reference retention, 4 menu items, simple comment icon, Lesson 9 cards, sheets and sourced homework.')
+  print('PASS: Today navigation and aliases, reference retention, 4 menu items, simple comment icon, Lesson 9 cards, sheets and sourced homework.')
 finally:
  srv.shutdown()

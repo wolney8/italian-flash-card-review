@@ -17,14 +17,17 @@ function header(o={}){
  const order='<button type="button" class="course-site-language" data-guide-label-order data-study-editorial-language aria-label="Change interface language"><span class="ui-language-choice" lang="it">ITA</span><span aria-hidden="true"> / </span><span class="ui-language-choice" lang="en">ENG</span></button>';
  const theme='<button type="button" class="course-site-theme" data-guide-theme data-study-editorial-theme title="Change colour theme" aria-label="Switch to '+(o.dark?'light':'dark')+' mode"><span aria-hidden="true">'+(o.dark?'☀':'☾')+'</span><span>'+(o.dark?'Light':'Dark')+'</span></button>';
  const menu='<button type="button" class="course-site-menu" data-guide-menu data-study-editorial-menu aria-controls="courseSiteNavigation" aria-expanded="'+!!o.menuOpen+'"><span aria-hidden="true">☰</span><span>Menu</span></button>';
- return '<header class="course-site-header"><a class="course-site-brand" href="'+href('home')+'" data-guide-to="home"><span class="course-site-brandmark" aria-hidden="true">it.</span><span class="course-site-brand-copy"><strong>Italian for Beginners</strong><small>BSE Course · Beginners · Semester 1</small></span></a><nav id="courseSiteNavigation" class="course-site-navigation'+(o.menuOpen?' is-open':'')+'" aria-label="Main navigation">'+nav+comment+'</nav><div class="course-site-tools">'+order+theme+menu+'</div></header>';
+ return '<header class="course-site-header"><a class="course-site-brand" href="'+href('home')+'" data-guide-to="home"><span class="course-site-brandmark" aria-hidden="true">it.</span><span class="course-site-brand-copy"><strong>Italian for Beginners</strong><small>BSE Course · Beginners</small></span></a><nav id="courseSiteNavigation" class="course-site-navigation'+(o.menuOpen?' is-open':'')+'" aria-label="Main navigation">'+nav+comment+'</nav><div class="course-site-tools">'+order+theme+menu+'</div></header>';
+}
+function footer(){
+ return '<footer class="guided-footer course-site-footer"><span translate="no">© Laura Candice</span>'+pair('Italiano per principianti · Ultimo aggiornamento 25 novembre 2026','Italian for Beginners · Last updated 25 November 2026',false)+'</footer>';
 }
 function breadcrumb(o={}){
  const segments=Array.isArray(o.segments)?o.segments:[];
  return '<nav class="course-site-breadcrumb" aria-label="Breadcrumb"><a href="'+escapeHtml(o.homeHref||'?page=home')+'"'+(o.homeRoute?' data-guide-to="home"':'')+'>Home</a>'+
  segments.map(s=>'<span class="course-site-breadcrumb-separator" aria-hidden="true">›</span>'+(s.href?'<a href="'+escapeHtml(s.href)+'"'+(s.route?' data-guide-to="'+escapeHtml(s.route)+'"':'')+'>'+escapeHtml(s.label)+'</a>':'<span aria-current="page">'+escapeHtml(s.label)+'</span>')).join('')+'</nav>';
 }
-const api=Object.freeze({header,breadcrumb});
+const api=Object.freeze({header,breadcrumb,footer});
 if(typeof module!=='undefined'&&module.exports)module.exports=api;
 if(root)root.ItalianCourseChrome=api;
 })(typeof window!=='undefined'?window:undefined);

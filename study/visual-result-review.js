@@ -61,9 +61,9 @@ export function renderRoundExamples(round, activity, verbs = []) {
   if (round.examplesHTML) return round.examplesHTML;
   const verb = verbFor(round, verbs);
   if (verb) {
-    return '<p class="visual-example-note">All six present forms of ' + italian(verb.name) +
-      ' (' + esc(verb.meaning) + '). ' + grammarLabel('singular') + ' forms come first, then ' +
-      grammarLabel('plural') + ' forms.</p>' + list(people.map(([subject],index) =>
+    return '<p class="visual-example-note"><span>All six present forms.</span> ' + italian(verb.name) +
+      ' (<span class="learning-gloss" lang="en-GB">' + esc(verb.meaning) + '</span>). <span data-ui-block>' +
+      grammarText('Singular forms come first, then plural forms.') + '</span></p>' + list(people.map(([subject],index) =>
         '<li class="visual-example"><span class="learning-it" lang="it">' + esc(subject) + ' ' +
         window.ItalianVerbReferenceView.formatForm(verb,index) + '</span><span class="learning-gloss" lang="en-GB">' + esc(englishForm(verb,index)) +
         '</span></li>').join('')) + (verbUse(verb) ? list(verbUse(verb)) : '');

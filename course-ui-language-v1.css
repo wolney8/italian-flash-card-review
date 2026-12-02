@@ -11,3 +11,21 @@ html[data-ui-language] .number-flip-card[open] .number-flip-cue:after{content:va
 html[data-ui-language] :is(.guided-card-heading,.guided-sheet-current,.course-site-brand-copy){min-width:0}
 html[data-ui-language] :is(.course-site-navigation a,.guided-sheet-controls button,.guided-review-navigation button){overflow-wrap:anywhere}
 html[data-ui-language="it"] .ui-study-gloss{display:none!important}
+
+/* Title Case is presentation only: source phrases and stored question values are unchanged.
+ * Keep these selectors no more specific than the prose exceptions below. A compound
+ * selector in :is() would raise specificity for every heading, including questions. */
+html[data-ui-language] :is(h1,h2,h3,h4,h5,h6,button,summary,a,legend,option,.panel-subtitle,.guided-context,.course-site-breadcrumb,.today-subtitle,.reference-eyebrow,.recall-cue-label){text-transform:capitalize}
+html[data-ui-language] :is(.question-title,.question-heading,.instruction,.worksheet-task,.recall-cues,.focus,.model-answer,.choice,.tile,.visual-tile,.visual-target,.learning-it,.italian,.phon,.mini-phon,.phonetic,.pronunciation,[translate="no"],[data-ui-preserve-case]){text-transform:none}
+html[data-ui-language] :is(.question-title,.question-heading,.instruction,.worksheet-task,.recall-cues,.focus,.model-answer,.choice,.tile,.visual-tile,.visual-target,.learning-it,.italian,.phon,.mini-phon,.phonetic,.pronunciation,[translate="no"],[data-ui-preserve-case]) :is(h1,h2,h3,h4,h5,h6,button,summary,a,legend,option){text-transform:none}
+/* Completion screens reuse the question-title class for a UI heading. */
+html[data-ui-language] .finished>.question-title{text-transform:capitalize}
+html[data-ui-language] :is(.course-site-brandmark,.ui-language-choice){text-transform:none}
+
+html[data-ui-language] :is(.practice-topic-description,.practice-topics-group>p,.practice-reference-heading>p,.topic-head>p,.reference-sheet-card p,.guided-lede,.study-subtitle,.today-nav-group){text-transform:capitalize}
+
+html[data-ui-language] :is(.practice-progress-caption,.practice-progress-balance,.study-topic-position,.sheet-library-count,.guided-sheet-position){text-transform:capitalize}
+
+/* Legacy metadata owns .site-footer; the visible copy follows the selected locale. */
+html[data-ui-language] .site-footer{display:none!important}
+html[data-ui-language] .ui-language-footer{margin:32px auto 20px;padding:0 20px;text-align:center;font-size:14px;line-height:1.5;color:var(--muted);text-transform:capitalize}

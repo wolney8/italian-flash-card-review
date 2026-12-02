@@ -135,7 +135,7 @@
       'Lavoro come insegnante in una scuola means “I work as a teacher in a school”. Come insegnante gives the role. In una scuola gives the place.');
     add('objects-teacher-and','Join the two parts with the Italian word for “and”.',
       [it('Faccio l’insegnante ___ lavoro in una scuola.'),en('I’m a teacher and I work in a school.','Meaning')],'e',
-      'Use one letter without an accent.','Faccio l’insegnante e lavoro in una scuola means “I’m a teacher and I work in a school”. Faccio l’insegnante gives the job. E joins it to lavoro in una scuola.');
+      'Use a linking word to add a second action by the same speaker. It joins two clauses.','Faccio l’insegnante e lavoro in una scuola means “I’m a teacher and I work in a school”. Faccio l’insegnante gives the job. E joins it to lavoro in una scuola.');
     const englishChoices = ['objects-grandma','objects-office','objects-greet','objects-burning','objects-pizza-omitted','objects-doctor'];
     for (const row of rows) if (englishChoices.includes(row.id)) row.answerLang = 'en';
     return rows;

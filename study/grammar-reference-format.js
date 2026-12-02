@@ -1,3 +1,4 @@
+import './reference-ui-locale.js?v=20261202nav1';
 /* Presentation helpers for authored reference sheets. These functions never
  * alter the course catalogue, saved answers or practice progress. */
 
@@ -52,8 +53,11 @@ function textParts(value) {
 
 /** Plain text only. Existing HTML is escaped rather than reinterpreted. */
 export function grammarText(text) {
-  return textParts(text).map(part => part.kind
+  const source=String(text ?? '');
+  const output=textParts(source.trim()).map(part => part.kind
     ? grammarLabel(part.kind, part.text) : escapeHTML(part.text)).join('');
+  const translatedBlock=typeof globalThis!=='undefined' && globalThis.ItalianUIReferenceBlocks?.[source.trim()];
+  return source.match(/^\s*/)[0]+(translatedBlock ? '<span data-ui-block>'+output+'</span>' : output)+source.match(/\s*$/)[0];
 }
 
 /** Wrap terms in trusted, authored reference HTML without changing attributes
@@ -64,7 +68,7 @@ export function grammarHTML(trustedHTML) {
   if (typeof document === 'undefined') return html;
   const template = document.createElement('template');
   template.innerHTML = html;
-  const excluded = '.gram, script, style, code, pre, textarea, input, button, option, ' +
+  const excluded = '.gram, [data-ui-block], [translate="no"], [data-ui-no-translate], [lang="it"], script, style, code, pre, textarea, input, button, option, ' +
     '.panel-title, .panel-badge, .reference-sources, .reference-source-links, .grammar-sources, ' +
     '.ag-sources, #ag-source-links, .verb-reference-notes, .source, .source-tag, [data-source], [data-grammar-source]';
   const walker = document.createTreeWalker(template.content, 4); // SHOW_TEXT
@@ -72,7 +76,9 @@ export function grammarHTML(trustedHTML) {
   while (walker.nextNode()) nodes.push(walker.currentNode);
   for (const node of nodes) {
     if (node.parentElement?.closest(excluded)) continue;
-    const parts = textParts(node.nodeValue);
+    const source=node.nodeValue;
+    const canTranslate=!!globalThis.ItalianUIReferenceBlocks?.[source.trim()];
+    const parts = textParts(canTranslate ? source.trim() : source);
     if (!parts.some(part => part.kind)) continue;
     const fragment = document.createDocumentFragment();
     for (const part of parts) {
@@ -84,12 +90,17 @@ export function grammarHTML(trustedHTML) {
         fragment.append(span);
       }
     }
-    node.replaceWith(fragment);
+    if(canTranslate){
+      const wrapper=document.createElement('span');wrapper.dataset.uiBlock='true';wrapper.append(fragment);
+      node.replaceWith(document.createTextNode(source.match(/^\s*/)[0]),wrapper,document.createTextNode(source.match(/\s*$/)[0]));
+    }else node.replaceWith(fragment);
   }
   return template.innerHTML;
 }
 
-export const italian = text => '<span class="learning-it" lang="it">' + escapeHTML(text) + '</span>';
+export const referencePair = (en,it) => '<span class="editorial-label" data-ui-preserve-case><span class="editorial-label-main" lang="en">'+escapeHTML(en)+'</span><span class="editorial-label-sub" lang="it">'+escapeHTML(it)+'</span></span>';
+
+export const italian = text => '<span class="learning-it" lang="it" translate="no" data-ui-preserve-case>' + escapeHTML(text) + '</span>';
 
 function nounNumber(number) {
   if (!['singular', 'plural'].includes(number)) throw new TypeError('Noun number must be singular or plural');
@@ -107,7 +118,7 @@ export function nounForm({stem, ending, spelling = '', number, word} = {}) {
   if (word !== undefined && word !== stem + spelling + ending) {
     throw new TypeError('Noun parts do not match the authored word');
   }
-  return '<span class="noun-form" lang="it" data-number="' + number + '"><span class="noun-stem">' +
+  return '<span class="noun-form" lang="it" translate="no" data-ui-preserve-case data-number="' + number + '"><span class="noun-stem">' +
     escapeHTML(stem) + '</span>' + (spelling ? '<span class="noun-spelling">' + escapeHTML(spelling) + '</span>' : '') +
     '<span class="noun-ending">' + escapeHTML(ending) + '</span></span>';
 }
@@ -116,7 +127,7 @@ export function nounForm({stem, ending, spelling = '', number, word} = {}) {
  * caller's visible number labels explain the singular/plural contrast. */
 export function unchangedNoun(word, number) {
   nounNumber(number);
-  return '<span class="noun-form noun-unchanged" lang="it" data-number="' + number +
+  return '<span class="noun-form noun-unchanged" lang="it" translate="no" data-ui-preserve-case data-number="' + number +
     '" data-unchanged="true">' + escapeHTML(word) + '</span>';
 }
 
@@ -127,7 +138,7 @@ export function formation({base, article, result, kind = 'preposition', example,
   if (![base, article, result].every(value => typeof value === 'string' && value.length)) {
     throw new TypeError('A formation needs a base, article and whole result');
   }
-  return '<div class="grammar-formation" data-formation="' + kind + '"><p class="formation-equation" lang="it">' +
+  return '<div class="grammar-formation" data-formation="' + kind + '"><p class="formation-equation" lang="it" translate="no" data-ui-preserve-case>' +
     '<span class="formation-base">' + escapeHTML(base) + '</span>' +
     '<span class="formation-operator"> + </span><span class="formation-article">' + escapeHTML(article) + '</span>' +
     '<span class="formation-operator"> = </span><span class="formation-result">' + escapeHTML(result) + '</span></p>' +

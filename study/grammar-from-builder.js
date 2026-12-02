@@ -1,6 +1,6 @@
 /* Reviewed, authored source phrases. This reference never changes practice data.
  * All states stay mounted so the reading positions survive every switch. */
-import {escapeHTML as esc, grammarHTML, grammarLabel, italian, nounForm} from './grammar-reference-format.js?v=20261129from1';
+import {escapeHTML as esc, grammarHTML, grammarLabel, italian, nounForm, referencePair} from './grammar-reference-format.js?v=20261129from1';
 
 export const fromDefaults = Object.freeze({gender:'masculine', number:'singular', type:'definite', beginning:'consonant'});
 const choices = Object.freeze({
@@ -73,7 +73,7 @@ function nounMarkup(example) {
 
 export function fromPhrase(example) {
   if (!example.supported) return '<span lang="en-GB">No plural a/an form</span>';
-  return '<span class="in-builder-phrase" data-article="' + example.type + '" lang="it"><span class="formation-result">' +
+  return '<span class="in-builder-phrase" data-article="' + example.type + '" lang="it" translate="no" data-ui-preserve-case><span class="formation-result">' +
     esc(example.result) + '</span>' + (example.result.endsWith('’') ? '' : ' ') + nounMarkup(example) + '</span>';
 }
 
@@ -84,11 +84,11 @@ function messageDrawing() {
 export function renderFromExample(value = {}, active = true) {
   const example = getFromExample(value), {supported} = example;
   const scene = '<div class="in-builder-scene">' + messageDrawing() + '<div><p class="in-builder-eyebrow">A message from someone or somewhere</p>' +
-    '<p class="in-builder-situation">' + (supported ? nounMarkup(example) + ' <span class="from-noun-gloss">(' + esc(example.englishNoun) + ')</span>' : 'A/an has no plural form.') +
+    '<p class="in-builder-situation">' + (supported ? nounMarkup(example) + ' <span class="from-noun-gloss">' + referencePair('('+example.englishNoun+')','('+example.noun+')') + '</span>' : 'A/an has no plural form.') +
     '</p><p class="in-builder-target">' + (supported ? grammarLabel(example.gender) + ' · ' + grammarLabel(example.number) + ' · ' + grammarLabel(example.type) :
       '<button type="button" class="from-builder-definite-action" data-from-show-definite>Compare with the</button>') + '</p></div></div>';
   const blocks = '<div class="in-builder-blocks" role="group" aria-label="' + esc(supported ? example.formula : 'A/an has no plural article form') + '">' +
-    '<article class="in-builder-block in-builder-place"><h4>Start</h4><p class="in-builder-word formation-base" lang="it">da</p><p class="in-builder-block-help">From</p></article>' +
+    '<article class="in-builder-block in-builder-place"><h4>Start</h4><p class="in-builder-word formation-base" lang="it" translate="no" data-ui-preserve-case>da</p><p class="in-builder-block-help">From</p></article>' +
     '<span class="in-builder-operator" aria-hidden="true">+</span><article class="in-builder-block in-builder-article"><h4>Article</h4><p class="in-builder-word formation-article' + (supported ? '' : ' in-builder-word-message') +
     '" lang="' + (supported ? 'it' : 'en-GB') + '">' + esc(supported ? example.article : 'No form') + '</p><p class="in-builder-block-help">' +
     (supported ? grammarLabel(example.type) : 'No plural a/an') + '</p></article><span class="in-builder-operator" aria-hidden="true">=</span>' +
@@ -98,8 +98,8 @@ export function renderFromExample(value = {}, active = true) {
   const phrase = fromPhrase(example);
   const sentence = supported ? italian('Ricevo un messaggio ') + phrase + italian('.') : '<span lang="en-GB">Choose “the” or a “some” expression.</span>';
   const result = '<div class="in-builder-result"><div><p class="in-builder-eyebrow">Whole phrase</p><p class="in-builder-whole">' + phrase + '</p><p class="learning-gloss" lang="en-GB">' +
-    esc(supported ? example.english : 'A/an refers to one item.') + '</p></div><div><p class="in-builder-eyebrow">Full sentence</p><p class="in-builder-sentence">' + sentence +
-    '</p><p class="learning-gloss" lang="en-GB">' + esc(supported ? example.translation : 'This selection has no sentence to build.') + '</p></div></div>';
+    (supported ? referencePair(example.english,example.phrase) : esc('A/an refers to one item.')) + '</p></div><div><p class="in-builder-eyebrow">Full sentence</p><p class="in-builder-sentence">' + sentence +
+    '</p><p class="learning-gloss" lang="en-GB">' + (supported ? referencePair(example.translation,example.sentence) : esc('This selection has no sentence to build.')) + '</p></div></div>';
   return grammarHTML('<div class="in-builder-example"' + attributes(example, active) + '>' + scene + blocks + result + '</div>');
 }
 
@@ -130,7 +130,7 @@ export function renderFromGuide(value = {}, active = true) {
 function controls(key, label, options) {
   return '<fieldset class="in-builder-control in-builder-control-' + key + '"><legend>' + label + '</legend><div class="in-builder-switch" role="group" aria-label="Choose ' + label.toLowerCase() + '">' +
     options.map(([value, title, gloss]) => '<button type="button" data-from-' + key + '="' + value + '" aria-pressed="' + (fromDefaults[key] === value) + '"><span>' +
-      (key === 'beginning' ? esc(title) : grammarLabel(value, title)) + '</span>' + (gloss ? '<span class="in-builder-choice-gloss">' + esc(gloss) + '</span>' : '') + '</button>').join('') + '</div></fieldset>';
+      (key === 'beginning' ? esc(title) : grammarLabel(value, title)) + '</span>' + (gloss ? '<span class="in-builder-choice-gloss">' + referencePair(gloss,{definite:'il / la',indefinite:'un / una'}[value]) + '</span>' : '') + '</button>').join('') + '</div></fieldset>';
 }
 
 export function renderFromBuilder() {
@@ -143,12 +143,25 @@ export function renderFromBuilder() {
     controls('type','Article type',[['definite','Definite','the'],['indefinite','Indefinite','a / an']]) +
     controls('beginning','Noun beginning',[['consonant','Consonant'],['special','s + consonant'],['vowel','Vowel']]) + '</div>' +
     '<div class="in-builder-stage" data-from-example>' + selections.map(value => renderFromExample(value,stateKey(value) === defaults)).join('') + '</div>' +
-    '<p class="sr" data-from-announcement role="status" aria-live="polite" aria-atomic="true"></p>' +
+    '<p class="sr" data-from-announcement data-ui-managed-locale role="status" aria-live="polite" aria-atomic="true"></p>' +
     '<details class="in-builder-guide"><summary>Why this form?</summary><div data-from-guides>' + selections.map(value => renderFromGuide(value,stateKey(value) === defaults)).join('') + '</div></details></div></section>';
 }
 
 function selectionIn(widget) {
   return normaliseFromSelection(Object.fromEntries(Object.keys(choices).map(key => [key,widget.querySelector('[data-from-' + key + '][aria-pressed="true"]')?.getAttribute('data-from-' + key)])));
+}
+
+function refreshAnnouncement(widget, {silent=false} = {}) {
+  const announcement=widget.querySelector('[data-from-announcement]');
+  const action=announcement?.dataset.action;
+  if(!action)return;
+  const example=getFromExample(selectionIn(widget));
+  const text=value=>window.ItalianReferenceLocale?.text(value) || value;
+  announcement.setAttribute('aria-live',silent?'off':'polite');
+  announcement.lang=window.ItalianUI?.language || 'en';
+  announcement.textContent=text(action)+'. '+text(example.gender)+', '+text(example.number)+', '+text(example.type)+'. '+
+    (example.supported ? example.formula+'. '+example.phrase+'. '+(window.ItalianUI?.language==='it' ? example.phrase : example.english)+'.' : text('A/an has no plural form. Use a definite article or an expression with some.'));
+  if(silent)requestAnimationFrame(()=>{if(announcement.isConnected)announcement.setAttribute('aria-live','polite');});
 }
 
 function update(widget, value, label) {
@@ -162,11 +175,14 @@ function update(widget, value, label) {
     panel.setAttribute('aria-hidden',String(!active));
     panel.toggleAttribute('inert',!active);
   }
-  widget.querySelector('[data-from-announcement]').textContent = label + '. ' + example.gender + ', ' + example.number + ', ' + example.type + '. ' +
-    (example.supported ? example.formula + '. ' + example.phrase + '. ' + example.english + '.' : 'A/an has no plural form. Use a definite article or an expression with some.');
+  widget.querySelector('[data-from-announcement]').dataset.action=label;
+  refreshAnnouncement(widget);
 }
 
 export function bindFromBuilder(root, signal) {
+  window.addEventListener('italian-interface-language-changed',()=>{
+    for(const widget of root.querySelectorAll('[data-from-builder]'))refreshAnnouncement(widget,{silent:true});
+  },{signal});
   root.addEventListener('click',event => {
     const button = event.target.closest('[data-from-gender], [data-from-number], [data-from-type], [data-from-beginning], [data-from-reset], [data-from-show-definite]');
     if (!button || !root.contains(button)) return;

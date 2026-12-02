@@ -81,9 +81,9 @@ try:
      expected_ids=['L'+str(i)+':'+kind+':'+item['id'] for kind,item in expected_items]
      assert homework.locator('[data-homework-item]').evaluate_all('(els)=>els.map(el=>el.dataset.homeworkItem)')==expected_ids
      actual_rows=homework.locator('.homework-item').evaluate_all('''els=>els.map(el=>({
-      label:el.querySelector('label strong').textContent,
-      task:el.querySelector('.homework-task').textContent,
-      source:el.querySelector('.homework-source').textContent
+      label:ItalianUI.sourceText(el.querySelector('label strong')),
+      task:ItalianUI.sourceText(el.querySelector('.homework-task')),
+      source:ItalianUI.sourceText(el.querySelector('.homework-source'))
      }))''')
      assert actual_rows==[{'label':item['label'],'task':item['task'],'source':item['source']['file']+' · '+item['source']['locator']} for _,item in expected_items]
      revision=homework.locator('details.homework-revision')

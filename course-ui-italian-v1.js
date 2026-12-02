@@ -8,6 +8,37 @@ Study sheets|||Schede di studio
 Daily practice|||Esercizi quotidiani
 Daily Practice|||Esercizi quotidiani
 Daily Focus|||Focus quotidiano
+Verb flashcards|||Carte sui verbi
+Daily verb flashcards|||Carte quotidiane sui verbi
+Regular -ARE forms|||Forme regolari in -ARE
+Regular -ERE forms|||Forme regolari in -ERE
+Regular -IRE forms|||Forme regolari in -IRE
+Irregular present forms|||Forme irregolari al presente
+Everyday verb uses|||Usi quotidiani dei verbi
+Group|||Gruppo
+Models|||Modelli
+Present forms|||Forme al presente
+Infinitive|||Infinito
+Choose the accurate label for these forms.|||Scegli la descrizione corretta per queste forme.
+Give only the present-tense ending for this regular verb group.|||Di’ solo la desinenza del presente per questa coniugazione regolare.
+Name the conjugation group of this verb.|||Indica la coniugazione di questo verbo.
+Ask one friend informally.|||Rivolgiti a un amico in modo informale.
+Ask one friend informally. Include la before pizza.|||Rivolgiti a un amico in modo informale. Includi la prima di pizza.
+Ask one friend informally. Include today.|||Rivolgiti a un amico in modo informale. Includi l’equivalente di «today».
+Describe the weather.|||Descrivi il tempo atmosferico.
+Include the matching reflexive word.|||Includi il pronome riflessivo adatto al soggetto.
+Order in a café. Use the present tense.|||Ordina al bar. Usa il presente.
+Say only the verb form.|||Di’ solo la forma verbale.
+Speak to one man informally.|||Rivolgiti a un uomo in modo informale.
+Speak to one person informally. Use d’incanto for beautifully.|||Rivolgiti a una persona in modo informale. Usa d’incanto per «beautifully».
+Speak to one person informally. Use the short request.|||Rivolgiti a una persona in modo informale. Usa la richiesta breve.
+Speak to one woman informally.|||Rivolgiti a una donna in modo informale.
+Talk about a male nurse. Use the infinitive and the definite article.|||Parla di un infermiere. Usa l’infinito e l’articolo determinativo.
+Use the infinitive and the definite article.|||Usa l’infinito e l’articolo determinativo.
+Use the infinitive and the masculine singular adjective.|||Usa l’infinito e l’aggettivo maschile singolare.
+Use the infinitive.|||Usa l’infinito.
+Use the masculine job title cuoco.|||Usa il nome maschile della professione cuoco.
+Use the masculine noun bambino for child.|||Usa il nome maschile bambino per «child».
 Today|||Oggi
 Focus|||Focus
 Practice|||Esercizi
@@ -69,7 +100,7 @@ Study Sheets|||Schede di studio
 Comments|||Commenti
 Comment|||Commenta
 Italian for Beginners|||Italiano per principianti
-BSE Course · Beginners · Semester 1|||Corso BSE · Principianti · Primo semestre
+BSE Course · Beginners|||Corso BSE · Principianti
 Beginners · Semester 1|||Principianti · Primo semestre
 Course pathway|||Percorso del corso
 Choose a lesson|||Scegli una lezione
@@ -112,7 +143,7 @@ Next|||Avanti
 Previous|||Indietro
 Back|||Indietro
 Continue|||Continua
-Start|||Inizio
+Start|||Inizia
 Resume|||Riprendi
 Continue learning|||Continua a imparare
 Your progress|||I tuoi progressi
@@ -533,5 +564,360 @@ Homework: choose the translation · 8 questions|||Compiti: scegli la traduzione 
 Study tools|||Strumenti di studio
 Current topic|||Argomento attuale
 `.trim().split('\n').map(line=>line.split('|||')));
-root.ItalianUICatalogue=Object.freeze({messages:Object.freeze(messages),blocks:{}});
+Object.assign(messages,Object.fromEntries(`
+Timed drills from your lessons.|||Esercizi a tempo tratti dalle lezioni.
+Future semesters have no study materials yet.|||I materiali dei semestri successivi non sono ancora disponibili.
+Report a correction for a card, study sheet or the site.|||Segnala una correzione per una carta, una scheda di studio o il sito.
+Include:|||Includi:
+The lesson or card, the issue and your suggested correction.|||La lezione o la carta, il problema e la correzione proposta.
+Loading…|||Caricamento…
+Loading...|||Caricamento…
+Loading practice...|||Caricamento degli esercizi…
+The learning page could not finish loading.|||La pagina di studio non si è caricata completamente.
+Reload page|||Ricarica la pagina
+Practice navigation|||Navigazione degli esercizi
+Today navigation|||Navigazione di Oggi
+Timed mixed drills|||Esercizi misti a tempo
+Choose a subject|||Scegli un argomento
+Rules and worked examples|||Regole ed esempi svolti
+Browse practice topics|||Sfoglia gli argomenti degli esercizi
+Reference sheets|||Schede di riferimento
+All practice topics|||Tutti gli argomenti degli esercizi
+All reference sheets|||Tutte le schede di riferimento
+Reference shortcuts|||Accesso rapido alle schede
+Return to practice|||Torna agli esercizi
+Practice topics|||Argomenti degli esercizi
+Your progress is saved in this browser. Each day starts fresh.|||I progressi sono salvati in questo browser. Ogni giorno si ricomincia.
+English meaning|||Significato in inglese
+Verb meaning|||Significato del verbo
+This round|||Questo giro
+Today · overall|||Oggi · totale
+correct|||corrette
+recalled|||ricordate
+to retry|||da riprovare
+Even balance|||Parità
+Recall is ahead|||Più risposte ricordate
+Correct answers are ahead|||Più risposte corrette
+More answers to practise|||Più risposte da ripassare
+No answers yet.|||Nessuna risposta per ora.
+No answers yet. The bar is empty.|||Nessuna risposta per ora. La barra è vuota.
+No cards need another try today.|||Oggi non ci sono carte da riprovare.
+Rate your recall after revealing. Got it moves a card to green; Again and Not sure keep it in red.|||Valuta quanto ricordavi dopo aver mostrato la risposta. Lo so sposta la carta nel verde; Ancora e Non sono sicuro la mantengono nel rosso.
+Self-rated recall. Revealing a card alone does not count as correct.|||Ricordo valutato da te. Mostrare la carta non conta come risposta corretta.
+Today’s verb flashcard progress|||Progressi di oggi nelle carte sui verbi
+This flashcard round|||Questo giro di carte
+Today’s retry cards · all topics|||Carte da riprovare oggi · tutti gli argomenti
+Needs practice|||Da ripassare
+Needs practice ✓|||Da ripassare ✓
+Remove this practice flag.|||Rimuovi questa indicazione di ripasso.
+Prioritise this in Daily Focus.|||Dai priorità a questo argomento nel Focus quotidiano.
+Daily Focus practice flags|||Argomenti da ripassare nel Focus quotidiano
+This item|||Questo elemento
+Subjects and objects|||Soggetti e complementi oggetto
+Everyday conversation|||Conversazione quotidiana
+Noun endings|||Desinenze dei nomi
+In English|||In inglese
+In Italian|||In italiano
+English|||Inglese
+Italian|||Italiano
+Situation|||Situazione
+Statement|||Affermazione
+Job title|||Professione
+Choose from|||Scegli tra
+Noun to use|||Nome da usare
+Ask one person politely how they are. Use stare.|||Chiedi a una persona come sta usando il registro formale e il verbo stare.
+Give the Italian infinitive for this English verb.|||Di’ l’infinito italiano di questo verbo inglese.
+Introduce yourself in Italian. Use io and chiamarsi.|||Presentati in italiano. Usa io e chiamarsi.
+Say the Italian pronoun and the form of essere.|||Di’ il pronome italiano e la forma di essere.
+Say how to introduce a woman. Use the pronoun and chiamarsi.|||Presenta una donna. Usa il pronome e chiamarsi.
+Say how to introduce a man. Use the pronoun and chiamarsi.|||Presenta un uomo. Usa il pronome e chiamarsi.
+Say this to one friend. Include the pronoun and the form of essere.|||Di’ questa frase a un amico. Includi il pronome e la forma di essere.
+Say this to one friend. Use the pronoun and chiamarsi.|||Di’ questa frase a un amico. Usa il pronome e chiamarsi.
+Say this politely to one person. Include the pronoun and the form of essere.|||Di’ questa frase a una persona usando il registro formale. Includi il pronome e la forma di essere.
+Say this politely to one person. Use the pronoun and chiamarsi.|||Di’ questa frase a una persona usando il registro formale. Usa il pronome e chiamarsi.
+Which Italian pronoun would you use for “you”?|||Quale pronome italiano useresti per «you»?
+How many vowel sounds do these five letters represent in standard Italian?|||Quanti suoni vocalici rappresentano queste cinque lettere nell’italiano standard?
+Say the missing word for “your”. You are speaking to one friend.|||Di’ la parola mancante per «your». Stai parlando con un amico.
+Say the Italian words for “subject”, “verb” and “object”, in that order.|||Di’ le parole italiane per «subject», «verb» e «object», in quest’ordine.
+Ask one friend this question in Italian.|||Fai questa domanda in italiano a un amico.
+Ask several friends this question in Italian.|||Fai questa domanda in italiano a più amici.
+Answer a friend in Italian. Use stare.|||Rispondi a un amico in italiano. Usa stare.
+Say in Italian that everything is fine. Use tutto.|||Di’ in italiano che va tutto bene. Usa tutto.
+Tell a friend how you feel in Italian. Use benissimo.|||Di’ a un amico come stai in italiano. Usa benissimo.
+Say the sound of the first letter in these syllables.|||Pronuncia il suono della prima lettera di queste sillabe.
+Which letter keeps the c sound hard before e and i?|||Quale lettera mantiene la c dura davanti a e e i?
+Which letter keeps the g sound hard before e and i?|||Quale lettera mantiene la g dura davanti a e e i?
+Which letter gives c its soft sound before a, o and u?|||Quale lettera rende dolce il suono della c davanti ad a, o e u?
+Which letter gives g its soft sound before a, o and u?|||Quale lettera rende dolce il suono della g davanti ad a, o e u?
+Read the word aloud. Which spelling can you see? Choose ce, ci, che or chi.|||Leggi la parola ad alta voce. Quale grafia riconosci? Scegli ce, ci, che o chi.
+Read the word aloud. Which spelling can you see? Choose ge, gi, ghe or ghi.|||Leggi la parola ad alta voce. Quale grafia riconosci? Scegli ge, gi, ghe o ghi.
+Give the singular and plural noun endings for “girl”.|||Di’ le desinenze singolare e plurale del nome italiano per «girl».
+Add the Italian word for “a” or “an”. Say the whole phrase.|||Aggiungi l’articolo indeterminativo italiano. Di’ l’intera espressione.
+Ask politely in Italian if you may address the other person as tu.|||Chiedi cortesemente in italiano se puoi dare del tu all’altra persona.
+Complete the question using dare and ti. Say the whole question aloud.|||Completa la domanda usando dare e ti. Di’ l’intera domanda ad alta voce.
+Read both lines aloud. What changes in your voice?|||Leggi entrambe le righe ad alta voce. Che cosa cambia nella tua voce?
+Say what this whole verb means in English. Include who is working.|||Di’ in inglese il significato di questa forma verbale. Specifica chi lavora.
+Ask one friend this question in Italian. Use stare.|||Fai questa domanda in italiano a un amico. Usa stare.
+Say what you do in Italian. Use lavorare.|||Di’ in italiano che lavoro fai. Usa lavorare.
+Say this to a friend in Italian.|||Di’ questa frase a un amico in italiano.
+Say the missing form of fare. You are asking a friend about their job.|||Di’ la forma mancante di fare. Chiedi a un amico che lavoro fa.
+Say the two Italian words for “what job”.|||Di’ le due parole italiane per «what job».
+Say the missing form of lavorare.|||Di’ la forma mancante di lavorare.
+Say the two missing verbs in order. Use fare and lavorare.|||Di’ in ordine i due verbi mancanti. Usa fare e lavorare.
+Say the missing form of lavare.|||Di’ la forma mancante di lavare.
+What do I wash? Say the missing Italian article and noun.|||Che cosa lavo? Di’ l’articolo e il nome italiani mancanti.
+Where do I work? Say the missing Italian phrase.|||Dove lavoro? Di’ l’espressione italiana mancante.
+What do I work with? Say the missing Italian article and noun.|||Che cosa lavoro? Di’ l’articolo e il nome italiani mancanti.
+Say the whole sentence using fare and the correct article.|||Di’ l’intera frase usando fare e l’articolo corretto.
+Say the whole sentence using essere. Include the word for “a”.|||Di’ l’intera frase usando essere. Includi l’articolo indeterminativo.
+Tell the patient who you are in Italian. Use essere.|||Di’ al paziente chi sei in italiano. Usa essere.
+Say the whole sentence using essere. Leave out the article before the job title.|||Di’ l’intera frase usando essere. Ometti l’articolo prima della professione.
+Who am I? Say the missing Italian article and noun.|||Chi sono? Di’ l’articolo e il nome italiani mancanti.
+Say the whole sentence. Use fare for the job and lavorare for the workplace.|||Di’ l’intera frase. Usa fare per la professione e lavorare per il luogo di lavoro.
+Give your job and workplace in Italian. Use just one verb.|||Di’ la tua professione e il luogo di lavoro in italiano. Usa un solo verbo.
+Choose the missing letters. Say the whole Italian word aloud.|||Scegli le lettere mancanti. Di’ l’intera parola italiana ad alta voce.
+Say the phrase in Italian. Include the word for “the”.|||Di’ l’espressione in italiano. Includi l’articolo determinativo.
+Say the phrase in Italian. Use the form for “some”.|||Di’ l’espressione in italiano. Usa l’articolo partitivo.
+Say the phrase in Italian. Join “in” to the word for “the”.|||Di’ l’espressione in italiano. Unisci in all’articolo determinativo.
+Say the phrase in Italian. Join “da” to the word for “the”.|||Di’ l’espressione in italiano. Unisci da all’articolo determinativo.
+Write the complete Italian sentence for this English meaning.|||Scrivi l’intera frase italiana corrispondente a questo significato inglese.
+Choose what to study.|||Scegli cosa studiare.
+Beginners · Semester 1 of 3|||Principianti · Semestre 1 di 3
+Open Daily Focus|||Apri il Focus quotidiano
+Lesson flashcards|||Carte della lezione
+Loading lessons…|||Caricamento delle lezioni…
+Loading flashcards…|||Caricamento delle carte…
+Loading card template…|||Caricamento della carta…
+Learning controls|||Controlli di studio
+Current topic|||Argomento attuale
+Regular verb endings|||Desinenze dei verbi regolari
+Verb forms and uses|||Forme e usi dei verbi
+Choose a random verb|||Scegli un verbo casuale
+See all six forms|||Vedi tutte le sei forme
+Tick each task when you finish it. Your ticks are saved in this browser.|||Spunta ogni compito quando lo completi. Le spunte vengono salvate in questo browser.
+`.trim().split('\n').map(line=>line.split('|||'))));
+Object.assign(messages,Object.fromEntries(`
+Choose the Italian greeting for this situation.|||Scegli il saluto italiano adatto alla situazione.
+Choose the Italian question to ask for a name.|||Scegli la domanda italiana per chiedere il nome.
+Choose the Italian question for this situation.|||Scegli la domanda italiana adatta alla situazione.
+Choose the missing preposition to say where you come from.|||Scegli la preposizione mancante per indicare la provenienza.
+Choose the English meaning of the Italian question.|||Scegli il significato inglese della domanda italiana.
+Choose the formal written pronoun that replaces le stelle.|||Scegli il pronome dell’italiano scritto formale che sostituisce le stelle.
+Write the Italian question for one friend using tu.|||Scrivi la domanda italiana per un amico usando tu.
+Choose the Italian translation.|||Scegli la traduzione italiana.
+Choose the missing form of stare when you greet a group.|||Scegli la forma mancante di stare per salutare un gruppo.
+Choose the nationality adjective that fits the speaker.|||Scegli l’aggettivo di nazionalità adatto a chi parla.
+Choose the article meaning “the” for this noun.|||Scegli l’articolo determinativo adatto a questo nome.
+Choose the missing preposition to say where you are from.|||Scegli la preposizione mancante per indicare la provenienza.
+Write the missing nationality adjective for the speaker.|||Scrivi l’aggettivo di nazionalità mancante per chi parla.
+Choose the Italian infinitive. This is the form listed in a dictionary.|||Scegli l’infinito italiano: la forma riportata nel dizionario.
+Choose the word meaning “or”.|||Scegli la parola che significa «or».
+Choose the sentence with the correct spelling of avere.|||Scegli la frase in cui avere è scritto correttamente.
+Write the number in Italian as one word.|||Scrivi il numero in italiano in un’unica parola.
+Choose the number in digits.|||Scegli il numero in cifre.
+Write the Italian phrase with amici and the article for “some”.|||Scrivi l’espressione italiana con amici e l’articolo partitivo.
+Correct the article. Write the whole phrase.|||Correggi l’articolo. Scrivi l’intera espressione.
+Read the word aloud. Write K as in key or CH as in chip for the first sound.|||Leggi la parola ad alta voce. Per il primo suono scrivi K come in key o CH come in chip.
+Read the word aloud. Write G as in go or J as in jam for the first sound.|||Leggi la parola ad alta voce. Per il primo suono scrivi G come in go o J come in jam.
+Choose whether the c sounds hard (k) or soft (ch).|||Scegli se la c ha un suono duro (k) o dolce (ch).
+Choose whether the g sounds hard (g in go) or soft (j in jam).|||Scegli se la g ha un suono duro (g di go) o dolce (j di jam).
+Spell this letter using the class code. Write the letter, di and the place name.|||Usa il codice della classe per questa lettera. Scrivi la lettera, di e il nome della città.
+Choose the town used for this letter in the class spelling code.|||Scegli la città usata per questa lettera nel codice della classe.
+Spell the name using the class code. For each letter, write the letter, di and the place name.|||Fai lo spelling del nome con il codice della classe. Per ogni lettera scrivi la lettera, di e il nome della città.
+Choose the word used for this letter in the class spelling code.|||Scegli la parola usata per questa lettera nel codice della classe.
+Choose the polite Italian question to ask for a name.|||Scegli la domanda italiana formale per chiedere il nome.
+Choose the article for “some” before this plural noun.|||Scegli l’articolo partitivo davanti a questo nome plurale.
+Correct the spelling of avere. Write the whole Italian sentence.|||Correggi l’ortografia di avere. Scrivi l’intera frase italiana.
+Choose the word for “some” that fits the plural noun.|||Scegli il partitivo adatto al nome plurale.
+Choose the Italian translation with the correct form of essere (to be).|||Scegli la traduzione italiana con la forma corretta di essere.
+Make the sentence negative. Write non and the missing form of essere (to be).|||Metti la frase al negativo. Scrivi non e la forma mancante di essere.
+Turn the statement into a question. Write the whole sentence with its new punctuation.|||Trasforma l’affermazione in una domanda. Scrivi l’intera frase con la nuova punteggiatura.
+Change “a” to “some”. Write the plural article and noun in Italian.|||Passa dall’indeterminativo singolare al partitivo plurale. Scrivi l’articolo e il nome plurali in italiano.
+Choose the Italian question you would ask.|||Scegli la domanda che faresti in italiano.
+Choose what you would say in Italian.|||Scegli che cosa diresti in italiano.
+Choose the Italian reply with this meaning.|||Scegli la risposta italiana con questo significato.
+Choose how to ask this person how they are.|||Scegli come chiedere a questa persona come sta.
+Choose the Italian question about age.|||Scegli la domanda italiana sull’età.
+Choose how to ask someone their name in Italian.|||Scegli come chiedere il nome a qualcuno in italiano.
+Choose how to ask where someone comes from. Use essere (to be).|||Scegli come chiedere la provenienza di qualcuno. Usa essere.
+Choose the verb form that matches the subject.|||Scegli la forma verbale che concorda con il soggetto.
+Which verb family does this infinitive belong to? Write its last three letters.|||A quale coniugazione appartiene questo infinito? Scrivi le ultime tre lettere.
+Complete lavorare in the present tense. Write only the missing ending.|||Completa lavorare al presente. Scrivi la desinenza mancante.
+Say the word aloud. Write the syllable you stress.|||Di’ la parola ad alta voce. Scrivi la sillaba accentata.
+Correct the spelling. Write only the Italian verb.|||Correggi l’ortografia. Scrivi solo il verbo italiano.
+Write the Italian word for “some” before the plural noun.|||Scrivi il partitivo italiano davanti al nome plurale.
+Write the Italian word for “some” before this food noun.|||Scrivi il partitivo italiano davanti a questo nome di alimento.
+Write the whole question in Italian. Ask for the meaning of a word.|||Scrivi l’intera domanda in italiano per chiedere il significato di una parola.
+Write the whole question in Italian. Ask how to spell a word.|||Scrivi l’intera domanda in italiano per chiedere come si scrive una parola.
+Write the whole question in Italian. Ask how to translate a word.|||Scrivi l’intera domanda in italiano per chiedere come si traduce una parola.
+Write this classroom phrase in Italian.|||Scrivi questa espressione per la classe in italiano.
+Ask someone to repeat. Write both questions in Italian, starting with Come.|||Chiedi a qualcuno di ripetere. Scrivi entrambe le domande in italiano iniziando con Come.
+Answer in a full sentence using significa. Give the meaning of letto in English.|||Rispondi con una frase completa usando significa. Di’ il significato di letto in inglese.
+Answer in Italian. Start with Si scrive, then spell the word using Italian letter names.|||Rispondi in italiano. Inizia con Si scrive, poi fai lo spelling usando i nomi italiani delle lettere.
+Answer in Italian. Start with Si dice and give the Italian word.|||Rispondi in italiano. Inizia con Si dice e aggiungi la parola italiana.
+Complete the polite request. Write the missing word for “sorry”.|||Completa la richiesta formale. Scrivi la parola mancante per «sorry».
+Write the missing form of chiamarsi, including its short pronoun.|||Scrivi la forma mancante di chiamarsi, incluso il pronome breve.
+Write the missing pronoun used in formal Italian for this animal or object.|||Scrivi il pronome mancante usato nell’italiano formale per questo animale od oggetto.
+Choose the pronoun that replaces this noun in formal written Italian.|||Scegli il pronome che sostituisce questo nome nell’italiano scritto formale.
+Write the Italian expression for this situation.|||Scrivi l’espressione italiana adatta alla situazione.
+Write the missing form of essere to say who the person is.|||Scrivi la forma mancante di essere per dire chi è la persona.
+Introduce yourself in Italian using chiamarsi. Write the whole sentence.|||Presentati in italiano usando chiamarsi. Scrivi l’intera frase.
+Write the Italian question you would ask one friend.|||Scrivi la domanda italiana che faresti a un amico.
+Write the Italian question you would ask one person politely.|||Scrivi la domanda italiana che faresti a una persona nel registro formale.
+Choose the Italian question you would use to ask for a name.|||Scegli la domanda italiana che useresti per chiedere il nome.
+Rewrite the question using polite Lei.|||Riscrivi la domanda usando Lei formale.
+Rewrite the question using informal tu.|||Riscrivi la domanda usando tu informale.
+Write the missing form of stare to ask how someone is.|||Scrivi la forma mancante di stare per chiedere come sta qualcuno.
+Write the Italian name of the letter.|||Scrivi il nome italiano della lettera.
+Write the Italian names of all four letters. Put a space between them.|||Scrivi i nomi italiani delle quattro lettere separandoli con uno spazio.
+Write only the missing letters to spell the Italian word.|||Scrivi le lettere mancanti per completare la parola italiana.
+Write the missing Italian article for “the”. Enter just the article.|||Scrivi l’articolo determinativo italiano mancante. Inserisci solo l’articolo.
+Write the missing Italian article for “a” or “an”. Enter just the article.|||Scrivi l’articolo indeterminativo italiano mancante. Inserisci solo l’articolo.
+Write the missing preposition to say where you come from.|||Scrivi la preposizione mancante per indicare la provenienza.
+Write the missing preposition to say where you live.|||Scrivi la preposizione mancante per indicare dove abiti.
+Join the syllables. Write the country name as one Italian word.|||Unisci le sillabe. Scrivi il nome del paese in un’unica parola italiana.
+Write the missing nationality. Make the ending agree with the speaker.|||Scrivi la nazionalità mancante. Concorda la desinenza con chi parla.
+Write the missing nationality. Make the ending agree with the speakers.|||Scrivi la nazionalità mancante. Concorda la desinenza con le persone che parlano.
+Choose the missing word. Decide whether it needs a silent h.|||Scegli la parola mancante. Decidi se richiede una h muta.
+Write the whole sentence using avere. Spell out the numbers in Italian.|||Scrivi l’intera frase usando avere. Scrivi i numeri in lettere in italiano.
+Choose the form of avere that fits the person in the sentence.|||Scegli la forma di avere adatta alla persona nella frase.
+Write the missing plural article for “the”. Use i, gli or le.|||Scrivi l’articolo determinativo plurale mancante. Usa i, gli o le.
+Correct the Italian phrase to match the English meaning. Write the article and the noun.|||Correggi l’espressione italiana in modo che corrisponda al significato inglese. Scrivi l’articolo e il nome.
+Translate the whole sentence into Italian.|||Traduci l’intera frase in italiano.
+Rewrite the sentence in Italian. Replace “two books” with “some books”.|||Riscrivi la frase in italiano. Sostituisci «two books» con «some books».
+Choose the Italian sentence with the right word for “some”.|||Scegli la frase italiana con il partitivo corretto.
+Choose the Italian article for “a” or “an” that goes before this noun.|||Scegli l’articolo indeterminativo italiano adatto a questo nome.
+Write the plural of the adjective.|||Scrivi il plurale dell’aggettivo.
+Choose the English meaning of this Italian job title.|||Scegli il significato inglese di questa professione italiana.
+Translate the whole question into Italian.|||Traduci l’intera domanda in italiano.
+Choose the question you would ask a friend about how she feels.|||Scegli la domanda che faresti a un’amica per sapere come sta.
+Choose the reply that says Anna feels so-so.|||Scegli la risposta che dice che Anna sta così così.
+Choose the reply that says you feel well.|||Scegli la risposta che dice che stai bene.
+Choose the reply that says Marco feels well.|||Scegli la risposta che dice che Marco sta bene.
+Choose the English phrase that describes how the speaker feels.|||Scegli l’espressione inglese che descrive come sta chi parla.
+Complete the reply with the food Anna eats. Write “the pizza” in Italian.|||Completa la risposta con il cibo che mangia Anna. Scrivi «the pizza» in italiano.
+Say where Anna eats. Fill the gap with “in the kitchen” in Italian.|||Di’ dove mangia Anna. Completa lo spazio con «in the kitchen» in italiano.
+Complete the reply with the food Anna eats. Write the article and the noun in Italian.|||Completa la risposta con il cibo che mangia Anna. Scrivi l’articolo e il nome in italiano.
+Say what is burning. Write “the bread” in Italian.|||Di’ che cosa brucia. Scrivi «the bread» in italiano.
+Say what the cook burns. Fill the gap with “the bread” in Italian.|||Di’ che cosa brucia il cuoco. Completa lo spazio con «the bread» in italiano.
+Say you are a doctor. Write “a doctor” in Italian using dottore.|||Di’ che sei un medico. Scrivi «a doctor» in italiano usando dottore.
+Ask what someone does for work. Write the Italian noun for “job”.|||Chiedi che lavoro fa qualcuno. Scrivi il nome italiano per «job».
+Give the doctor’s job title with fare. Write the Italian word for “the”.|||Indica la professione del medico con fare. Scrivi l’articolo determinativo italiano.
+Say which material the carpenter works with. Write “the wood” in Italian.|||Di’ quale materiale lavora il falegname. Scrivi «the wood» in italiano.
+Identify Marta’s particular doctor. Write the Italian word for “the”.|||Identifica il medico specifico di Marta. Scrivi l’articolo determinativo italiano.
+Complete the question with the Italian word for “how”.|||Completa la domanda con la parola italiana per «how».
+Say that you work as a teacher. Write the word meaning “as”.|||Di’ che lavori come insegnante. Scrivi la parola che significa «as».
+Compare a friend to a brother. Write the Italian word for “like”.|||Paragona un amico a un fratello. Scrivi la parola italiana per «like».
+`.trim().split('\n').map(line=>line.split('|||'))));
+Object.assign(messages,Object.fromEntries(`
+Rules, Tables And Worked Examples|||Regole, tabelle ed esempi svolti
+Questions, Matching And Flashcards|||Domande, abbinamenti e carte
+Written Practice|||Esercizi scritti
+Daily Verb Flashcards|||Carte quotidiane dei verbi
+Type Or Choose An Answer|||Scrivi o scegli una risposta
+Match, Sort And Build|||Abbina, raggruppa e costruisci
+Recall, Reveal And Rate|||Ricorda, mostra e valuta
+Tag Key|||Legenda dei tag
+Related Lessons|||Lezioni collegate
+Topic Tags|||Tag dell’argomento
+Lesson tags show related course material.|||I tag delle lezioni indicano il materiale del corso collegato.
+How Progress Works|||Come funzionano i progressi
+Bars stay empty until you check an answer. Green shows correct answers; red shows answers to retry. Each topic shows today’s overall result, with a separate bar for each round.|||Le barre restano vuote finché non controlli una risposta. Il verde indica le risposte corrette; il rosso quelle da riprovare. Ogni argomento mostra il risultato complessivo di oggi e ogni giro ha una barra separata.
+Choose A Verb, Family Or Question Type|||Scegli un verbo, una coniugazione o un tipo di domanda
+Definite, Indefinite And Partitive Forms|||Forme determinative, indeterminative e partitive
+Singular, Plural And Spelling Changes|||Singolare, plurale e cambiamenti ortografici
+Simple And Joined Prepositions|||Preposizioni semplici e articolate
+Question Words And Classroom Requests|||Parole interrogative e richieste in classe
+Who Or What Receives The Action|||Chi o che cosa riceve l’azione
+Hard And Soft C And G|||C e G dure e dolci
+Letter Names And City Code Words|||Nomi delle lettere e città del codice
+Join each stem to the ending for its subject.|||Unisci ogni radice alla desinenza adatta al soggetto.
+Match all six people to complete present-tense forms.|||Abbina tutte le sei persone alle forme complete del presente.
+Choose articles and joined forms using gender, number and noun beginnings.|||Scegli articoli e forme articolate in base a genere, numero e inizio del nome.
+Practise number words, from zero to thousands and ages.|||Esercita i numeri in lettere, da zero alle migliaia, e le età.
+Read the spelling and sort words by their hard or soft sound.|||Leggi la grafia e raggruppa le parole per suono duro o dolce.
+Put everyday Italian phrases into a meaningful order.|||Metti in ordine espressioni italiane di uso quotidiano.
+Use real-world clues to recognise a job and its Italian name.|||Usa gli indizi della fotografia per riconoscere una professione e il suo nome italiano.
+Present forms, patterns and everyday uses from across the course.|||Forme del presente, schemi e usi quotidiani tratti dal corso.
+No answers need another try today.|||Oggi non ci sono risposte da riprovare.
+Retry round complete|||Giro di ripasso completato
+Nothing to retry today|||Niente da riprovare oggi
+There are no answers to retry in this topic today.|||Oggi non ci sono risposte da riprovare in questo argomento.
+Practise the full topic|||Esercitati sull’intero argomento
+Match greetings to times of day and formal or informal situations.|||Abbina i saluti ai momenti della giornata e alle situazioni formali o informali.
+Match the dialogues to the pictures.|||Abbina i dialoghi alle immagini.
+Choose the correct forms of essere and chiamarsi.|||Scegli le forme corrette di essere e chiamarsi.
+Fill the gaps with the supplied words.|||Completa gli spazi con le parole fornite.
+Match each word to its article.|||Abbina ogni parola al suo articolo.
+Spell your full name|||Fai lo spelling del tuo nome completo
+Say it, write it, or practise both.|||Dillo, scrivilo o esercitati in entrambi i modi.
+Alphabet practice|||Esercizi sull’alfabeto
+C/CH and G/GH worksheets|||Schede su C/CH e G/GH
+Put each word in the correct sound column.|||Metti ogni parola nella colonna del suono corretto.
+C and CH|||C e CH
+G and GH|||G e GH
+Reference recap of C/CH and G/GH.|||Riepilogo di riferimento su C/CH e G/GH.
+Complete the sentences with the correct expressions.|||Completa le frasi con le espressioni corrette.
+Match the questions to their answers.|||Abbina le domande alle risposte.
+Join the syllables to make Italian country names.|||Unisci le sillabe per formare i nomi italiani dei paesi.
+Put the dialogue in order.|||Metti in ordine il dialogo.
+Complete the sentences with the correct words.|||Completa le frasi con le parole corrette.
+Follow the number maze from 20 down to 0. Read the hidden sentence.|||Segui il labirinto dei numeri da 20 a 0. Leggi la frase nascosta.
+Avere homework: exercises 1, 2 and 3|||Compiti su avere: esercizi 1, 2 e 3
+Complete the verb forms, choose H or no H, then complete ages with forms and numbers.|||Completa le forme verbali, scegli con o senza H, poi completa le età con forme e numeri.
+Avere forms|||Forme di avere
+H or no H|||Con o senza H
+Ages|||Età
+A: Listen, repeat and match the pictures. B: Ask how someone is, using tu and Lei. C: Order the replies from most positive to most negative.|||A: Ascolta, ripeti e abbina le immagini. B: Chiedi come sta una persona usando tu e Lei. C: Ordina le risposte dalla più positiva alla più negativa.
+Listen to each dialogue. Decide whether it uses informal tu or formal Lei.|||Ascolta ogni dialogo. Decidi se usa tu informale o Lei formale.
+Singular/plural worksheet: A, B, C and D|||Scheda sul singolare e plurale: A, B, C e D
+Change singular to plural, fill plural articles, change plural to singular, then correct the mistakes.|||Passa dal singolare al plurale, completa gli articoli plurali, torna al singolare e correggi gli errori.
+A: Make it plural|||A: Metti al plurale
+B: Choose the article|||B: Scegli l’articolo
+C: Make it singular|||C: Metti al singolare
+D: Correct the mistake|||D: Correggi l’errore
+Grammar reference: plural formation and definite/indefinite articles.|||Riferimento grammaticale: formazione del plurale e articoli determinativi e indeterminativi.
+Choose the number for each family member's age.|||Scegli il numero corrispondente all’età di ogni familiare.
+A: Complete the numbers. B: Listen and check.|||A: Completa i numeri. B: Ascolta e controlla.
+Tick the numbers you hear.|||Spunta i numeri che senti.
+Look at the picture. Read and answer the questions.|||Osserva l’immagine. Leggi le domande e rispondi.
+Listen and add a question mark or full stop. Listen again and repeat the intonation.|||Ascolta e aggiungi un punto interrogativo o un punto fermo. Riascolta e ripeti l’intonazione.
+Essere homework and negative sentences|||Compiti su essere e frasi negative
+Match pronouns and forms, fill the gaps, choose translations, then practise non with essere.|||Abbina pronomi e forme, completa gli spazi, scegli le traduzioni e usa non con essere.
+Match forms|||Abbina le forme
+Fill gaps|||Completa gli spazi
+Translations|||Traduzioni
+Negative sentences|||Frasi negative
+Fill the gaps with the correct verb.|||Completa gli spazi con il verbo corretto.
+Regular -ARE worksheet: all five activities|||Scheda sui verbi regolari in -ARE: tutte le cinque attività
+Match meanings, fill gaps, choose forms, fill more gaps, then translate sentences.|||Abbina i significati, completa gli spazi, scegli le forme, completa altri spazi e traduci le frasi.
+1: Meanings|||1: Significati
+2: Gaps|||2: Spazi da completare
+3: Choices|||3: Scelte
+4: More gaps|||4: Altri spazi
+5: Translations|||5: Traduzioni
+Further verb grammar.|||Altre regole grammaticali sui verbi.
+Use the pictures to complete the job titles.|||Usa le immagini per completare i nomi delle professioni.
+Write the workplace for each job.|||Scrivi il luogo di lavoro per ogni professione.
+Complete the sentences with the missing words.|||Completa le frasi con le parole mancanti.
+Fare and stare worksheet: all six activities|||Scheda su fare e stare: tutte le sei attività
+Match jobs and meanings, match workplaces, complete both verb tables, fill fare gaps, then match expressions.|||Abbina professioni e significati, abbina i luoghi di lavoro, completa le due tabelle verbali, completa gli spazi con fare e abbina le espressioni.
+Verb tables|||Tabelle dei verbi
+Fare gaps|||Completa con fare
+Jobs and workplaces|||Professioni e luoghi di lavoro
+Expressions|||Espressioni
+Laura lists exercises 1 to 4 across pages 164 and 165 without assigning each exercise to one page.|||Laura indica gli esercizi da 1 a 4 alle pagine 164 e 165 senza associare ciascun esercizio a una pagina precisa.
+`.trim().split('\n').map(line=>line.split('|||'))));
+// These fragments belong only to authored flashcard process copy. Keeping them
+// separate avoids translating a cue value or an English answer just because it
+// contains a short word such as “For” or “and”. Italian example spans stay intact.
+const recallMessages=Object.fromEntries(`
+Say the present-tense form of|||Di’ la forma al presente di
+Say this in Italian. Use|||Di’ questa frase in italiano. Usa
+Give this instruction in Italian. Use|||Di’ questa istruzione in italiano. Usa
+For|||Per
+and|||e
+, which two subjects use forms without|||, quali due soggetti usano forme senza
+`.trim().split('\n').map(line=>line.split('|||')));
+root.ItalianUICatalogue=Object.freeze({messages:Object.freeze(messages),recallMessages:Object.freeze(recallMessages),blocks:{}});
 })(window);

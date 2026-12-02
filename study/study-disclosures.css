@@ -1,0 +1,92 @@
+/* One disclosure treatment across the guided course and study-sheet library.
+   Number flip cards use <details> for recall, rather than section navigation. */
+:is(#guidedExperience, #top) details:not(.number-flip-card) {
+  --disclosure-gutter: 16px;
+  box-sizing: border-box;
+  min-width: 0;
+  margin: 14px 0;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--paper);
+  color: var(--ink);
+}
+:is(#guidedExperience, #top) details:not(.number-flip-card) > summary {
+  position: relative;
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 52px;
+  margin: 0;
+  padding: 14px 46px 14px var(--disclosure-gutter);
+  border: 0;
+  border-radius: 11px;
+  background: transparent;
+  color: var(--green, var(--mint));
+  font-family: inherit;
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.5;
+  list-style: none;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+  transition: background-color .15s ease;
+}
+:is(#guidedExperience, #top) details:not(.number-flip-card) > summary::-webkit-details-marker { display: none; }
+:is(#guidedExperience, #top) details:not(.number-flip-card) > summary::marker { content: ''; }
+:is(#guidedExperience, #top) details:not(.number-flip-card) > summary::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  right: 20px;
+  display: block;
+  width: 8px;
+  height: 8px;
+  margin: 0;
+  border: 0;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: translateY(-50%) rotate(-45deg);
+  transform-origin: center;
+  transition: transform .15s ease;
+  pointer-events: none;
+}
+:is(#guidedExperience, #top) details:not(.number-flip-card)[open] > summary {
+  border-bottom: 1px solid var(--line);
+  border-radius: 11px 11px 0 0;
+}
+:is(#guidedExperience, #top) details:not(.number-flip-card)[open] > summary::after {
+  transform: translateY(-50%) rotate(45deg);
+}
+:is(#guidedExperience, #top) details:not(.number-flip-card) > summary:hover { background: var(--paper2); }
+:is(#guidedExperience, #top) details:not(.number-flip-card) > summary:focus-visible {
+  outline: 3px solid var(--editorial-focus, var(--pink, var(--green, var(--mint))));
+  outline-offset: 3px;
+}
+/* Retain each body’s tables and controls, with a shared inset inside the box. */
+:is(#guidedExperience, #top) details:not(.number-flip-card) > :not(summary) {
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: calc(100% - var(--disclosure-gutter) - var(--disclosure-gutter));
+  margin-inline: var(--disclosure-gutter);
+}
+:is(#guidedExperience, #top) details:not(.number-flip-card) > summary + * { margin-top: 14px; }
+:is(#guidedExperience, #top) details:not(.number-flip-card) > :last-child:not(summary) { margin-bottom: 16px; }
+:is(#guidedExperience, #top) details:not(.number-flip-card) > :is(
+  .grammar-key-content, .in-builder-practice-body, [data-in-guides],
+  .in-builder-change-note, [data-in-compare-hint], .verb-entry-content
+) { padding: 0; }
+#guidedExperience details#reference > #ref-body { padding: 0; border-left: 0; }
+/* Compact navigation/help keeps its placement while sharing the same affordance. */
+#guidedExperience :is(.today-navigation-pane, .practice-sidebar) details:not(.number-flip-card) > summary,
+#guidedExperience details.flow-flash-help > summary { min-height: 44px; padding-block: 10px; font-size: .875rem; }
+#guidedExperience details.flow-flash-help { margin: 0; }
+:is(#guidedExperience, #top) details.flow-settings { margin: 0 0 0 auto; }
+@media (max-width: 600px) {
+  :is(#guidedExperience, #top) details:not(.number-flip-card) { --disclosure-gutter: 14px; }
+  :is(#guidedExperience, #top) details.flow-settings { margin-left: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  :is(#guidedExperience, #top) details:not(.number-flip-card) > summary,
+  :is(#guidedExperience, #top) details:not(.number-flip-card) > summary::after { transition: none; }
+}

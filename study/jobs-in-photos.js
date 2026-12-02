@@ -1,12 +1,15 @@
+import './visual-ui-locale.js?v=20261202practicequality1';
+import './practice-content-locale.js?v=20261202practicequality1';
 import './practice-progress.js?v=20261201topics1';
 import './practice-progress-view.js?v=20261201topics1';
+import {catalogueFiltersFromUrl,withCatalogueFilters} from './catalogue-filters.js?v=20261202filters1';
 
 export function mountPractice(main, signal) {
   const byId = id => main.querySelector('#'+id);
   const progress = window.ItalianPracticeProgress;
   const progressView = window.ItalianPracticeProgressView;
   const topicId = 'photos:jobs';
-  const topicsHref = '/?page=today&tab=practice';
+  const topicsHref = withCatalogueFilters('/?page=today&tab=practice',catalogueFiltersFromUrl(location.href));
   const roles = {
     insegnante: {italian:'l’insegnante', english:'teacher'},
     cuoco: {italian:'il cuoco / la cuoca', english:'cook'},
@@ -48,26 +51,26 @@ export function mountPractice(main, signal) {
   const intro = main.querySelector('.intro');
   const back = link('All practice topics',topicsHref);
   back.className = 'practice-topic-back';
-  back.lang = 'en-GB';back.setAttribute('data-ui-no-translate','');
+  back.lang = 'en-GB';
   intro.before(back);
   const dailyProgress = document.createElement('section');
   dailyProgress.id = 'photo-daily-progress';
-  dailyProgress.lang = 'en-GB';dailyProgress.setAttribute('data-ui-no-translate','');
+  dailyProgress.lang = 'en-GB';
   dailyProgress.setAttribute('aria-label','Today’s photo practice');
   dailyProgress.hidden = true;
   intro.after(dailyProgress);
   const modeNote = document.createElement('p');
   modeNote.className = 'photo-practice-mode';
-  modeNote.lang = 'en-GB';modeNote.setAttribute('data-ui-no-translate','');
+  modeNote.lang = 'en-GB';
   modeNote.hidden = true;dailyProgress.after(modeNote);
   const roundProgress = document.createElement('section');
   roundProgress.id = 'photo-round-progress';roundProgress.className = 'practice-round-progress';
-  roundProgress.lang = 'en-GB';roundProgress.setAttribute('data-ui-no-translate','');
+  roundProgress.lang = 'en-GB';
   roundProgress.setAttribute('aria-label','This photo round');
   byId('photo-state').before(roundProgress);
   const meanings = document.createElement('details');
   meanings.id = 'photo-word-meanings';meanings.className = 'practice-word-meaning';
-  meanings.lang = 'en-GB';meanings.setAttribute('data-ui-no-translate','');
+  meanings.lang = 'en-GB';
   const meaningsTitle = document.createElement('summary');meaningsTitle.textContent = 'English meanings';
   const meaningsList = document.createElement('div');
   meanings.append(meaningsTitle,meaningsList);byId('hint').after(meanings);
@@ -78,7 +81,7 @@ export function mountPractice(main, signal) {
   const retryWrong = document.createElement('button');
   retryWrong.id = 'retry-wrong-photos';retryWrong.type = 'button';
   retryWrong.className = 'secondary';retryWrong.lang = 'en-GB';
-  retryWrong.setAttribute('data-ui-no-translate','');retryWrong.hidden = true;
+  retryWrong.hidden = true;
   completeActions.append(retryWrong);
 
   function refreshProgress() {
@@ -164,12 +167,12 @@ export function mountPractice(main, signal) {
       const input = document.createElement('input');
       input.name = 'job';input.type = 'radio';input.value = role;input.required = true;
       const label = document.createElement('label');
-      label.lang = 'it';label.append(input,roles[role].italian);
+      label.lang = 'it';label.setAttribute('data-ui-no-translate','');label.setAttribute('data-ui-preserve-case','');label.append(input,roles[role].italian);
       byId('job-options').append(label);
       input.checked=(results[photo.file]?.choice||draft)===role;
       const meaning=document.createElement('p');
       const italian=document.createElement('span');italian.lang='it';italian.className='learning-it';italian.textContent=roles[role].italian;
-      const english=document.createElement('span');english.lang='en-GB';english.className='learning-gloss';english.textContent=roles[role].english;
+      const english=document.createElement('span');english.lang='en-GB';english.setAttribute('data-ui-no-translate','');english.className='learning-gloss';english.textContent=roles[role].english;
       meaning.append(italian,' = ',english);meaningsList.append(meaning);
     }
     byId('hint').open = false;
@@ -221,7 +224,7 @@ export function mountPractice(main, signal) {
     byId('job-choices').disabled = true;
     byId('check-job').hidden = true;
     const job = document.createElement('strong');job.lang = 'it';job.className='learning-it';job.textContent = roles[photo.role].italian;
-    const meaning=document.createElement('span');meaning.lang='en-GB';meaning.className='learning-gloss';meaning.textContent=roles[photo.role].english;
+    const meaning=document.createElement('span');meaning.lang='en-GB';meaning.setAttribute('data-ui-no-translate','');meaning.className='learning-gloss';meaning.textContent=roles[photo.role].english;
     byId('job-feedback').replaceChildren(correct ? 'Correct. ' : 'The job is ',job,'. English meaning: ',meaning,'. '+photo.evidence);
     byId('next-photo').textContent = position+1 === round.length ? 'Finish round' : 'Next photograph';
     byId('next-photo').hidden = false;
