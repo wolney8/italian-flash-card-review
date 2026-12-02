@@ -3,17 +3,17 @@ const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;',
 const words = {
   verbs:['Verbs','Verbi','verbs'], articles:['Articles','Articoli','articles'],
   nouns:['Nouns','Sostantivi','nouns'], prepositions:['Prepositions','Preposizioni','prepositions'],
-  sounds:['Pronunciation','Pronuncia','sounds'], spelling:['Alphabet','Alfabeto','sounds'],
-  numbers:['Numbers','Numeri','numbers'], questions:['Questions','Domande','conversation'],
-  conversation:['Conversation','Conversazione','conversation'], objects:['Direct Objects','Complementi Oggetto','verbs'],
-  jobs:['Jobs','Professioni','conversation'], present:['Present Tense','Presente','verbs'],
+  sounds:['Pronunciation','Pronuncia','sounds'], spelling:['Alphabet','Alfabeto','spelling'],
+  numbers:['Numbers','Numeri','numbers'], questions:['Questions','Domande','questions'],
+  conversation:['Conversation','Conversazione','conversation'], objects:['Direct Objects','Complementi Oggetto','objects'],
+  jobs:['Jobs','Professioni','jobs'], present:['Present Tense','Presente','present'],
   definite:['Definite','Determinativi','definite'], indefinite:['Indefinite','Indeterminativi','indefinite'],
   partitive:['Partitives','Partitivi','partitive'], plural:['Plural','Plurale','plural'],
   singular:['Singular','Singolare','singular'], masculine:['Masculine','Maschile','masculine'],
   feminine:['Feminine','Femminile','feminine'], endings:['Endings','Desinenze','endings'],
-  are:['1st Conjugation','1ª Coniugazione','verbs'], ere:['2nd Conjugation','2ª Coniugazione','verbs'],
-  ire:['3rd Conjugation','3ª Coniugazione','verbs'], auxiliary:['Auxiliaries','Ausiliari','verbs'],
-  regular:['Regular','Regolari','verbs'], irregular:['Irregular','Irregolari','verbs']
+  are:['1st Conjugation','1ª Coniugazione','are'], ere:['2nd Conjugation','2ª Coniugazione','ere'],
+  ire:['3rd Conjugation','3ª Coniugazione','ire'], auxiliary:['Auxiliaries','Ausiliari','auxiliary'],
+  regular:['Regular','Regolari','regular'], irregular:['Irregular','Irregolari','irregular']
 };
 export const topicMetadata = Object.freeze({
   verbs:{lessons:[1,3,4,6,7,8,9],tags:['verbs','present']},
@@ -70,13 +70,13 @@ export function renderTopicTags(topicId, options = {}) {
   if(!groups.length&&!tags.length)return '';
   const label=(en,it)=>'<span class="editorial-label"><span class="editorial-label-main" lang="en">'+esc(en)+'</span><span class="editorial-label-sub" lang="it">'+esc(it)+'</span></span>';
   const course=groups.length?'<span class="study-course-tags" role="group" aria-label="Related Lessons">'+
-    '<span class="study-tag study-tag-course" title="Semester 1" aria-label="Semester 1">S1</span>'+groups.map(group=>
-      '<span class="study-tag study-tag-course" title="'+esc('Lesson '+group.lessons.join(', '))+'">'+group.label+'</span>').join('')+'</span>':'';
+    '<span class="study-tag study-tag-course study-tag-semester" title="Semester 1" aria-label="Semester 1">S1</span>'+groups.map(group=>
+      '<span class="study-tag study-tag-course study-tag-lesson" title="'+esc('Lesson '+group.lessons.join(', '))+'">'+group.label+'</span>').join('')+'</span>':'';
   return '<div class="study-topic-tags" aria-label="Topic Tags">'+course+tags.map(key=>{
     const [en,it,colour]=words[key];
     return '<span class="study-tag study-tag-'+colour+'">'+label(en,it)+'</span>';
   }).join('')+'</div>';
 }
 export function renderTagKey(){
-  return '<details class="study-tag-key"><summary>Tag Key</summary><dl><div><dt><span class="study-tag study-tag-course">S1</span></dt><dd>Semester 1</dd></div><div><dt><span class="study-tag study-tag-course">L2</span></dt><dd>Lesson 2</dd></div><div><dt><span class="study-tag study-tag-verbs"><span class="editorial-label"><span class="editorial-label-main" lang="en">Verbs</span><span class="editorial-label-sub" lang="it">Verbi</span></span></span></dt><dd>Topic</dd></div></dl><p>Lesson tags show related course material.</p></details>';
+  return '<details class="study-tag-key"><summary>Tag Key</summary><dl><div><dt><span class="study-tag study-tag-course study-tag-semester">S1</span></dt><dd>Semester 1</dd></div><div><dt><span class="study-tag study-tag-course study-tag-lesson">L2</span></dt><dd>Lesson 2</dd></div><div><dt><span class="study-tag study-tag-verbs"><span class="editorial-label"><span class="editorial-label-main" lang="en">Verbs</span><span class="editorial-label-sub" lang="it">Verbi</span></span></span></dt><dd>Topic</dd></div></dl><p>Lesson tags show related course material.</p></details>';
 }
