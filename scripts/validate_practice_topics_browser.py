@@ -589,10 +589,12 @@ def check_flashcards(browser, base):
     assert len(all_cards) == 333 and len({card['key'] for card in all_cards}) == 333
     first = page.evaluate('ItalianFlashcards.currentCard()')
     first_round_total = page.evaluate('ItalianFlashcards.activeCardList().length')
+    assert first_round_total == 10, 'Ordinary practice should open a ten-card round by default'
+    assert page.evaluate('ItalianFlashcards.getState().roundSize') == 10
     progress_counts(page.locator('#practice-card-round-progress'), first_round_total, round_score=True)
     reveal_flash(page)
     assert not entries(page, 'cards:verbs'), 'Revealing a card counted as successful recall'
-    progress_counts(page.locator('.practice-flashcard-progress'), 333)
+    expect(page.locator('.practice-flashcard-progress')).to_have_count(0)
     page.locator('[data-guide-rate=again]').click()
     page.wait_for_function("key => ItalianPracticeProgress.entries('cards:verbs').some(row => row.id === key && row.status === 'wrong')", arg=first['key'])
     progress_counts(page.locator('#practice-card-round-progress'), first_round_total, wrong=1, round_score=True)
@@ -654,7 +656,8 @@ def check_flashcards(browser, base):
     page.locator('[data-guide-rate=known]').click()
     page.wait_for_function('key => ItalianFlashcards.currentCard()?.key !== key', arg=rated)
     assert page.evaluate('ItalianFlashcards.activeCardList().map(card => card.key)') == queued, 'Grading shrank the active retry snapshot'
-    progress_counts(page.locator('.practice-flashcard-progress'), 333, correct=1, wrong=1)
+    expect(page.locator('.practice-flashcard-progress')).to_have_count(0)
+    assert sorted(row['status'] for row in entries(page, 'cards:verbs')) == ['correct', 'wrong']
     progress_counts(page.locator('#practice-card-round-progress'), 2, correct=1, round_score=True)
     active_key = page.evaluate('ItalianFlashcards.currentCard().key')
     token = query(page)['retryRun']
@@ -664,8 +667,10 @@ def check_flashcards(browser, base):
     assert page.evaluate('ItalianFlashcards.activeCardList().map(card => card.key)') == queued
     assert page.evaluate('ItalianFlashcards.currentCard().key') == active_key
     progress_counts(page.locator('#practice-card-round-progress'), 2, correct=1, round_score=True)
+    page.locator('[data-flow-flash-options] > summary').click()
     page.locator('[data-flow-flash-quit]').click()
-    page.wait_for_function("ItalianFlashcards.getState().page === 'lessons'")
+    expect(page.locator('#practice-topics-view')).to_be_visible(timeout=60000)
+    assert query(page)['page'] == 'today' and query(page)['tab'] == 'practice'
     saved = page.evaluate("JSON.parse(sessionStorage.getItem('italianGuidedResumeV1'))")
     assert saved['practiceRetry'] and saved['reviewOnly'] and saved['retryRun'] == token
     snapshot = page.evaluate("JSON.parse(localStorage.getItem('italianLearningResumeV2'))")
@@ -693,6 +698,9 @@ def check_flashcards(browser, base):
     smallest_deck = min(decks, key=lambda deck: sum(card['deck'] == deck for card in all_cards))
     smallest_total = sum(card['deck'] == smallest_deck for card in all_cards)
     assert smallest_total > 1
+    # This regression intentionally finishes a whole subdeck. The default short
+    # round is checked above, and its queue/resume behaviour has dedicated tests.
+    topic_card(page, 'cards:verbs').locator('[data-card-round-size]').select_option('all')
     topic_card(page, 'cards:verbs').locator('[data-topic-start]').click()
     flash_ready(page)
     page.locator('#guidedSubdeckSelect').select_option(smallest_deck)
@@ -710,6 +718,7 @@ def check_flashcards(browser, base):
     page.wait_for_function('ItalianFlashcards.getState().finished')
     progress_counts(page.locator('#practice-card-round-progress'), smallest_total, correct=smallest_total, round_score=True)
     catalogue(page, base)
+    expect(topic_card(page, 'cards:verbs').locator('[data-card-round-size]')).to_have_value('all')
     topic_card(page, 'cards:verbs').locator('[data-topic-start]').click()
     flash_ready(page)
     page.locator('#guidedSubdeckSelect').select_option(smallest_deck)

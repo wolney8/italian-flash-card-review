@@ -68,7 +68,7 @@ try:
    if not page.evaluate('document.body.classList.contains("guided-focus-active")'):page.keyboard.press('f')
    assert page.evaluate('document.body.classList.contains("guided-focus-active")')
    page.keyboard.press('Escape');assert not page.evaluate('document.body.classList.contains("guided-focus-active")')
-   page.locator('[data-flow-flash-help]>summary').click();page.locator('[data-flow-shortcuts]').uncheck()
+   page.locator('[data-flow-flash-options]>summary').click();page.locator('[data-flow-flash-help]>summary').click();page.locator('[data-flow-shortcuts]').uncheck()
    page.locator('.guided-card-heading .guided-title').focus()
    old=key();page.keyboard.press('ArrowRight');page.keyboard.press('f');page.wait_for_timeout(150)
    assert key()==old and not page.evaluate('document.body.classList.contains("guided-focus-active")')

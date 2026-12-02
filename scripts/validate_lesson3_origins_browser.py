@@ -34,7 +34,9 @@ try:
     assert [c['key'] for c in core]==data['sequence'] and len(core)==15
     assert sum(c['lesson']=='L3' for c in data['all'])==120
     assert sum(c['lesson']=='L6' for c in data['all'])==66
-    assert page.locator('#guidedSubdeckSelect option').filter(has_text='08 Later - plural questions').count()==1
+    later_topic=page.locator('#guidedSubdeckSelect option[value="08 Later - plural questions"]')
+    assert later_topic.count()==1
+    assert later_topic.inner_text().strip().lower()=='later - plural questions'
     for i,c in enumerate(core):
      current=page.locator('.guided-card-host .review-card')
      assert current.get_attribute('data-key')==c['key'],(width,theme,i,c['key'])

@@ -6,6 +6,7 @@ on:
       - 'study/daily-practice.*'
       - 'study/practice-*.js'
       - 'study/practice-topics.css'
+      - 'study/flashcard-rounds.js'
       - 'study/reference-practice-questions.js'
       - 'study/grammar-*.js'
       - 'study/grammar-reference.css'
@@ -26,6 +27,8 @@ on:
       - 'scripts/validate_today_browser.py'
       - 'scripts/validate_typed_answers_browser.py'
       - 'scripts/validate_practice_topics_browser.py'
+      - 'scripts/test-flashcard-rounds.cjs'
+      - 'scripts/test-flashcard-round-integration.cjs'
       - '.github/workflows/practice-topics.yml'
   push:
     branches: [main]
@@ -51,6 +54,10 @@ jobs:
         run: node scripts/validate_practice_progress.cjs
       - name: Check full-word and fragment answer compatibility
         run: node scripts/validate_typed_answers.cjs
+      - name: Check bounded flashcard rounds, retries and saved continuations
+        run: |
+          node scripts/test-flashcard-rounds.cjs
+          node scripts/test-flashcard-round-integration.cjs
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
