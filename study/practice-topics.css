@@ -201,6 +201,53 @@
   .course-practice.daily-page .practice-topic-card > .practice-topic-actions :is(a.button, button) { flex: 1 1 100%; }
 }
 
+/* Neighbouring cards share content rows, including wrapped titles and progress copy. */
+@supports (grid-template-rows: subgrid) {
+  @media (min-width: 721px) {
+    .course-practice.daily-page .practice-topics-grid { container: practice-catalogue / inline-size; }
+    .course-practice.daily-page .practice-topic-card {
+      container-type: normal;
+      display: grid;
+      grid-row: span 8;
+      grid-template-rows: subgrid;
+      row-gap: 0;
+    }
+    .course-practice.daily-page .practice-topic-heading {
+      grid-row: 1 / span 2;
+      grid-template-rows: subgrid;
+      row-gap: 8px;
+      align-items: start;
+      padding-bottom: 16px;
+    }
+    .course-practice.daily-page .practice-topic-card > [data-topic-progress],
+    .course-practice.daily-page .practice-topic-card [data-topic-progress] > .practice-topic-progress {
+      display: grid;
+      grid-template-rows: subgrid;
+      row-gap: 0;
+      min-width: 0;
+    }
+    .course-practice.daily-page .practice-topic-card > [data-topic-progress] { grid-row: 3 / span 4; }
+    .course-practice.daily-page .practice-topic-card [data-topic-progress] > .practice-topic-progress { grid-row: 1 / span 4; }
+    .course-practice.daily-page .practice-topic-card [data-topic-progress] > .practice-progress-empty { grid-row: 1 / -1; }
+    .course-practice.daily-page .practice-topic-card .practice-progress-caption { grid-row: 1; align-self: start; }
+    .course-practice.daily-page .practice-topic-card .practice-progress-track { grid-row: 2; }
+    .course-practice.daily-page .practice-topic-card .practice-progress-counts { grid-row: 3; align-self: start; }
+    .course-practice.daily-page .practice-topic-card .practice-progress-balance { grid-row: 4; align-self: start; min-height: 0; }
+    .course-practice.daily-page .practice-topic-card > .practice-topic-unit { grid-row: 7; margin-top: 12px; }
+    .course-practice.daily-page .practice-topic-card > .practice-topic-actions {
+      grid-row: 8;
+      align-self: start;
+      align-items: flex-start;
+      align-content: flex-start;
+      margin-top: 16px;
+    }
+    @container practice-catalogue (max-width: 638px) {
+      .course-practice.daily-page .practice-topic-card:not(:only-child) > .practice-topic-actions { min-height: 96px; }
+      .course-practice.daily-page .practice-topic-card:not(:only-child) > .practice-topic-actions :is(a.button, button) { flex: 1 1 100%; }
+    }
+  }
+}
+
 @media (max-width: 720px) {
   .course-practice.daily-page .practice-primary-nav { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .course-practice.daily-page .practice-primary-nav .practice-nav-row { padding: 10px; font-size: .94rem; }
