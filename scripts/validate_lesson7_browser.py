@@ -327,8 +327,15 @@ def run_case(browser, base, width, height, language, theme, live):
         visit("l6-recap-useful-requests", topic="questions")
         expect(page.locator(".quiz-question")).to_have_count(12)
         q = question()
-        expect(q.locator(".worksheet-task[lang=en]")).to_have_text(
-            "Write the whole question in Italian. Ask for the meaning of a word.")
+        instruction = q.locator(".worksheet-task")
+        source_task = "Write the whole question in Italian. Ask for the meaning of a word."
+        assert instruction.evaluate("e => ItalianUI.sourceText(e)") == source_task
+        translated_task = page.evaluate(
+            "([source,lang]) => ItalianUI.translate(source,lang)", [source_task, language])
+        expect(instruction).to_have_text(translated_task)
+        expect(instruction).to_have_attribute("lang", language)
+        if language == "it":
+            assert translated_task != source_task
         expect(q.locator(".worksheet-cue > [lang=en]:last-child")).to_have_text("What does “letto” mean?")
         # Natural quoted wording observed during production review must be accepted.
         text_answer('Che cosa significa "letto"?')
