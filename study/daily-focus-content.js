@@ -115,16 +115,16 @@ async function dependencies() {
     ensure(()=>root.ItalianDailyVerbs,'daily-verbs.js?v=20261202practicequality1'),
     ensure(()=>root.ItalianDailyPatterns,'daily-patterns.js?v=20261202practicequality1'),
     ensure(()=>root.ItalianDailyPhrases,'daily-phrases.js?v=20261202practicequality1'),
-    ensure(()=>root.ItalianLibraryContent,'library-content-v1.js?v=20261202selfcontained1'),
-    ensure(()=>root.ItalianSelfContainedPractice,'self-contained-practice.js?v=20261202selfcontained1'),
+    ensure(()=>root.ItalianLibraryContent,'library-content-v1.js?v=20261202selfcontained2'),
+    ensure(()=>root.ItalianSelfContainedPractice,'self-contained-practice.js?v=20261202selfcontained2'),
     ensure(()=>root.ItalianPracticeBank,'practice-bank-v1.js?v=20261111library'),
     ensure(()=>root.ItalianPracticeOptions,'practice-options-v1.js?v=20261111r1'),
-    ensure(()=>root.ITALIAN_L6,'../lesson6/content.js?v=20261202selfcontained1'),
-    ensure(()=>root.ITALIAN_L7,'../lesson7/content.js?v=20261202selfcontained1'),
+    ensure(()=>root.ITALIAN_L6,'../lesson6/content.js?v=20261202selfcontained2'),
+    ensure(()=>root.ITALIAN_L7,'../lesson7/content.js?v=20261202selfcontained2'),
     ensure(()=>root.ItalianLesson8,'../lesson8-practice/content.js?v=20261121',true)
   ]);
   await ensure(()=>root.ItalianVerbReference,'verb-reference-v1.js?v=20261125cards');
-  await ensure(()=>root.ItalianLesson8.buildCoreSheets,'../lesson8-practice/core-study.js?v=20261202selfcontained1');
+  await ensure(()=>root.ItalianLesson8.buildCoreSheets,'../lesson8-practice/core-study.js?v=20261202selfcontained2');
   await ensure(()=>root.ItalianLesson8.sheets,'../lesson8-practice/study.js?v=20261121');
 }
 async function baseSheets() {
@@ -183,7 +183,7 @@ function sheetQuestion(q,sheet,index) {
   const id=q.id || sheet.slug+'-q'+(index+1),answer=q.model || q.answers?.[0];
   if (!goodText(q.task) || !goodText(answer) || answer.length>200 || q.task.length>300 || !Array.isArray(q.stimulus)) return null;
   const topicId=topicForSheet(sheet),hint=textOf(q.support?.hint?.en || q.hint || '');
-  const lines=q.support?.lines?.map(line=>({it:line.it || '',en:line.en || ''})) || [];
+  const lines=q.support?.lines?.map(line=>({it:line.it || '',en:line.en || '',...(q.explanationAdditional&&line.pron?{pron:line.pron}:{})})) || [];
   const explanation=textOf(q.explanation || '') || lines.map(line=>[line.it,line.en].filter(Boolean).join(' = ')).join('\n') || hint;
   let source=q.source || sheet.source || {kind:sheet.sourceKind || 'approved-practice',file:'study sheet: '+sheet.slug,label:sheet.title};
   if(q.source && (q.sourcePage || q.sourceActivity || q.sourceItem))source={

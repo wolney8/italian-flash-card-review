@@ -8,6 +8,7 @@ from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from threading import Event, Thread
+from time import monotonic
 from urllib.parse import parse_qs, urlencode, urlsplit
 import json
 import re
@@ -108,10 +109,24 @@ def progress_counts(scope, total, correct=0, wrong=0, round_score=False):
     # against the live locator instead of measuring a just-detached element.
     expect(track).to_have_css('--correct-width', f'{expected_green:.4f}%')
     expect(track).to_have_css('--wrong-width', f'{expected_fill - expected_green:.4f}%')
-    colours = scope.evaluate("""node => {
-      const find = selector => getComputedStyle(node.querySelector(selector)).backgroundColor;
-      return {correct:find('.practice-progress-correct'),wrong:find('.practice-progress-wrong')};
-    }""")
+    # refreshCardProgress replaces this section via outerHTML after cold loading.
+    # Resolve and sample in one evaluation; an earlier element handle can detach
+    # between locator resolution and reading its computed styles.
+    colour_deadline = monotonic() + 5
+    while True:
+        colours = scope.evaluate_all("""nodes => {
+          if (nodes.length !== 1 || !nodes[0].isConnected) return null;
+          const correct = nodes[0].querySelector('.practice-progress-correct');
+          const wrong = nodes[0].querySelector('.practice-progress-wrong');
+          if (!correct?.isConnected || !wrong?.isConnected) return null;
+          const values = {correct:getComputedStyle(correct).backgroundColor,
+                          wrong:getComputedStyle(wrong).backgroundColor};
+          return correct.isConnected && wrong.isConnected && values.correct && values.wrong ? values : null;
+        }""")
+        if colours:
+            break
+        assert monotonic() < colour_deadline, 'Live progress segments did not provide computed colours within five seconds'
+        scope.page.wait_for_timeout(50)
     assert colours['correct'] != colours['wrong'], 'Correct and retry segments have the same colour'
     red, green, blue = [float(part) for part in re.findall(r'[\d.]+', colours['wrong'])[:3]]
     assert red > green and red > blue, ('Retry progress must use the established red colour', colours)

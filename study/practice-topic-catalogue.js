@@ -1,7 +1,7 @@
 import './daily-verbs.js?v=20261202practicequality1';
 import './daily-patterns.js?v=20261202practicequality1';
 import './daily-phrases.js?v=20261202practicequality1';
-import './self-contained-practice.js?v=20261202selfcontained1';
+import './self-contained-practice.js?v=20261202selfcontained2';
 import {referencePracticeTopics, referencePracticeExercises} from './reference-practice-questions.js?v=20261202practicequality1';
 import {getVisualItems} from './visual-exercise-bank.js?v=20261202practicequality1';
 

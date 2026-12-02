@@ -17,7 +17,7 @@ for(const s of data)for(let i=0;i<s.questions.length;i++){
  if(d.prompt?.pron&&d.prompt.it.includes('___'))assert.ok(d.prompt.pron.includes('[…]'),'Do not pronounce the missing answer');
 }
 assert.equal(JSON.stringify(data),before,'Support must not mutate source answers or IDs');
-assert.equal(records.length,623);
+assert.equal(records.length,631,'Retain the original 623 tasks and include eight supplementary Lesson 5/6 questions');
 const get=id=>records.find(r=>r.id===id);
 assert.equal(get('l6-essere-gaps-q4').lines[0].en,'Marco is tired today.');
 assert.equal(get('l6-essere-gaps-q4').lines[0].it,'Marco è stanco oggi.');

@@ -39,12 +39,14 @@ try:
         const matches=pool.filter(item=>item.sourceId===question.id);
         return {id:question.id,count:matches.length,origin:matches[0]?.origin,
           model:matches[0]?.answer,expected:question.model,
+          pronunciation:matches[0]?.supportLines?.[0]?.pron,expectedPronunciation:question.support.lines[0].pron,
           accepted:matches.length===1 && question.answers.every(answer=>ItalianDailyFocusContent.matchAnswer(matches[0],answer))};
       });
     }''')
     assert_true(len(supplementary)==14,'Focus is missing supplementary practice sources')
-    assert_true(all(row['count']==1 and row['origin']=='study-sheet' and row['model']==row['expected'] and row['accepted'] for row in supplementary),
-      'Focus must include each supplementary question once with its canonical answer: '+json.dumps(supplementary))
+    assert_true(all(row['count']==1 and row['origin']=='study-sheet' and row['model']==row['expected'] and row['accepted']
+      and row.get('pronunciation') and row['pronunciation']==row['expectedPronunciation'] for row in supplementary),
+      'Focus must include each supplementary question once with its canonical answer and pronunciation: '+json.dumps(supplementary))
 
     week=page.evaluate('ItalianDailyFocus.weekly().map(row=>row.day)')
     parsed=[datetime.strptime(day,'%Y-%m-%d') for day in week]

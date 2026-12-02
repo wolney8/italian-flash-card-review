@@ -1,6 +1,6 @@
-import {buildLibraryCatalogue} from './library-catalogue-model.js?v=20261202selfcontained1';
+import {buildLibraryCatalogue} from './library-catalogue-model.js?v=20261202selfcontained2';
 import {mountCatalogueFilters,catalogueFiltersFromUrl,withCatalogueFilters} from './catalogue-filters.js?v=20261202library1';
-import {renderTopicTags,renderSemesterLabel} from './study-topic-tags.js?v=20261202selfcontained1';
+import {renderTopicTags,renderSemesterLabel} from './study-topic-tags.js?v=20261202selfcontained2';
 
 /* Presentation only: canonical worksheets and saved rounds stay in the library. */
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));

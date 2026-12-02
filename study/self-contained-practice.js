@@ -7,6 +7,29 @@ const version='self-contained-study-20261202';
 const escape=value=>String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
 const clone=value=>JSON.parse(JSON.stringify(value));
 const bilingual=(en,it)=>'<span class="editorial-label"><span class="editorial-label-main" lang="en">'+escape(en)+'</span><span class="editorial-label-sub" lang="it">'+escape(it)+'</span></span>';
+const pronunciationNote='Approximate guide, not recorded audio. Capitals mark stress; hold doubled consonants slightly longer.';
+const pronunciationNoteIt='Guida approssimativa, non audio registrato. Le maiuscole indicano l’accento; prolunga leggermente le consonanti doppie.';
+// Retain the course’s checked reading guides for names, numbers and verb forms
+// (question-support-v1.js and daily-verb-cards/pronunciation.json). New combinations
+// keep every vowel; these are approximate reading aids, not IPA transcriptions.
+// Stress checks: treccani.it/vocabolario/autobus/ and the lucìa entry at
+// dizionario-italiano.it/dizionario-italiano.php?lemma=LUCIA100.
+const answerPronunciations=Object.freeze({
+  'Benissimo.':'beh-NEESS-see-moh',
+  'Sto così così.':'STOH koh-ZEE koh-ZEE',
+  'Marco sta bene.':'MAHR-koh STAH BEH-neh',
+  'Marco ha ventidue anni.':'MAHR-koh AH vehn-tee-DOO-eh AHN-nee',
+  'Lucia.':'loo-CHEE-ah',
+  'Anna ha diciotto anni.':'AHN-nah AH dee-CHOHT-toh AHN-nee',
+  'Ho ventidue anni.':'OH vehn-tee-DOO-eh AHN-nee',
+  'Luca e Sara hanno sedici anni.':'LOO-kah eh SAH-rah AHN-noh SEH-dee-chee AHN-nee',
+  'Giulia vive a Roma.':'JOO-lyah VEE-veh ah ROH-mah',
+  'Luca e Anna prendono l’autobus.':'LOO-kah eh AHN-nah PREN-doh-noh l-OW-toh-boos',
+  'Leggo il giornale.':'LEG-goh eel johr-NAH-leh',
+  'Tu prendi un tè.':'too PREN-dee oon TEH',
+  'Viviamo a Napoli.':'vee-VYAH-moh ah NAH-poh-lee',
+  'Voi vedete un film.':'VOY veh-DEH-teh oon FEELM'
+});
 const translations={
   'Conversation And Reading':'Conversazione E Lettura',
   'Use short profiles and conversations to build complete replies.':'Usa brevi profili e conversazioni per costruire risposte complete.',
@@ -16,7 +39,9 @@ const translations={
   'Question':'Domanda',
   'Meaning':'Significato',
   'Subject':'Soggetto',
-  'Conversation':'Conversazione'
+  'Conversation':'Conversazione',
+  'Pronunciation':'Pronuncia',
+  [pronunciationNote]:pronunciationNoteIt
 };
 const line=(label,text,lang='it')=>({label,text,lang});
 const meaning=text=>line('Meaning',text,'en');
@@ -28,6 +53,10 @@ function question({id,lesson,task,taskIt,stimulus,answer,answers=[],choices=[],h
   for(const [en,it] of [[task,taskIt],[hint,hintIt],[explanation,explanationIt],
     [answerMeaning+' '+explanation,meaningIt+' '+explanationIt]])translations[en]=it;
   const hintHTML=bilingual(hint,hintIt);
+  const pronunciation=answerPronunciations[answer];
+  const bus=answer.includes('l’autobus'), note=pronunciationNote+(bus?' OW rhymes with “now”.':''),
+    noteIt=pronunciationNoteIt+(bus?' OW ha il suono di “ow” nella parola inglese “now”.':'');
+  translations[note]=noteIt;
   return {
     id,type:choices.length?'choice':'text',kind:choices.length?'word':'sentence',
     task,taskIt,stimulus:clone(stimulus),
@@ -37,7 +66,9 @@ function question({id,lesson,task,taskIt,stimulus,answer,answers=[],choices=[],h
     hint:hintHTML,hintText:hint,hintIt,
     explanation:bilingual(explanation,explanationIt),explanationText:explanation,explanationIt,
     explanationAdditional:true,meaning:answerMeaning,meaningIt,
-    support:{hint:{en:hint,it:hintIt,html:hintHTML},lines:[{it:answer,en:answerMeaning}],source:'original practice'},
+    pronunciation,pronunciationNote:note,pronunciationNoteIt:noteIt,
+    support:{hint:{en:hint,it:hintIt,html:hintHTML},lines:[{it:answer,en:answerMeaning,pron:pronunciation}],
+      source:'original practice',pronunciationStatus:note},
     practiceLevel,conceptTags:[...conceptTags],skill:choices.length?'meaning':'phrase',
     adapted:true,courseLesson:'L'+lesson,
     source:{kind:'original-practice',file:'study/self-contained-practice.js',label:sourceLabel,lesson:'L'+lesson},
@@ -273,6 +304,8 @@ function exercises(){
     explanation:item.meaning+' '+item.explanationText,
     explanationIt:item.meaningIt+' '+item.explanationIt,
     meaning:item.meaning,meaningIt:item.meaningIt,
+    pronunciation:item.pronunciation,pronunciationNote:item.pronunciationNote,
+    pronunciationNoteIt:item.pronunciationNoteIt,supportLines:clone(item.support.lines),
     skill:item.skill,practiceLevel:item.practiceLevel,conceptTags:[...item.conceptTags],
     source:clone(item.source),sheetId,contentVersion:version
   })));

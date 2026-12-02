@@ -51,6 +51,7 @@ for(const question of additions){
  assert.ok(question.stimulus.some(cue=>cue.lang==='en')||question.meaning?.trim(),id+' needs an English meaning');
  assert.ok(question.support?.hint?.en?.trim()&&question.support?.hint?.it?.trim(),id+' needs a bilingual hint');
  assert.ok(question.support.lines?.some(line=>line.it?.trim()&&line.en?.trim()),id+' needs a translated model explanation');
+ assert.ok(question.support.lines.every(line=>line.pron?.trim()),id+' needs an answer pronunciation guide');
  assert.ok(question.explanation?.trim()&&question.source,id+' needs feedback and source attribution');
  for(const value of [question.task,question.taskIt,...question.stimulus.map(cue=>cue.text),question.support.hint.en,question.support.hint.it]){
   assert.doesNotMatch(text(value),/\b(?:workbook|textbook|page\s+\d+|p\.\s*\d+|see the (?:book|worksheet)|ascolta l.audio)\b/i,id+' must be answerable without another resource');
@@ -74,6 +75,8 @@ for(const question of additions){
  assert.deepEqual(projection.answers,question.answers,id+' Daily Practice accepted answers differ');
  assert.deepEqual(projection.stimulus,question.stimulus,id+' Daily Practice omitted supplied context');
  assert.equal(projection.hint,question.support.hint.en,id+' Daily Practice hint differs');
+ assert.equal(projection.pronunciation,question.support.lines[0].pron,id+' Daily Practice pronunciation differs');
+ assert.deepEqual(projection.supportLines,question.support.lines,id+' Daily Practice omitted translated pronunciation support');
  assert.equal(supplement.messages[question.task],question.taskIt,id+' task must be registered for ENG / ITA');
  assert.equal(supplement.messages[question.support.hint.en],question.support.hint.it,id+' hint must be registered for ENG / ITA');
 }
