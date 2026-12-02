@@ -940,7 +940,7 @@ def check_practice(page, base, width):
     answer = page.locator('#exercise input[name=answer]')
     answer.fill('tentativo salvato')
     original_input = answer.element_handle()
-    title = page.locator('#exercise .question-title').inner_text()
+    title = page.locator('#exercise .question-title').text_content()
     state = page.evaluate("localStorage.getItem('italianDailyPractice.v1')")
 
     open_reference(page, 'all')
