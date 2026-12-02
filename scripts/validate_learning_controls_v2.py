@@ -71,7 +71,8 @@ try:
    queue=page.evaluate('ItalianGuidedStudy.getState().reviewQueue');assert 0 not in queue and 2 not in queue and 1 in queue
    assert idx()==1 and q().locator('.model-answer').is_hidden()
    q().locator('input').fill('draft');before=idx();page.keyboard.press('Alt+ArrowRight');assert idx()==before
-   page.locator('[data-flow-quit]').click();page.wait_for_url('**/study-sheets.html?**');page.wait_for_selector('.library-view-tabs')
+   page.locator('[data-flow-quit]').click();page.wait_for_url('**/study-sheets.html?**');page.wait_for_selector('.library-catalogue-shell[data-library-catalogue-ready]')
+   assert page.locator('.library-catalogue-nav').first.is_visible()
    visit('class2-alphabet');assert idx()==1 and q().locator('input').input_value()=='draft'
    page.evaluate('ItalianStudyPersistence.captureAll();ItalianGuidedStudy.remember();ItalianLearningResume.save()')
    tab=ctx.new_page();tab.goto(base+'/study/study-sheets.html?sheet=class2-alphabet',wait_until='networkidle');tab.wait_for_selector('[data-flow-skip]');assert tab.locator('.quiz-question:not([hidden]) input').input_value()=='draft';tab.close()

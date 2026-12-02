@@ -240,7 +240,7 @@
     for(const option of document.querySelectorAll('select option'))if(!option.hasAttribute('value'))option.setAttribute('value',sourceText(option));
     for(const el of document.querySelectorAll(COPY+',p,li,figcaption,caption,th,td,[data-ui-block]'))translateBlock(el);
     // Navigation, breadcrumbs and explanatory copy follow the same selected locale.
-    const roots=[document.getElementById('guidedExperience'),document.getElementById('studyGuideHeader'),document.querySelector('.study-detail-tools'),document.querySelector('body>main'),document.getElementById('editorialCommentModal'),document.getElementById('studyReviewModal'),document.getElementById('courseBoot'),document.querySelector('.site-footer'),document.querySelector('.site-intro'),document.getElementById('reviewModal')].filter(Boolean);
+    const roots=[document.getElementById('guidedExperience'),document.getElementById('studyGuideHeader'),document.getElementById('studyGuideCrumbs'),document.querySelector('.study-detail-tools'),document.querySelector('body>main'),document.getElementById('editorialCommentModal'),document.getElementById('studyReviewModal'),document.getElementById('courseBoot'),document.querySelector('.site-footer'),document.querySelector('.site-intro'),document.getElementById('reviewModal')].filter(Boolean);
     for(const area of roots){const walk=document.createTreeWalker(area,NodeFilter.SHOW_TEXT);let n;while((n=walk.nextNode()))translateNode(n);}
     for(const el of document.querySelectorAll('[title],[aria-label],[aria-valuetext],[placeholder],[alt],optgroup[label]')){
       if(el.closest('.choice,textarea,[contenteditable=true]'))continue;

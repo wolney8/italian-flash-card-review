@@ -91,6 +91,10 @@ def check_core(page, base):
     page.goto(base + LIBRARY)
     rows = page.locator('[data-library-topic^=l8-]')
     assert [r.get_attribute('data-library-topic') for r in rows.all()][:6] == list(CORE)
+    extras = page.locator('details.library-extras')
+    expect(extras).to_have_count(1)
+    assert extras.get_attribute('open') is None
+    extras.locator(':scope > summary').click()
     for r in rows.all()[6:]:
         expect(r).to_contain_text('Extra practice')
     source_counts = page.evaluate("""() => ItalianLesson8.sheets.flatMap(s => s.questions)
@@ -201,7 +205,12 @@ def check_cards(page, topic, deck, count):
 
 def open_topic(page, base, topic, slug):
     page.goto(base + LIBRARY)
-    page.locator(f'[data-library-topic=l8-{topic}]').click()
+    link = page.locator(f'[data-library-topic=l8-{topic}]')
+    if link.evaluate('el=>Boolean(el.closest("details.library-extras"))'):
+        extras = page.locator('details.library-extras').filter(has=link)
+        assert extras.get_attribute('open') is None
+        extras.locator(':scope > summary').click()
+    link.click()
     expect(page.locator('.study-pack-sheet[data-guided-pilot=ready]')).to_have_attribute('id', slug)
 
 

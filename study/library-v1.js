@@ -76,6 +76,7 @@ function catalogueURL(browse){
  const target=new URL('study-sheets.html',page);
  target.searchParams.set('mode',page.searchParams.get('mode')==='review'?'review':'learn');
  target.searchParams.set('browse',browse);
+ for(const key of ['search','semester','courseLesson','tag'])if(page.searchParams.has(key))target.searchParams.set(key,page.searchParams.get(key));
  return target;
 }
 function href(setId,lesson,topic,browse='lesson',stage){
@@ -300,6 +301,7 @@ root.addEventListener('italian-study-mode-updated',()=>{
  }
 });
 function register(){const host=document.getElementById('studySheets');if(!host)return;new MutationObserver(()=>{const a=host.querySelector('.study-pack-sheet[data-guided-pilot=ready]');if(a)mountDetail(a);}).observe(host,{childList:true,subtree:true,attributes:true,attributeFilter:['data-guided-pilot']});}
-root.ItalianStudyLibrary={enhance,render,context,detailNav,mountDetail,href,questionKeys,stats,sets:()=>sets,map:M,pair,clean,get,put};
+root.ItalianStudyLibrary={enhance,render,context,detailNav,mountDetail,href,questionKeys,stats,sets:()=>sets,map:M,pair,clean,get,put,
+ catalogue:{topicSets,chooseSet,progress,libraryURL,homeworkMarkup,extraMarkup}};
 register();
 })(window);

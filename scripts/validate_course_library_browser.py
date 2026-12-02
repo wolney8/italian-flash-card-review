@@ -54,11 +54,44 @@ try:
     assert page.evaluate('document.documentElement.scrollWidth<=innerWidth+2'),(page.url,width,'horizontal overflow')
     assert page.locator('.course-site-language').inner_text().replace(' ','').replace('\n','')=='ITA/ENG'
     assert not errors,errors
+   def check_card_alignment():
+    if width<1000:return
+    rows=page.locator('.library-catalogue-grid').evaluate_all('''grids=>grids.map(grid=>{
+     const cards=[...grid.querySelectorAll(':scope > .library-catalogue-card')].filter(card=>card.getClientRects().length).slice(0,2);
+     return cards.map(card=>Object.fromEntries(['heading','tags','meta','actions'].map(part=>{
+      const node=card.querySelector(':scope > .library-card-'+part);
+      return [part,node?.getBoundingClientRect().top];
+     })));
+    }).filter(cards=>cards.length===2)''')
+    assert rows,'Desktop catalogue should have a pair of cards to compare'
+    for pair in rows:
+     for part in ['heading','tags','meta','actions']:
+      assert all(card[part] is not None for card in pair),(part,pair)
+      assert abs(pair[0][part]-pair[1][part])<=2,(part,pair,'card rows must align')
    visit('/study/study-sheets.html?mode=learn')
    assert page.locator('[data-library-lesson]').count()==9
    assert page.locator('[data-library-lesson]').evaluate_all("els=>els.map(el=>el.dataset.libraryLesson)")==['L1','L2','L3','L4','L5','L6','L7','L8','L9']
    assert page.locator('#studyPathPicker').count()==0
    assert len(page.evaluate('window.__oldFrame'))==0,'Legacy study chrome painted during load'
+   check_card_alignment()
+   if width==1280 and theme=='light':
+    query=page.locator('#libraryCatalogueFilters [data-catalogue-filter=query]')
+    def visible_lessons():
+     return page.locator('#libraryCatalogueResults [data-library-lesson]:visible').evaluate_all('els=>els.map(el=>el.dataset.libraryLesson)')
+    query.fill('partitive')
+    page.wait_for_function('[...document.querySelectorAll("#libraryCatalogueResults [data-library-lesson]")].filter(el=>el.getClientRects().length).length<9')
+    matches=visible_lessons()
+    assert 0<len(matches)<9,matches
+    query.fill('partitivi')
+    assert visible_lessons()==matches,'English and Italian topic searches should find the same lessons'
+    language('it')
+    assert query.input_value()=='partitivi' and visible_lessons()==matches,'Language switching must retain the search and results'
+    language('en')
+    page.locator('#libraryCatalogueFilters .catalogue-filter-summary [data-clear-catalogue]').click()
+    assert query.input_value()=='' and len(visible_lessons())==9,'Clear Filters must restore all lessons'
+    page.set_viewport_size({'width':320,'height':844})
+    check_layout()
+    page.set_viewport_size({'width':width,'height':height})
    for i in range(1,10):
     visit('/study/study-sheets.html?mode=learn&lesson=L'+str(i))
     assert page.locator('.library-lesson-detail [data-library-topic]').count()>2
@@ -75,6 +108,9 @@ try:
     homework=page.locator('section.library-homework')
     assert homework.count()==int(has_homework)
     if has_homework:
+     disclosure=page.locator('details.library-homework-disclosure')
+     assert disclosure.count()==1 and disclosure.get_attribute('open') is None,'Homework must start collapsed'
+     disclosure.locator(':scope > summary').click()
      assert homework.is_visible()
      evidence=page.evaluate('(id)=>ItalianHomeworkEvidence[id]','L'+str(i))
      expected_items=[('book',item) for item in evidence['book']]+[('handout',item) for item in evidence['handouts']]
@@ -95,12 +131,37 @@ try:
       first_tick.check()
       visit('/study/study-sheets.html?mode=learn&lesson=L1')
       assert first_tick.is_checked(),'Homework tick must survive a reload'
+      assert disclosure.get_attribute('open') is None,'Homework must reset to collapsed on reload'
+      disclosure.locator(':scope > summary').click()
       first_tick.uncheck()
     check_layout()
    page.screenshot(path=str(OUT/f'lessons-{width}-{theme}.png'),full_page=True,animations='disabled')
    visit('/study/study-sheets.html?browse=topic')
    assert page.locator('.library-topic-section').count()==6
    check_layout()
+   check_card_alignment()
+   if width==1280 and theme=='light':
+    query=page.locator('#libraryCatalogueFilters [data-catalogue-filter=query]')
+    tag=page.locator('#libraryCatalogueFilters [data-catalogue-filter=tag]')
+    all_topics=page.locator('#libraryCatalogueResults [data-library-topic]:visible').count()
+    assert all_topics==50
+    tag.select_option('partitive')
+    selected=page.locator('#libraryCatalogueResults [data-library-topic]:visible')
+    selected_ids=selected.evaluate_all('els=>els.map(el=>el.dataset.libraryTopic)')
+    assert 0<len(selected_ids)<all_topics
+    assert selected.evaluate_all('els=>els.every(el=>el.closest(".library-catalogue-card").querySelector(".study-tag-partitive"))'),'Tag filter must show matching topic pills'
+    query.fill('partitivi')
+    assert selected.evaluate_all('els=>els.map(el=>el.dataset.libraryTopic)')==selected_ids
+    language('it')
+    assert query.input_value()=='partitivi' and tag.input_value()=='partitive'
+    assert selected.evaluate_all('els=>els.map(el=>el.dataset.libraryTopic)')==selected_ids
+    language('en')
+    page.locator('#libraryCatalogueFilters .catalogue-filter-summary [data-clear-catalogue]').click()
+    assert query.input_value()=='' and tag.input_value()==''
+    assert page.locator('#libraryCatalogueResults [data-library-topic]:visible').count()==all_topics
+    page.set_viewport_size({'width':320,'height':844})
+    check_layout()
+    page.set_viewport_size({'width':width,'height':height})
    dataset=page.evaluate('ItalianStudyData');assert len(dataset)==len({s['slug'] for s in dataset})
    assert sum(not s['slug'].startswith(('l7-','l8-','l9-')) and s['slug']!='l6-recap-useful-requests' for s in dataset)==58
    assert len(dataset)==86 and sum(len(s['questions']) for s in dataset)==917

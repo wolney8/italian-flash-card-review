@@ -22,6 +22,7 @@ jobs:
       - run: python -m pip install playwright==1.57.0
       - name: Verify content, source boundaries and stable question identities
         run: |
+          node scripts/test-library-catalogue-model.mjs
           node scripts/validate_course_library.cjs
           node scripts/validate_repeatable_practice.cjs
           node scripts/validate_lesson6.cjs

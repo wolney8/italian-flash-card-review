@@ -10,6 +10,8 @@ const copy = {
   placeholder:['e.g. articles, plural, L4','es. articoli, plurale, L4'],
   clear:['Clear Filters','Cancella I Filtri'], noTopics:['No Matching Topics','Nessun Argomento Corrispondente'],
   noReferences:['No Matching Reference Sheets','Nessuna Scheda Corrispondente'],
+  noLessons:['No Matching Lessons','Nessuna Lezione Corrispondente'],
+  noSheets:['No Matching Worksheets','Nessuna Scheda Corrispondente'],
   tryAgain:['Try another search or clear the filters.','Prova un’altra ricerca o cancella i filtri.']
 };
 
@@ -29,7 +31,7 @@ export function withCatalogueFilters(href, filters) {
 }
 
 /** Shared, stable controls for topic and reference catalogues. */
-export function mountCatalogueFilters(host, {kind='topics',items=[],filters={},onChange,signal}={}) {
+export function mountCatalogueFilters(host, {kind='topics',items=[],filters={},onChange,signal,showCourses=true}={}) {
   let records=items, selection=normaliseFilters(filters);
   const language=()=>window.ItalianUI?.language==='it'?'it':'en';
   const t=key=>copy[key][language()==='it'?1:0];
@@ -38,14 +40,14 @@ export function mountCatalogueFilters(host, {kind='topics',items=[],filters={},o
   host.classList.add('catalogue-filters');
   host.setAttribute('data-ui-managed-locale','');
   host.innerHTML='<div class="catalogue-filter-controls">'+
-    '<div class="catalogue-course-controls">'+
+    '<div class="catalogue-course-controls"'+(showCourses?'':' hidden')+'>'+
       '<label for="'+prefix+'-semester"><span data-filter-copy="semester"></span><select id="'+prefix+'-semester" data-catalogue-filter="semester"></select></label>'+
       '<label for="'+prefix+'-lesson"><span data-filter-copy="lesson"></span><select id="'+prefix+'-lesson" data-catalogue-filter="lesson"></select></label>'+
     '</div><div class="catalogue-search-controls">'+
       '<label for="'+prefix+'-query"><span data-filter-copy="search"></span><span class="catalogue-search-input"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg><input id="'+prefix+'-query" type="search" data-catalogue-filter="query" autocomplete="off" spellcheck="false"></span></label>'+
       '<label for="'+prefix+'-tag"><span data-filter-copy="tag"></span><select id="'+prefix+'-tag" data-catalogue-filter="tag"></select></label>'+
     '</div></div><div class="catalogue-filter-summary"><p data-filter-count role="status" aria-live="polite" aria-atomic="true"></p><button type="button" data-clear-catalogue data-filter-copy="clear" hidden></button></div>'+
-    '<div class="catalogue-empty" data-filter-empty hidden><h3 data-filter-copy="'+(kind==='references'?'noReferences':'noTopics')+'"></h3><p data-filter-copy="tryAgain"></p><button type="button" data-clear-catalogue data-filter-copy="clear"></button></div>';
+    '<div class="catalogue-empty" data-filter-empty hidden><h3 data-filter-copy="'+({references:'noReferences',lessons:'noLessons',sheets:'noSheets'}[kind]||'noTopics')+'"></h3><p data-filter-copy="tryAgain"></p><button type="button" data-clear-catalogue data-filter-copy="clear"></button></div>';
 
   const field=name=>host.querySelector('[data-catalogue-filter="'+name+'"]');
   function setOptions(name, options, allLabel, fallback) {
@@ -72,7 +74,8 @@ export function mountCatalogueFilters(host, {kind='topics',items=[],filters={},o
     const tags=[...options.tags].sort((a,b)=>a[language()].localeCompare(b[language()],language()));
     setOptions('tag',tags.map(tag=>[tag.id,tag[language()]]),t('allTags'),tag=>tag);
     const matches=filterItems(records,selection,{translate});
-    const unit=kind==='references'?(language()==='it'?'Schede Di Riferimento':'Reference Sheets'):(language()==='it'?'Argomenti':'Topics');
+    const units={references:['Reference Sheets','Schede Di Riferimento'],lessons:['Lessons','Lezioni'],sheets:['Worksheets','Schede Di Studio'],topics:['Topics','Argomenti']};
+    const unit=(units[kind]||units.topics)[language()==='it'?1:0];
     host.querySelector('[data-filter-count]').textContent=matches.length+' '+(language()==='it'?'di':'of')+' '+records.length+' '+unit;
     host.querySelector('.catalogue-filter-summary [data-clear-catalogue]').hidden=!Object.values(selection).some(Boolean);
     host.querySelector('[data-filter-empty]').hidden=matches.length>0;
