@@ -782,6 +782,7 @@ Object.assign(messages,Object.fromEntries(`
 Rules, Tables And Worked Examples|||Regole, tabelle ed esempi svolti
 Questions, Matching And Flashcards|||Domande, abbinamenti e carte
 Written Practice|||Esercizi scritti
+Daily Verb Flashcards|||Carte quotidiane dei verbi
 Type Or Choose An Answer|||Scrivi o scegli una risposta
 Match, Sort And Build|||Abbina, raggruppa e costruisci
 Recall, Reveal And Rate|||Ricorda, mostra e valuta

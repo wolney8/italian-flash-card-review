@@ -38,7 +38,8 @@ try:
    expect(page.locator('.today-navigation a')).to_have_count(3)
    expect(page.locator('.practice-sidebar')).to_be_hidden()
    assert page.locator('.study-tag-key').get_attribute('open') is None
-   expect(page.locator('[data-practice-topic="daily:articles"] .study-tag-course')).to_have_text(['S1','L2','L4–6'])
+   expect(page.locator('[data-practice-topic="daily:articles"] .study-semester-label .editorial-label-main')).to_have_text('Semester 1')
+   expect(page.locator('[data-practice-topic="daily:articles"] .study-tag-course')).to_have_text(['L2','L4–6'])
    assert page.locator('.practice-shortcuts').get_attribute('open') is None
    page.locator('[data-practice-topic="daily:verbs"] [data-topic-start]').click()
    page.locator('#exercise .panel').wait_for(timeout=60000)

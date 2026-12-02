@@ -14,7 +14,7 @@ import {bindInBuilder} from './grammar-in-builder.js?v=20261129stable1';
 import {bindFromBuilder} from './grammar-from-builder.js?v=20261129from1';
 import {bindPhrasesReference} from './grammar-phrases-reference.js?v=20261129phonetics1';
 import {bindSpellingReference} from './grammar-spelling-reference.js?v=20261129phonetics1';
-import {renderTopicTags,verbTagOptions} from './study-topic-tags.js?v=20261202navigation';
+import {renderTopicTags,renderSemesterLabel,verbTagOptions} from './study-topic-tags.js?v=20261202cards2';
 import './practice-content-locale.js?v=20261202navigation';
 
 export function mountPractice(main, signal) {
@@ -285,9 +285,9 @@ export function mountPractice(main, signal) {
     const holder = byId('practice-topic-catalogue');
     if (!holder.children.length) {
       holder.innerHTML = catalogue.map(group => '<section class="practice-topics-group" aria-labelledby="practice-group-'+group.id+'">'+
-        '<h3 id="practice-group-'+group.id+'">'+esc(group.title)+'</h3><p>'+esc(group.description)+'</p><div class="practice-topics-grid">'+group.topics.map(topic =>
-          '<article class="practice-topic-card" data-practice-topic="'+topic.id+'"><h4 class="practice-topic-title">'+esc(topic.title)+'</h4>'+
-          '<p class="practice-topic-description">'+esc(topic.description)+'</p>'+renderTopicTags(topic.id)+'<div data-topic-progress></div>'+
+        '<h3 id="practice-group-'+group.id+'">'+esc(group.title)+'</h3><div class="practice-topics-grid">'+group.topics.map(topic =>
+          '<article class="practice-topic-card" data-practice-topic="'+topic.id+'"><header class="practice-topic-heading"><div class="practice-topic-title-row"><h4 class="practice-topic-title">'+esc(topic.title)+'</h4>'+renderSemesterLabel(topic.id)+'</div>'+
+          renderTopicTags(topic.id,{showSemester:false})+'</header><div data-topic-progress></div>'+
           (topic.selfAssessed ? '<p class="practice-topic-unit">Self-rated recall. Revealing a card alone does not count as correct.</p>' : '')+
           '<div class="practice-topic-actions"><a class="button primary" data-topic-start'+(topic.dailyId?' data-daily-practice':'')+' href="'+esc(topic.href)+'">Start</a>'+
           '<a class="button secondary" data-topic-retry'+(topic.dailyId?' data-daily-practice':'')+' href="'+esc(topic.retryHref)+'" hidden>Redo wrong answers</a></div></article>'
