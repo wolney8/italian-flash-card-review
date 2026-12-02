@@ -1,8 +1,8 @@
-import './daily-verbs.js?v=20261125language';
-import './daily-patterns.js';
-import './daily-phrases.js';
-import {referencePracticeTopics, referencePracticeExercises} from './reference-practice-questions.js?v=20261201topics1';
-import {getVisualItems} from './visual-exercise-bank.js?v=20261201topics1';
+import './daily-verbs.js?v=20261202practicequality1';
+import './daily-patterns.js?v=20261202practicequality1';
+import './daily-phrases.js?v=20261202practicequality1';
+import {referencePracticeTopics, referencePracticeExercises} from './reference-practice-questions.js?v=20261202practicequality1';
+import {getVisualItems} from './visual-exercise-bank.js?v=20261202practicequality1';
 
 export const practiceTopicsHref = '/?page=today&tab=practice';
 export function dailyTopicHref(topic, options = {}) {

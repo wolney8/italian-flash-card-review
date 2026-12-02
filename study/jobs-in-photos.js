@@ -1,5 +1,5 @@
-import './visual-ui-locale.js?v=20261202nav1';
-import './practice-content-locale.js?v=20261202nav1';
+import './visual-ui-locale.js?v=20261202practicequality1';
+import './practice-content-locale.js?v=20261202practicequality1';
 import './practice-progress.js?v=20261201topics1';
 import './practice-progress-view.js?v=20261201topics1';
 import {catalogueFiltersFromUrl,withCatalogueFilters} from './catalogue-filters.js?v=20261202filters1';

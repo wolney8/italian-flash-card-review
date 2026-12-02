@@ -112,9 +112,9 @@ async function ensure(check,path,classic=false) {
 }
 async function dependencies() {
   await Promise.all([
-    ensure(()=>root.ItalianDailyVerbs,'daily-verbs.js?v=20261125language'),
-    ensure(()=>root.ItalianDailyPatterns,'daily-patterns.js'),
-    ensure(()=>root.ItalianDailyPhrases,'daily-phrases.js'),
+    ensure(()=>root.ItalianDailyVerbs,'daily-verbs.js?v=20261202practicequality1'),
+    ensure(()=>root.ItalianDailyPatterns,'daily-patterns.js?v=20261202practicequality1'),
+    ensure(()=>root.ItalianDailyPhrases,'daily-phrases.js?v=20261202practicequality1'),
     ensure(()=>root.ItalianLibraryContent,'library-content-v1.js?v=20261111library'),
     ensure(()=>root.ItalianPracticeBank,'practice-bank-v1.js?v=20261111library'),
     ensure(()=>root.ItalianPracticeOptions,'practice-options-v1.js?v=20261111r1'),
@@ -127,7 +127,7 @@ async function dependencies() {
   await ensure(()=>root.ItalianLesson8.sheets,'../lesson8-practice/study.js?v=20261121');
 }
 async function baseSheets() {
-  const response = await fetch(new URL('study-sheets-v5.js?v=20261111s1',base));
+  const response = await fetch(new URL('study-sheets-v5.js?v=20261202practicequality1',base));
   if (!response.ok) throw new Error('Could not load the approved study-sheet catalogue.');
   const packed = (await response.text()).match(/const B="([^"]+)"/);
   if (!packed) throw new Error('The study-sheet catalogue format has changed.');
@@ -172,7 +172,7 @@ function dailyQuestion(q,topicId,verb) {
     task:q.task,stimulus:clone(q.stimulus || []),answer:q.answer,answers:[...new Set(answers)],
     answerLang:q.answerLang || 'it',choices:q.choices?.slice() || [],hint:q.hint || '',explanation:q.explanation || '',
     source:clone(source),sourceLabel:sourceText(source),origin:'daily-practice',skill:q.skill || '',
-    verbName:verb?.name || '',difficulty:q.choices?.length?'gentle':q.skill==='phrase'?'challenge':'standard',timeSeconds:25,
+    verbName:verb?.name || '',practiceLevel:q.practiceLevel || '',difficulty:q.choices?.length?'gentle':q.skill==='phrase'?'challenge':'standard',timeSeconds:25,
     originalUrl:'?page=daily-practice',contentVersion:'daily-focus-adapter-1'
   };
 }

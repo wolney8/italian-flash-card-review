@@ -3,6 +3,53 @@
 (function (root) {
   'use strict';
   const pairs = `
+This pattern changes the stem for some persons. Recall the stem pattern and person ending together.|||Questo schema modifica la radice per alcune persone. Ricorda insieme la forma della radice e la desinenza personale.
+Start from the infinitive and recall the person ending. Check the spelling where the stem and ending meet.|||Parti dall’infinito e ricorda la desinenza personale. Controlla l’ortografia dove si incontrano radice e desinenza.
+Age is expressed as a quantity of time. Recall the plural noun that follows the number.|||L’età si esprime come una quantità di tempo. Ricorda il nome plurale che segue il numero.
+The missing word asks about a place, not a person or a time.|||La parola mancante chiede un luogo, non una persona o un momento.
+This sentence says several things are present. Match the verb to that plural meaning.|||La frase indica la presenza di più cose. Scegli la forma verbale adatta al plurale.
+Italian asks how many units of age someone has. The missing noun is plural.|||In italiano si chiede quante unità di età ha una persona. Il nome mancante è plurale.
+Italian uses avere followed by a noun for this physical feeling. Recall the feeling word, not an adjective.|||In italiano questa sensazione fisica si esprime con avere seguito da un nome. Ricorda il nome della sensazione, non un aggettivo.
+The cue describes how a person feels. After avere, recall the noun for the feeling; do not use a weather expression.|||La frase descrive una sensazione personale. Dopo avere, ricorda il nome della sensazione; non usare un’espressione sul tempo atmosferico.
+The article already marks masculine plural. Recall the noun for work a teacher assigns outside class.|||L’articolo indica già il maschile plurale. Ricorda il nome del lavoro assegnato dall’insegnante da svolgere fuori dalla lezione.
+Weather statements use third-person singular. Recall the present form of the verb given in the task.|||Le espressioni sul tempo atmosferico usano la terza persona singolare. Ricorda il presente del verbo indicato nella domanda.
+Recall the two-word place phrase for staying at home. The verb is already supplied.|||Ricorda l’espressione di luogo di due parole per restare nella propria abitazione. Il verbo è già presente.
+Recall the position phrase. It uses a preposition followed by a plural body-part noun.|||Ricorda l’espressione di posizione. È formata da una preposizione seguita dal nome plurale di una parte del corpo.
+The origin construction depends on the verb. Choose the preposition used for movement from a source.|||La costruzione della provenienza dipende dal verbo. Scegli la preposizione che indica il movimento da un punto di origine.
+This is a reflexive verb. Match both the short pronoun and the verb to one friend.|||È un verbo riflessivo. Adatta sia il pronome breve sia il verbo alla persona a cui ti rivolgi in modo informale.
+The speaker introduces themself. Both parts of this reflexive expression must match the first person.|||Chi parla presenta sé stesso. Entrambe le parti dell’espressione riflessiva devono concordare con la prima persona.
+Build a place phrase: preposition, indefinite article, then the workplace noun. Check the noun’s gender and first sound.|||Costruisci un’espressione di luogo: preposizione, articolo indeterminativo e nome del luogo di lavoro. Controlla il genere e il suono iniziale del nome.
+The missing word introduces a professional role. Distinguish the job from the place where someone works.|||La parola mancante introduce un ruolo professionale. Distingui il lavoro svolto dal luogo in cui si lavora.
+The article already tells you the missing place is feminine singular. Recall where a teacher normally teaches.|||L’articolo indica già che il luogo mancante è femminile singolare. Ricorda il luogo in cui normalmente insegna un docente.
+Find the first-person singular form. Remove the infinitive ending and add the ending for the speaker.|||Individua la prima persona singolare. Togli la desinenza dell’infinito e aggiungi quella adatta a chi parla.
+You need a word describing the manner of speaking. Recall the adverb for the speed shown in the English meaning.|||Serve una parola che descriva il modo di parlare. Ricorda l’avverbio corrispondente alla velocità indicata nel significato inglese.
+Use the form for one friend. Check the join between the stem and ending so you do not double a shared vowel.|||Usa la forma per una persona nel registro informale. Controlla l’incontro fra radice e desinenza per non raddoppiare una vocale condivisa.
+The missing phrase names the people joining the meal. Use a preposition followed by the pronoun that includes the speaker.|||L’espressione mancante indica le persone che partecipano al pasto. Usa una preposizione seguita dal pronome che comprende chi parla.
+The subject includes the speaker and other people. Recall its present ending, then check the vowel where stem and ending meet.|||Il soggetto comprende chi parla e altre persone. Ricorda la sua desinenza del presente, poi controlla la vocale dove si incontrano radice e desinenza.
+The missing preposition introduces the purpose of studying. It does not name a place or a companion.|||La preposizione mancante introduce lo scopo dello studio. Non indica un luogo o una persona con cui si studia.
+This asks about spelling. Recall the verb for writing and use its third-person singular form after si.|||La domanda riguarda l’ortografia. Ricorda il verbo che indica l’azione di scrivere e usa la terza persona singolare dopo si.
+This asks for a translation. Recall the verb for saying and use its third-person singular form after si.|||La domanda chiede una traduzione. Ricorda il verbo che indica l’azione di dire e usa la terza persona singolare dopo si.
+The word you are asking about is a singular subject. Choose the present form that agrees with it.|||La parola di cui chiedi il significato è un soggetto singolare. Scegli il presente che concorda con essa.
+Address one person politely. Recall the third-person singular form of the modal verb and check its accent.|||Ti rivolgi a una persona con cortesia. Ricorda la terza persona singolare del verbo modale e controlla l’accento.
+Think of the Italian construction as “it saddens me”. The short pronoun is already given; recall the third-person verb.|||Pensa alla costruzione italiana come “questo mi rattrista”. Il pronome breve è già presente; ricorda il verbo alla terza persona.
+Use the first-person singular of this regular verb. Keep the stem and recall the ending for the speaker.|||Usa la prima persona singolare di questo verbo regolare. Mantieni la radice e ricorda la desinenza adatta a chi parla.
+The article shows that the drink is masculine singular. Recall its Italian name and check the final accent.|||L’articolo indica che la bevanda è maschile singolare. Ricorda il nome italiano e controlla l’accento finale.
+This is a café order. Recall the masculine singular food noun indicated by the English meaning.|||È un’ordinazione al bar. Ricorda il nome maschile singolare del cibo indicato nel significato inglese.
+The stem shown already includes any spelling change. Supply the ending for the person in the cue.|||La radice mostrata contiene già le eventuali modifiche ortografiche. Aggiungi la desinenza della persona indicata.
+Check where the stem and ending meet; do not write the same vowel twice.|||Controlla il punto in cui si incontrano radice e desinenza; non scrivere due volte la stessa vocale.
+Keep the hard sound when the ending changes the following vowel.|||Mantieni il suono duro quando la desinenza cambia la vocale che segue.
+The reflexive pronoun is already in the cue. Recall the ending for that person.|||Il pronome riflessivo è già nella frase. Ricorda la desinenza adatta a quella persona.
+Start from the infinitive, remove its family ending, then add the ending for this person.|||Parti dall’infinito, togli la desinenza della coniugazione e aggiungi quella adatta a questa persona.
+Recall the whole form for this person; regular endings alone will not produce this irregular verb.|||Ricorda la forma completa per questa persona; le sole desinenze regolari non bastano per questo verbo irregolare.
+Match the short reflexive pronoun as well as the verb.|||Adatta sia il pronome riflessivo breve sia il verbo.
+Recall which person uses this verb form. If the same form appears twice in the table, include both subjects.|||Ricorda quale persona usa questa forma verbale. Se la stessa forma compare due volte nella tabella, includi entrambi i soggetti.
+Read the words after the verb: possession wording can describe age or a physical feeling. Match the whole phrase.|||Leggi le parole dopo il verbo: una costruzione di possesso può esprimere l’età o una sensazione fisica. Abbina il significato dell’intera espressione.
+Use the rest of the phrase to decide whether fare describes making, an activity, the weather, a job or a measurement.|||Usa il resto dell’espressione per capire se fare indica una creazione, un’attività, il tempo atmosferico, un lavoro o una misura.
+Check whether the phrase describes a state, a position or staying somewhere. Notice whether it asks a question.|||Controlla se l’espressione descrive uno stato, una posizione o il restare in un luogo. Nota se è una domanda.
+Identify who is speaking or being addressed. Then compare the action, place and question wording in each choice.|||Individua chi parla o a chi ci si rivolge. Poi confronta l’azione, il luogo e le parole della domanda in ogni opzione.
+Keep the noun’s gender. Recall its plural spelling, choose the matching plural definite article, then form the partitive.|||Mantieni il genere del nome. Ricorda come si scrive al plurale, scegli l’articolo determinativo plurale corrispondente e forma il partitivo.
+Use a linking word to add a second action by the same speaker. It joins two clauses.|||Usa una parola di collegamento per aggiungere una seconda azione della stessa persona. Unisce due proposizioni.
+Say the letter name first. Recall Laura’s code word beginning with that letter, then join the two parts with di.|||Pronuncia prima il nome della lettera. Ricorda la parola guida di Laura che inizia con quella lettera, poi unisci le due parti con di.
 Read this short reminder.|||Leggi questo breve promemoria.
 The subject chooses the ending. Start with the infinitive and remove -are.|||Il soggetto determina la desinenza. Parti dall’infinito e togli -are.
 Subject pronouns are often omitted: lavoro means io lavoro. Use the sentence context.|||I pronomi soggetto vengono spesso omessi: lavoro significa io lavoro. Usa il contesto della frase.
@@ -364,6 +411,8 @@ Before e or i, g sounds like j in jam.|||Davanti ad e o i, g ha il suono j, come
   function translate(value, locale = 'it', depth = 0) {
     const raw = normal(value);
     if(locale !== 'it' || !raw) return raw;
+    const safeHint = root.ItalianPracticeHints?.translate(raw, locale);
+    if(safeHint) return safeHint;
     const exact = authored(raw);
     if(exact) return exact;
     let m;
@@ -400,6 +449,8 @@ Before e or i, g sounds like j in jam.|||Davanti ad e o i, g ha il suono j, come
     if((m=raw.match(/^Choose the subject that fits this form of (.+)\. If several fit, choose the group\.$/)))return 'Scegli il soggetto adatto a questa forma di '+m[1]+'. Se sono possibili più soggetti, scegli il gruppo.';
     if((m=raw.match(/^Fill the gap with the present form of (.+)\.$/)))return 'Completa lo spazio con la forma del presente di '+m[1]+'.';
     if((m=raw.match(/^Use the present endings for (-[a-z]+) verbs\.$/i)))return 'Usa le desinenze del presente dei verbi in '+m[1]+'.';
+    if((m=raw.match(/^Find the person first, then recall the present ending for (-[a-z]+) verbs\. Keep the stem already shown\.$/i)))return 'Individua prima la persona, poi ricorda la desinenza del presente dei verbi in '+m[1]+'. Mantieni la radice già mostrata.';
+    if((m=raw.match(/^Choose the definite article from the noun’s gender, number and first sound\. Then join (.+) to that article\.$/)))return 'Scegli l’articolo determinativo in base al genere, al numero e al suono iniziale del nome. Poi unisci '+m[1]+' a quell’articolo.';
     if((m=raw.match(/^Fill the gap with the Italian form for “(.+)”\.$/)))return 'Completa lo spazio con la forma italiana corrispondente a “'+m[1]+'”.';
     if((m=raw.match(/^The noun is (masculine|feminine), (singular|plural), and starts with (.+)\.$/)))return 'Il nome è '+word[m[1]]+', '+word[m[2]]+' e inizia con '+startingSound(m[3])+'.';
     if((m=raw.match(/^The plural of (.+) is (.+)\. Choose the matching partitive article\.$/)))return 'Il plurale di '+m[1]+' è '+m[2]+'. Scegli l’articolo partitivo corrispondente.';

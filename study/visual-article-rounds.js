@@ -109,7 +109,7 @@ function pluralRecallRound(variant) {
   const round = {
     id:'singular-to-plural',title:'Recall the plural article',
     task:'Each tile names one thing. Place it under the article for “the” that its plural needs.',
-    hint:'Recall the noun’s gender, then its plural article. Both masculine vowels and special beginnings use gli; feminine plurals use le.',
+    hint:'Work out the gender, change the noun to plural in your head, then check its first sound before choosing the article.',
     boxes:groups.map(([article]) => article),boxLang:'it',many:true,
     tiles:groups.flatMap(([,keys],box) => keys.map(key => ({
       text:ARTICLE_NOUNS[key].singular,meaning:ARTICLE_NOUNS[key].singularMeaning,answerText:ARTICLE_NOUNS[key].plural,box
@@ -218,16 +218,16 @@ export function createArticleRounds(variant=0) {
       'Choose the gender first, then the first sound. Lo is masculine before special beginnings; feminine nouns use la before consonants, including s + consonant. L’ can be masculine or feminine.'),
     sortRound('indefinite','Choose the article for “a” or “an”',
       'Put each noun under the article that makes it mean “a” or “an”.',indefiniteSets[variant],
-      variant === 0 ? 'Aereo is masculine. Aula and onda are feminine. Only the feminine form loses a vowel and takes an apostrophe.' :
-        'Check gender and the first sound. Masculine un has no apostrophe; feminine un’ is the shortened form of una.',
+      variant === 0 ? 'Check gender before looking at the first sound. A vowel at the start does not always mean the article needs an apostrophe.' :
+        'Check gender before looking at the first sound. A vowel at the start does not always mean the article needs an apostrophe.',
       'singular','indefinite',variant,
       'Un is masculine and has no apostrophe, including before a vowel. Uno goes before masculine special beginnings. Feminine nouns use una before consonants, including s + consonant, and can use un’ before a vowel.'),
     sortRound('plural-the','Choose the plural article for “the”','Sort the plural nouns under i, gli or le.',pluralSets[variant],
-      'The plural of il is i. Lo becomes gli. For a noun starting with a vowel, check its gender.','plural','definite',variant,
+      'Start from the noun’s gender and singular article. Recall the corresponding plural article, checking vowels and special beginnings.','plural','definite',variant,
       'Masculine plurals use i before most consonants, and gli before vowels or special beginnings. Feminine plurals use le before every beginning. A feminine vowel does not change le to gli.'),
     sortRound('some-plural','Choose the plural article for “some”',
       'Use Laura’s group exercise. Put each plural noun under the article meaning “some”.',someSets[variant],
-      'Use dei or degli for masculine plurals. Delle goes with feminine plurals, including those starting with a vowel.','plural','partitive',variant,
+      'First decide which plural article would mean “the”. Then recall how it combines with the preposition used to express an unspecified quantity.','plural','partitive',variant,
       'For an unspecified number, i becomes dei, gli becomes degli, and le becomes delle. These partitive forms mean “some” here. They are useful when changing an a/an phrase to the plural.'),
     pluralRecallRound(variant),
     sortRound('some-food','Ask for some food','Put each food under the article that means an unspecified amount of it.',foodSets[variant % foodSets.length],

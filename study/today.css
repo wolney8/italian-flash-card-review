@@ -19,6 +19,8 @@
 .today-page .today-nav-group{padding:16px 11px 4px;margin:0;border-top:1px solid var(--line);color:var(--muted);font-size:.875rem;font-weight:650}
 .today-page #todayPanel{min-width:0;outline:none}
 .today-page #todayPanel>.course-practice{padding-top:0;max-width:none}
+.today-activity-page #todayPanel>.course-practice{padding-bottom:0}
+.today-activity-page #todayPanel>.course-practice>.intro h1{font-size:clamp(1.7rem,3.2vw,2.25rem);line-height:1.18}
 .today-page #todayPanel>.daily-page>.workspace{display:block;margin-top:0}
 .today-page #todayPanel>.daily-page>.workspace>.practice-sidebar{display:none}
 .today-page .practice-reference-heading{padding-top:0}

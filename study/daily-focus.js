@@ -1,8 +1,9 @@
-import './daily-focus-content.js?v=20261126words1';
+import './daily-focus-content.js?v=20261202practicequality1';
+import './practice-hints.js?v=20261202practicequality1';
 import './verb-reference-view.js?v=20261126references1';
 import './daily-focus-language.js?v=20261125focus1';
 import './daily-focus-ui-locale.js?v=20261202disclosures1';
-import './practice-content-locale.js?v=20261202navigation1';
+import './practice-content-locale.js?v=20261202practicequality1';
 import {renderQuestionTags} from './question-topic-tags.js?v=20261202filters1';
 
 export async function mountPractice(main, signal) {
@@ -176,7 +177,8 @@ export async function mountPractice(main, signal) {
     return '<section class="df-panel"><p class="df-kicker">Round '+round+' of '+Math.ceil(session.steps.length/session.roundSize)+' checkpoint</p><h2 tabindex="-1" id="focusTaskTitle">Round Break</h2><p>Take about a minute if you want. Breaks are included in the approximate time budget.</p><p class="df-muted">Your place is saved. Active practice time is paused here. Skipped steps remain unfinished.</p><div class="df-actions">'+button('continue-round','Start the next round','df-primary')+button('save','Save for later today')+'</div></section>';
   }
   function hint(item) {
-    return item.hint ? '<details class="df-support"><summary>Hint</summary><p>'+explain(item.hint)+'</p></details>' : '';
+    const guidance = window.ItalianPracticeHints.hintFor(item, pool.find(current => current.id === item.id));
+    return guidance ? '<details class="df-support"><summary>Hint</summary><p>'+explain(guidance)+'</p></details>' : '';
   }
   function ratingButtons(current = '', action = 'rate') {
     return '<div class="df-rating" role="group" aria-label="How did recall feel?">'+[['known','I knew it'],['unsure','Not sure'],['again','Needs more practice']].map(([value,label])=>button(action,label,'','data-rating="'+value+'" aria-pressed="'+(current===value)+'"')).join('')+'</div>';

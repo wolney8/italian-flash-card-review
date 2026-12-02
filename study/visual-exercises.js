@@ -1,9 +1,9 @@
-import './visual-ui-locale.js?v=20261202nav1';
-import './practice-content-locale.js?v=20261202nav1';
-import {createVisualActivities, visualItemId, getVisualItems, createVisualRetryQueue, visualAssessmentRecords, visualRoundSummary, visualRoundOutcomes} from './visual-exercise-bank.js?v=20261201topics1';
+import './visual-ui-locale.js?v=20261202practicequality1';
+import './practice-content-locale.js?v=20261202practicequality1';
+import {createVisualActivities, visualItemId, getVisualItems, createVisualRetryQueue, visualAssessmentRecords, visualRoundSummary, visualRoundOutcomes} from './visual-exercise-bank.js?v=20261202practicequality1';
 import './practice-progress.js?v=20261201topics1';
 import './practice-progress-view.js?v=20261201topics1';
-import {createArticleRounds, ARTICLE_VARIANT_COUNT} from './visual-article-rounds.js?v=20261130review1';
+import {createArticleRounds, ARTICLE_VARIANT_COUNT} from './visual-article-rounds.js?v=20261202practicequality1';
 import {createSkipDeadline, normaliseSkipDeadline, remainingSkipSeconds, canSkip} from './visual-skip-policy.js?v=20261130review1';
 import {renderRoundExamples, renderResultDetail} from './visual-result-review.js?v=20261202nav1';
 import {escapeHTML as esc} from './grammar-reference-format.js?v=20261129stable1';

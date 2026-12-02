@@ -1,14 +1,16 @@
-import './daily-verbs.js?v=20261125language';
+import './daily-verbs.js?v=20261202practicequality1';
+import './practice-hints.js?v=20261202practicequality1';
 import './verb-reference-view.js?v=20261126references1';
 import './verb-reference-v1.js?v=20261202disclosures1';
-import './daily-patterns.js';
-import './daily-phrases.js';
+import './daily-patterns.js?v=20261202practicequality1';
+import './daily-phrases.js?v=20261202practicequality1';
 import './typed-answer-policy.js?v=20261126words1';
 import {renderComparison} from './present-conjugation-comparison.js?v=20261126references1';
 import {referenceSheets, referenceFor, referenceHref, renderReference, renderQuickReference, chooseReferenceVerb} from './practice-reference-library.js?v=20261201topics1';
 import './practice-progress.js?v=20261201topics1';
 import './practice-progress-view.js?v=20261201topics1';
-import {dailyPracticeTopics, dailyPracticeExercises, dailyTopicHref, practiceTopicsHref, practiceCatalogue} from './practice-topic-catalogue.js?v=20261201topics1';
+import './practice-round-mix.js?v=20261202practicequality1';
+import {dailyPracticeTopics, dailyPracticeExercises, dailyTopicHref, practiceTopicsHref, practiceCatalogue} from './practice-topic-catalogue.js?v=20261202practicequality1';
 import {grammarHTML} from './grammar-reference-format.js?v=20261129stable1';
 import {bindInBuilder} from './grammar-in-builder.js?v=20261129stable1';
 import {bindFromBuilder} from './grammar-from-builder.js?v=20261129from1';
@@ -17,7 +19,7 @@ import {bindSpellingReference} from './grammar-spelling-reference.js?v=20261129p
 import {renderTopicTags,renderSemesterLabel,verbTagOptions} from './study-topic-tags.js?v=20261202filters1';
 import {renderQuestionTags} from './question-topic-tags.js?v=20261202filters1';
 import {mountCatalogueFilters,catalogueFiltersFromUrl,withCatalogueFilters} from './catalogue-filters.js?v=20261202filters1';
-import './practice-content-locale.js?v=20261202navigation';
+import './practice-content-locale.js?v=20261202practicequality1';
 
 export function mountPractice(main, signal) {
   const byId = id => main.querySelector('#'+id);
@@ -97,21 +99,8 @@ export function mountPractice(main, signal) {
     const count = Math.min(size, pool.length);
     const first = (dayNumber + round) * size;
     const candidates = Array.from({length:pool.length}, (_,i) => pool[(first+i) % pool.length]);
-    const current = ids || [];
-    if (!ids) {
-      // Practise the pattern across different words before repeating the same
-      // noun or verb with another task. A single-verb filter still fills a round.
-      const words = new Set();
-      for (const question of candidates) {
-        const word = question.practiceWord || question.verbName || question.word || question.id;
-        if (current.length === count) break;
-        if (!words.has(word)) {current.push(question.id);words.add(word);}
-      }
-      for (const question of candidates) {
-        if (current.length === count) break;
-        if (!current.includes(question.id)) current.push(question.id);
-      }
-    }
+    // Retry IDs remain exact; only a new ordinary round is mixed by demand.
+    const current = ids || window.ItalianPracticeRoundMix.selectRound(candidates,count).map(question => question.id);
     session = {round, ids:current, results:[], index:0, retry:retryMode,draft:''};
     state.sessions[idForSession()] = session;
     save();
@@ -223,7 +212,7 @@ export function mountPractice(main, signal) {
     const inputs = choices ? '<fieldset class="choice-list"><legend class="sr">Choose one answer</legend>'+q.choices.map(c => '<label data-ui-no-translate lang="'+answerLang+'"><input type="radio" required name="answer" value="'+esc(c)+'"'+(entryValue===c?' checked':'')+'>'+esc(c)+'</label>').join('')+'</fieldset>'
       : '<label class="entry">Your answer<input type="text" name="answer" lang="'+answerLang+'"'+(answerPolicy.guidance?' aria-describedby="practiceAnswerGuidance"':'')+' required autocomplete="off" autocapitalize="none" spellcheck="false" value="'+esc(entryValue)+'"></label>'+(answerPolicy.guidance?'<p id="practiceAnswerGuidance" class="typed-answer-guidance">'+explain(answerPolicy.guidance,q.verbName)+'</p>':'');
     box.innerHTML = '<article class="panel">'+renderRoundProgress()+'<div class="meter">Question '+(session.index+1)+' of '+session.ids.length+'</div>'+renderQuestionTags(q,{topicId:state.topic,verb})+'<h3 class="question-title" tabindex="-1">'+explain(answerPolicy.task,q.verbName)+'</h3><div class="stimulus">'+stim+(q.answerLang !== 'en' ? verbMeaning : '')+'</div>'+(audioWord ? '<button type="button" class="listen" data-action="listen" data-word="'+esc(audioWord)+'"'+(italianVoice()?'':' hidden')+'>Hear the Italian</button>' : '')+
-      '<form>'+inputs+(result ? '' : '<details><summary>Hint</summary><p>'+explain(q.hint,q.verbName)+'</p></details><div class="controls"><button class="primary" type="submit">Check answer</button><button type="button" class="secondary" data-action="reveal">Show answer</button></div>')+'</form>'+
+      '<form>'+inputs+(result ? '' : '<details><summary>Hint</summary><p>'+explain(window.ItalianPracticeHints.hintFor(q),q.verbName)+'</p></details><div class="controls"><button class="primary" type="submit">Check answer</button><button type="button" class="secondary" data-action="reveal">Show answer</button></div>')+'</form>'+
       (result ? '<div role="status" class="feedback '+(result.correct?'':'review')+'"><p><b>'+(result.correct?'Correct.':result.revealed?'Answer':'The answer is')+'</b> <span data-ui-no-translate class="'+(answerLang==='it'?'learning-it':'learning-gloss')+'" lang="'+answerLang+'">'+modelMarkup+'</span></p>'+explanation+verbMeaning+'</div><div class="controls"><button class="primary" data-action="next">'+(session.index+1===session.ids.length?'Finish round':'Next question')+'</button></div>' : '')+'</article>';
     if (result) box.querySelectorAll('input').forEach(el => {el.disabled=true;});
     if(focus)focusCurrent(box,oldTop,result?'[data-action="next"]':'h3');

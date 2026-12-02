@@ -56,10 +56,10 @@ Start with who is speaking. Io means “I”, tu means “you” and noi means �
 Lui or lei is one person. Voi addresses a group. Loro means “they”.|||Lui o lei indica una persona. Voi si rivolge a un gruppo. Loro indica le persone di cui si parla.
 Leggere belongs to the -ere family. Look for the endings for I, he or she, and you all.|||Leggere appartiene alla coniugazione in -ere. Cerca le desinenze per io, lui o lei, e voi.
 Dormire is an -ire verb. The three subjects mean you, we and they.|||Dormire è un verbo in -ire. I tre soggetti sono tu, noi e loro.
-Study the stem in each box. Tu and noi share the stem’s final i with the ending.|||Osserva la radice in ogni casella. In tu e noi, la i finale della radice e quella della desinenza si scrivono una volta sola.
+Compare the stem with the ending you recall. If the same vowel meets itself, check whether it should be written only once.|||Confronta la radice con la desinenza che ricordi. Se si incontrano due vocali uguali, controlla se vanno scritte una volta sola.
 The spelling before the gap already includes isc where it is needed. Add just the ending.|||La parte prima dello spazio contiene già isc dove serve. Aggiungi solo la desinenza.
 Io is the speaker, lui or lei is a single person, and loro means they.|||Io indica chi parla, lui o lei una persona e loro più persone di cui si parla.
-Use a single written i where the stem and ending meet. Voi addresses several people.|||Scrivi una sola i nel punto in cui radice e desinenza si uniscono. Voi si rivolge a più persone.
+Identify the person first. Then check the spelling where the stem and ending meet; do not automatically write a shared vowel twice.|||Individua prima la persona. Poi controlla la grafia nel punto in cui radice e desinenza si uniscono: non scrivere automaticamente due volte una vocale condivisa.
 Look for the endings for I, we and they in the -ere family.|||Cerca le desinenze per io, noi e loro nella coniugazione in -ere.
 You are looking for informal you, he or she, and plural you.|||Cerca le forme per tu informale, lui o lei e voi plurale.
 Noi includes the speaker. Voi is the group the speaker addresses.|||Noi include chi parla. Voi indica il gruppo a cui ci si rivolge.
@@ -80,7 +80,7 @@ Start with the person. The food is the direct object.|||Parti dalla persona. Il 
 Come introduces Marco’s role. Put it after the verb.|||Come introduce il ruolo di Marco. Mettilo dopo il verbo.
 Give the job with fare first. Join it to the workplace with e.|||Indica prima la professione con fare. Collegala al luogo di lavoro con e.
 Use the spelling question from the handout. Put the word before the language.|||Usa la domanda sullo spelling della scheda. Metti la parola prima della lingua.
-Start with non and keep ho capito together.|||Inizia con non e mantieni insieme ho capito.
+Find the negative word, then the helping verb and the main verb. Keep that sequence when describing something you did not understand.|||Individua la negazione, poi il verbo ausiliare e il verbo principale. Mantieni questo ordine per dire che non hai capito qualcosa.
 Chiamarsi needs a short pronoun before the verb.|||Chiamarsi richiede un pronome breve prima del verbo.
 Speak politely to one person. Use the short pronoun that goes with Lei.|||Rivolgiti a una persona usando il registro formale. Usa il pronome breve che accompagna Lei.
 Essere uses di for the city someone comes from.|||Essere usa di per indicare la città di provenienza.
@@ -102,37 +102,37 @@ Noi includes the speaker. The language is what we study.|||Noi include chi parla
 Use the io form of stare. This model places stasera at the end.|||Usa la forma di stare per io. Questo esempio mette stasera alla fine.
 One form works for both “I am” and “they are”. Lei addresses one person politely.|||Una forma vale sia per io sia per loro. Lei si rivolge a una persona nel registro formale.
 Keep the two words together. The first word changes with the person.|||Mantieni le due parole insieme. La prima cambia in base alla persona.
-The origin dialogues ask where one person comes from. Tu is informal and Lei is polite.|||I dialoghi sulla provenienza chiedono da dove viene una persona. Tu è informale; Lei è formale.
+The origin dialogues ask where one person comes from. Tu is informal and Lei is polite.|||Le frasi sulla provenienza distinguono una domanda informale da una domanda cortese. Individua la persona grammaticale prima della forma verbale.
 The h in these three forms is silent. It still matters in writing.|||La h in queste tre forme è muta. Va comunque scritta.
 Noi includes the speaker. Voi addresses a group. Loro means they.|||Noi include chi parla. Voi si rivolge a un gruppo. Loro indica le persone di cui si parla.
 Think about we have, you all have and they have. One form starts with a silent h.|||Pensa alle forme per noi, voi e loro. Una inizia con una h muta.
-In Che lavoro fai? the speaker is talking to one friend. Formal Lei takes the third-person form.|||In Che lavoro fai? si parla con un amico. Lei formale richiede la terza persona.
+Distinguish the speaker, one friend and a person addressed politely. This verb is irregular, so recall each whole form.|||Distingui chi parla, un amico e una persona a cui dai del Lei. Il verbo è irregolare: richiama alla memoria ogni forma completa.
 The first person plural means we. Use voi when speaking to several people.|||La prima persona plurale è noi. Usa voi quando parli a più persone.
-Compare how you ask a friend and how you ask someone politely about their wellbeing.|||Confronta il modo informale e quello formale di chiedere come sta una persona.
-State and stanno sound similar. Decide whether you are talking to the group or about them.|||State e stanno hanno suoni simili. Decidi se parli al gruppo o del gruppo.
-Think of the greeting Come va? and the example Vado a Roma from the avere homework.|||Pensa al saluto Come va? e all’esempio Vado a Roma dei compiti su avere.
+Compare how you ask a friend and how you ask someone politely about their wellbeing.|||Confronta una domanda tra amici con una domanda cortese sul benessere. Controlla quale persona grammaticale serve.
+Decide whether the speaker belongs to the group, addresses the group or talks about another group. Check the whole verb form.|||Decidi se chi parla fa parte del gruppo, si rivolge al gruppo o parla di un altro gruppo. Controlla la forma verbale completa.
+Think of familiar sentences about going somewhere. Match the person before choosing among the irregular forms.|||Pensa alle frasi sugli spostamenti. Individua la persona prima di scegliere tra le forme irregolari.
 Use ci with noi, vi with voi and si with loro. Keep the short pronoun with the whole verb.|||Usa ci con noi, vi con voi e si con loro. Mantieni il pronome breve insieme al verbo completo.
-Compare veniamo, venite and vengono. The loro form changes the stem.|||Confronta veniamo, venite e vengono. La forma per loro cambia la radice.
+The three rows refer to groups. Separate we, you all and they; the third-person form also changes the stem.|||Le tre righe si riferiscono a gruppi. Distingui noi, voi e loro; anche la radice cambia nella terza persona.
 Noi and voi use and-. The loro form starts with v-.|||Noi e voi usano and-. La forma per loro inizia con v-.
-This is the verb in requests such as Può ripetere? Formal Lei uses the same form as lui and lei.|||È il verbo delle richieste come Può ripetere? Lei formale usa la stessa forma di lui e lei.
+Think of a polite request for help. Identify the person addressed, then recall the appropriate irregular form.|||Pensa a una richiesta cortese di aiuto. Individua la persona a cui ti rivolgi, poi ricorda la forma irregolare adatta.
 Match we can, you all can and they can. Read the whole form; the stem changes.|||Abbina le forme per noi, voi e loro. Leggi tutta la forma: la radice cambia.
 This verb means to want. Compare what I want, you want and he or she wants.|||Il verbo è volere. Confronta le forme per io, tu e lui o lei.
-Use noi for what we want, voi for what you all want and loro for what they want.|||Usa noi per ciò che vogliamo, voi per ciò che volete e loro per ciò che vogliono.
+Use noi for what we want, voi for what you all want and loro for what they want.|||Distingui il desiderio del gruppo che include chi parla, quello del gruppo a cui ci si rivolge e quello di un altro gruppo.
 The singular forms add isc before the ending. Read the subject before choosing the last letter.|||Le forme singolari aggiungono isc prima della desinenza. Leggi il soggetto prima di scegliere l’ultima lettera.
-Noi and voi leave out isc. Loro keeps it before -ono.|||Noi e voi non hanno isc. Loro lo mantiene prima di -ono.
+Recall which persons use the extra sound in this verb family. Then choose the person ending separately.|||Ricorda quali persone usano il suono aggiuntivo in questa famiglia verbale. Poi scegli separatamente la desinenza personale.
 Keep finisc- and choose the ending for io, tu or lui / lei / Lei.|||Mantieni finisc- e scegli la desinenza per io, tu o lui / lei / Lei.
 Noi and voi use fin-. Loro uses finisc-. All three endings mark plural people.|||Noi e voi usano fin-. Loro usa finisc-. Tutte e tre le desinenze indicano persone plurali.
-The -ere endings are -o for io, -i for tu and -e for lui / lei / Lei.|||Le desinenze in -ere sono -o per io, -i per tu e -e per lui / lei / Lei.
-Compare the -ere plural endings: -iamo, -ete and -ono.|||Confronta le desinenze plurali in -ere: -iamo, -ete e -ono.
+Identify the person in each row, then recall the regular second-conjugation pattern. Compare the final letters of the choices.|||Individua la persona in ogni riga, poi richiama lo schema regolare della seconda coniugazione. Confronta le lettere finali delle opzioni.
+Use the plural part of the second-conjugation pattern. Distinguish the group including the speaker from the group addressed and the group discussed.|||Usa le forme plurali della seconda coniugazione. Distingui il gruppo che comprende chi parla, quello a cui ti rivolgi e quello di cui parli.
 Dormire is an ordinary -ire verb. It does not add isc.|||Dormire è un verbo regolare in -ire. Non aggiunge isc.
-Look for -iamo with noi, -ite with voi and -ono with loro.|||Cerca -iamo con noi, -ite con voi e -ono con loro.
+Use the ordinary third-conjugation plural pattern. Work out whether each subject includes the speaker, addresses others or talks about others.|||Usa lo schema plurale ordinario della terza coniugazione. Stabilisci se il soggetto comprende chi parla, si rivolge ad altri o parla di altri.
 Prendere uses the regular -ere endings. Its meaning depends on the phrase: take, get or have.|||Prendere usa le desinenze regolari in -ere. Il suo significato dipende dalla frase: take, get o have in inglese.
 Keep prend- and choose the -ere ending for we, you all or they.|||Mantieni prend- e scegli la desinenza in -ere per noi, voi o loro.
 Look at gender first. A vowel and a start like st- can change the article.|||Osserva prima il genere. Una vocale o un inizio come st- può cambiare l’articolo.
-Aereo is masculine. Aula and onda are feminine. Only the feminine form loses a vowel and takes an apostrophe.|||Aereo è maschile. Aula e onda sono femminili. Solo la forma femminile perde una vocale e prende l’apostrofo.
-The plural of il is i. Lo becomes gli. For a noun starting with a vowel, check its gender.|||Il plurale di il è i. Lo diventa gli. Per un nome che inizia per vocale, controlla il genere.
-Use dei or degli for masculine plurals. Delle goes with feminine plurals, including those starting with a vowel.|||Usa dei o degli per i plurali maschili. Delle accompagna i plurali femminili, anche davanti a una vocale.
-Recall the noun’s gender, then its plural article. Both masculine vowels and special beginnings use gli; feminine plurals use le.|||Ricorda il genere del nome, poi l’articolo plurale. I maschili davanti a vocali o inizi speciali usano gli; i plurali femminili usano le.
+Check gender before looking at the first sound. A vowel at the start does not always mean the article needs an apostrophe.|||Controlla il genere prima del suono iniziale. Una vocale iniziale non significa sempre che l’articolo richieda un apostrofo.
+Start from the noun’s gender and singular article. Recall the corresponding plural article, checking vowels and special beginnings.|||Parti dal genere del nome e dal suo articolo singolare. Ricorda l’articolo plurale corrispondente, controllando vocali e inizi particolari.
+First decide which plural article would mean “the”. Then recall how it combines with the preposition used to express an unspecified quantity.|||Decidi prima quale articolo determinativo plurale useresti. Poi ricorda come si unisce alla preposizione che esprime una quantità non specificata.
+Work out the gender, change the noun to plural in your head, then check its first sound before choosing the article.|||Individua il genere, trasforma mentalmente il nome al plurale, poi controlla il suono iniziale prima di scegliere l’articolo.
 Imagine ordering some bread, sugar, pasta or oil. Use the form that matches each noun.|||Immagina di ordinare pane, zucchero, pasta o olio. Usa la forma adatta a ogni nome.
 These forms can express “some”. With another meaning, the same spelling can mean “of the”.|||Queste forme possono indicare una quantità. In un altro contesto, la stessa forma può significare «of the».
 Use the definite article of the noun. The forms start with ne-.|||Usa l’articolo determinativo del nome. Le forme iniziano con ne-.
@@ -140,11 +140,11 @@ Keep the article for gender and number. The apostrophe stays in the form used be
 The starting preposition is da. The article tells you whether to use the l, ll or gli form.|||La preposizione iniziale è da. L’articolo indica se usare la forma con l, ll o gli.
 Keep da separate before un or una. Da combines with the definite article in “from the”.|||Mantieni da separato davanti a un o una. Da si unisce all’articolo determinativo.
 Say each number aloud once before placing it.|||Di’ ogni numero ad alta voce prima di collocarlo.
-Italian forms most of the numbers up to sixteen differently from seventeen, eighteen and nineteen.|||In italiano molti numeri fino a sedici si formano diversamente da diciassette, diciotto e diciannove.
-Venti loses its final i before uno and otto. The final syllable in ventitré takes a written accent.|||Venti perde la i finale davanti a uno e otto. L’ultima sillaba di ventitré ha l’accento scritto.
-Watch the difference between sessanta and settanta. Say the first syllable slowly.|||Osserva la differenza tra sessanta e settanta. Di’ lentamente la prima sillaba.
-Start from cento. For several hundreds, the number comes before cento.|||Parti da cento. Per più centinaia, il numero va prima di cento.
-One thousand uses mille. Several thousand use -mila.|||Per un migliaio si usa mille. Per più migliaia si usa -mila.
+Italian forms most of the numbers up to sixteen differently from seventeen, eighteen and nineteen.|||Osserva le due diverse posizioni della parte che indica la decina. Ricorda la sequenza del conteggio per distinguerle.
+Separate the tens from the units. Check for a vowel change at the join and a written accent on a stressed final syllable.|||Separa le decine dalle unità. Controlla se cambia una vocale nel punto di unione e se serve un accento scritto sulla sillaba finale tonica.
+Compare the similar-looking tens carefully. Say each slowly and connect it to the counting sequence before placing it.|||Confronta con attenzione le decine che si somigliano. Pronunciale lentamente e collegale alla sequenza dei numeri prima di posizionarle.
+Find the word shared by the hundreds. A prefix tells you how many hundreds there are.|||Individua la parola comune alle centinaia. Un prefisso indica quante centinaia ci sono.
+Distinguish one thousand from several thousand. The thousand-word changes in the plural, and the prefix tells you how many.|||La forma di base cambia quando la quantità è plurale. Cerca il prefisso numerico per capire quante unità ci sono.
 Every sentence begins with “I have”. Read the number before anni.|||Ogni frase comincia con ho. Leggi il numero prima di anni.
 Chiave starts like key and ghiro like go. Cena starts like chip and giro like jam.|||Chiave inizia come key e ghiro come go. Cena inizia come chip e giro come jam.
 Casa, cubo and chilo start like key. Cena and cibo start like chip.|||Casa, cubo e chilo iniziano come key. Cena e cibo iniziano come chip.
@@ -270,7 +270,6 @@ Look at the cuff on the seated person’s arm.|||Osserva il bracciale sul bracci
 The person is chopping vegetables at a kitchen worktop. The archive identifies the cook as Antonio Lindsey.|||La persona taglia delle verdure su un piano di cucina. L’archivio identifica il cuoco come Antonio Lindsey.
 The person is pointing to a map during a geography lesson.|||La persona indica una cartina durante una lezione di geografia.
 The cuff measures blood pressure. The archive identifies the person taking the reading as a registered nurse.|||Il bracciale misura la pressione sanguigna. L’archivio identifica la persona che effettua la misurazione come un’infermiera qualificata.
-Check gender and the first sound. Masculine un has no apostrophe; feminine un’ is the shortened form of una.|||Controlla il genere e il suono iniziale. Il maschile un non ha apostrofo; il femminile un’ è la forma abbreviata di una.
 Imagine ordering an unspecified amount. Choose the form using the food’s gender and first sound.|||Immagina di ordinare una quantità non specificata. Scegli la forma in base al genere e al suono iniziale del nome dell’alimento.
 Choose the gender first, then the first sound. Lo is masculine before special beginnings; feminine nouns use la before consonants, including s + consonant. L’ can be masculine or feminine.|||Scegli prima il genere, poi il suono iniziale. Lo si usa al maschile davanti agli inizi speciali; i nomi femminili usano la davanti alle consonanti, anche s + consonante. L’ può essere maschile o femminile.
 Un is masculine and has no apostrophe, including before a vowel. Uno goes before masculine special beginnings. Feminine nouns use una before consonants, including s + consonant, and can use un’ before a vowel.|||Un è maschile e non ha apostrofo, anche davanti a una vocale. Uno precede i nomi maschili con inizi speciali. I nomi femminili usano una davanti alle consonanti, anche s + consonante, e possono usare un’ davanti a una vocale.

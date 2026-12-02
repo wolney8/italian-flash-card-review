@@ -1,12 +1,9 @@
-import {renderTagKey} from './study-topic-tags.js?v=20261202navigation';
-import {catalogueFiltersFromUrl,withCatalogueFilters} from './catalogue-filters.js?v=20261202filters1';
+import {mountTodayNavigation} from './today-navigation.js?v=20261202activitynav1';
 /* Today is an accessible shell around the existing Focus and Practice experiences.
  * Their individual storage keys, canonical IDs and Anki data are unchanged. */
 export function mountPractice(main, signal) {
   const panel=main.querySelector('#todayPanel');
-  const buttons=[...main.querySelectorAll('[data-today-nav]')];
-  const navHrefs=new Map(buttons.map(button=>[button,button.getAttribute('href')]));
-  main.querySelector('#today-tag-key').innerHTML=renderTagKey();
+  const navigation=mountTodayNavigation(main,signal);
   const ROOT=new URL('../',import.meta.url);
   const templates=new Map();
   const modules=new Map();
@@ -18,7 +15,7 @@ export function mountPractice(main, signal) {
   async function resource(tab){
     if(!templates.has(tab)){
       const page=tab==='focus'?'daily-focus':'daily-practice';
-      const response=await fetch(new URL('study/'+page+'.html?v=20261202disclosures1',ROOT));
+      const response=await fetch(new URL('study/'+page+'.html?v=20261202practicequality1',ROOT));
       if(!response.ok)throw Error('Cannot load this practice view.');
       const doc=new DOMParser().parseFromString(await response.text(),'text/html');
       const node=doc.querySelector('main.course-practice');
@@ -27,27 +24,18 @@ export function mountPractice(main, signal) {
     }
     if(!modules.has(tab)){
       const page=tab==='focus'?'daily-focus':'daily-practice';
-      modules.set(tab,import(new URL('study/'+page+'.js?v=20261202disclosures1',ROOT).href));
+      modules.set(tab,import(new URL('study/'+page+'.js?v=20261202practicequality1',ROOT).href));
     }
     return {node:document.importNode(templates.get(tab),true),module:await modules.get(tab)};
-  }
-  function paint(tab){
-    const route=tab==='focus'?'focus':new URL(location.href).searchParams.has('reference')?'references':'topics';
-    for(const button of buttons){
-      button.href=withCatalogueFilters(navHrefs.get(button),catalogueFiltersFromUrl(location.href));
-      const on=button.dataset.todayNav===route;
-      if(on)button.setAttribute('aria-current','page');else button.removeAttribute('aria-current');
-    }
-    panel.setAttribute('aria-labelledby',buttons.find(button=>button.dataset.todayNav===route).id);
   }
   async function show(tab,push=true){
     if(signal.aborted)return;
     if(tab!== 'focus' && tab!=='practice')tab='focus';
-    paint(tab);
+    navigation.paint();
     if(activeTab===tab)return;
     if(innerAbort)innerAbort.abort(); // Focus autosaves unfinished work on abort.
     innerAbort=new AbortController();
-    const current=++request;activeTab=tab;paint(tab);
+    const current=++request;activeTab=tab;navigation.paint();
     panel.setAttribute('aria-busy','true');
     panel.innerHTML='<p role="status">Loading practice...</p>';
     try{
@@ -75,15 +63,6 @@ export function mountPractice(main, signal) {
       panel.replaceChildren(message,retry);
     }
   }
-  main.addEventListener('click',event=>{
-    const button=event.target.closest('[data-today-nav]');
-    if(!button||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
-    event.preventDefault();
-    if(new URL(button.href).href===location.href)return;
-    history.pushState({},'',button.getAttribute('href'));
-    window.dispatchEvent(new PopStateEvent('popstate'));
-  },{signal});
-  main.addEventListener('italian-practice-location-changed',()=>paint(selected()),{signal});
   window.addEventListener('popstate',()=>show(selected(),false),{signal});
   signal.addEventListener('abort',()=>{++request;innerAbort?.abort();},{once:true});
   show(selected(),false);

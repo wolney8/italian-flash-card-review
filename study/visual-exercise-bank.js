@@ -1,5 +1,5 @@
-import './daily-verbs.js';
-import {createArticleRounds, ARTICLE_VARIANT_COUNT} from './visual-article-rounds.js?v=20261130review1';
+import './daily-verbs.js?v=20261202practicequality1';
+import {createArticleRounds, ARTICLE_VARIANT_COUNT} from './visual-article-rounds.js?v=20261202practicequality1';
 
 // The pronunciation words come from the course's sound columns. These glosses
 // explain the vocabulary without giving away its hard/soft sound category.
@@ -31,10 +31,10 @@ export function createVisualActivities(articleVariant = 0) {
     ['lavorare',[2,4,5], 'Lui or lei is one person. Voi addresses a group. Loro means “they”.'],
     ['leggere',[0,2,4], 'Leggere belongs to the -ere family. Look for the endings for I, he or she, and you all.'],
     ['dormire',[1,3,5], 'Dormire is an -ire verb. The three subjects mean you, we and they.'],
-    ['studiare',[0,1,3], 'Study the stem in each box. Tu and noi share the stem’s final i with the ending.'],
+    ['studiare',[0,1,3], 'Compare the stem with the ending you recall. If the same vowel meets itself, check whether it should be written only once.'],
     ['finire',[2,4,5], 'The spelling before the gap already includes isc where it is needed. Add just the ending.'],
     ['abitare',[0,2,5], 'Io is the speaker, lui or lei is a single person, and loro means they.'],
-    ['mangiare',[1,3,4], 'Use a single written i where the stem and ending meet. Voi addresses several people.'],
+    ['mangiare',[1,3,4], 'Identify the person first. Then check the spelling where the stem and ending meet; do not automatically write a shared vowel twice.'],
     ['vivere',[0,3,5], 'Look for the endings for I, we and they in the -ere family.'],
     ['vedere',[1,2,4], 'You are looking for informal you, he or she, and plural you.'],
     ['scrivere',[0,3,4], 'Noi includes the speaker. Voi is the group the speaker addresses.'],
@@ -119,7 +119,7 @@ export function createVisualActivities(articleVariant = 0) {
       ['1. How','2. Spelling phrase','3. Word','4. Language'],
       'Use the spelling question from the handout. Put the word before the language.','?'),
     sentenceRound('understand','I didn’t understand',['Non','ho','capito'],
-      ['1. Negative','2. Helping verb','3. Main verb'],'Start with non and keep ho capito together.'),
+      ['1. Negative','2. Helping verb','3. Main verb'],'Find the negative word, then the helping verb and the main verb. Keep that sequence when describing something you did not understand.'),
     // Names (L1), origins and residence (L3), age (L4/L6) and classroom requests (L6).
     sentenceRound('name','My name is Laura',['Mi','chiamo','Laura'],
       ['1. Short pronoun','2. Verb','3. Name'],'Chiamarsi needs a short pronoun before the verb.'),
@@ -191,26 +191,26 @@ export function createVisualActivities(articleVariant = 0) {
     formRound('avere','avere',singular,'The h in these three forms is silent. It still matters in writing.'),
     formRound('essere-plural','essere',plural,'Noi includes the speaker. Voi addresses a group. Loro means they.'),
     formRound('avere-plural','avere',plural,'Think about we have, you all have and they have. One form starts with a silent h.'),
-    formRound('fare','fare',singular,'In Che lavoro fai? the speaker is talking to one friend. Formal Lei takes the third-person form.'),
+    formRound('fare','fare',singular,'Distinguish the speaker, one friend and a person addressed politely. This verb is irregular, so recall each whole form.'),
     formRound('fare-plural','fare',plural,'The first person plural means we. Use voi when speaking to several people.'),
     formRound('stare','stare',singular,'Compare how you ask a friend and how you ask someone politely about their wellbeing.'),
-    formRound('stare-plural','stare',plural,'State and stanno sound similar. Decide whether you are talking to the group or about them.'),
-    formRound('andare','andare',singular,'Think of the greeting Come va? and the example Vado a Roma from the avere homework.'),
+    formRound('stare-plural','stare',plural,'Decide whether the speaker belongs to the group, addresses the group or talks about another group. Check the whole verb form.'),
+    formRound('andare','andare',singular,'Think of familiar sentences about going somewhere. Match the person before choosing among the irregular forms.'),
     formRound('chiamarsi-plural','chiamarsi',plural,'Use ci with noi, vi with voi and si with loro. Keep the short pronoun with the whole verb.'),
-    formRound('venire-plural','venire',plural,'Compare veniamo, venite and vengono. The loro form changes the stem.'),
+    formRound('venire-plural','venire',plural,'The three rows refer to groups. Separate we, you all and they; the third-person form also changes the stem.'),
     formRound('andare-plural','andare',plural,'Noi and voi use and-. The loro form starts with v-.'),
-    formRound('potere','potere',singular,'This is the verb in requests such as Può ripetere? Formal Lei uses the same form as lui and lei.'),
+    formRound('potere','potere',singular,'Think of a polite request for help. Identify the person addressed, then recall the appropriate irregular form.'),
     formRound('potere-plural','potere',plural,'Match we can, you all can and they can. Read the whole form; the stem changes.'),
     formRound('volere','volere',singular,'This verb means to want. Compare what I want, you want and he or she wants.'),
     formRound('volere-plural','volere',plural,'Use noi for what we want, voi for what you all want and loro for what they want.'),
     formRound('capire','capire',singular,'The singular forms add isc before the ending. Read the subject before choosing the last letter.'),
-    formRound('capire-plural','capire',plural,'Noi and voi leave out isc. Loro keeps it before -ono.'),
+    formRound('capire-plural','capire',plural,'Recall which persons use the extra sound in this verb family. Then choose the person ending separately.'),
     formRound('finire','finire',singular,'Keep finisc- and choose the ending for io, tu or lui / lei / Lei.'),
     formRound('finire-plural','finire',plural,'Noi and voi use fin-. Loro uses finisc-. All three endings mark plural people.'),
-    formRound('leggere','leggere',singular,'The -ere endings are -o for io, -i for tu and -e for lui / lei / Lei.'),
-    formRound('leggere-plural','leggere',plural,'Compare the -ere plural endings: -iamo, -ete and -ono.'),
+    formRound('leggere','leggere',singular,'Identify the person in each row, then recall the regular second-conjugation pattern. Compare the final letters of the choices.'),
+    formRound('leggere-plural','leggere',plural,'Use the plural part of the second-conjugation pattern. Distinguish the group including the speaker from the group addressed and the group discussed.'),
     formRound('dormire','dormire',singular,'Dormire is an ordinary -ire verb. It does not add isc.'),
-    formRound('dormire-plural','dormire',plural,'Look for -iamo with noi, -ite with voi and -ono with loro.'),
+    formRound('dormire-plural','dormire',plural,'Use the ordinary third-conjugation plural pattern. Work out whether each subject includes the speaker, addresses others or talks about others.'),
     formRound('prendere','prendere',singular,'Prendere uses the regular -ere endings. Its meaning depends on the phrase: take, get or have.'),
     formRound('prendere-plural','prendere',plural,'Keep prend- and choose the -ere ending for we, you all or they.')
   ];
@@ -228,13 +228,13 @@ export function createVisualActivities(articleVariant = 0) {
     numberRound('teens','Numbers from eleven to twenty',[['11','undici'],['14','quattordici'],['16','sedici'],['18','diciotto'],['20','venti']],
       'Italian forms most of the numbers up to sixteen differently from seventeen, eighteen and nineteen.'),
     numberRound('twenties','The twenties',[['21','ventuno'],['22','ventidue'],['23','ventitré'],['28','ventotto']],
-      'Venti loses its final i before uno and otto. The final syllable in ventitré takes a written accent.'),
+      'Separate the tens from the units. Check for a vowel change at the join and a written accent on a stressed final syllable.'),
     numberRound('tens','Count in tens',[['30','trenta'],['40','quaranta'],['60','sessanta'],['70','settanta'],['90','novanta']],
-      'Watch the difference between sessanta and settanta. Say the first syllable slowly.'),
+      'Compare the similar-looking tens carefully. Say each slowly and connect it to the counting sequence before placing it.'),
     numberRound('hundreds','Count in hundreds',[['100','cento'],['200','duecento'],['500','cinquecento'],['900','novecento']],
-      'Start from cento. For several hundreds, the number comes before cento.'),
+      'Find the word shared by the hundreds. A prefix tells you how many hundreds there are.'),
     numberRound('thousands','Count in thousands',[['1000','mille'],['2000','duemila'],['5000','cinquemila'],['10000','diecimila']],
-      'One thousand uses mille. Several thousand use -mila.'),
+      'Distinguish one thousand from several thousand. The thousand-word changes in the plural, and the prefix tells you how many.'),
     matchingRound('ages','Read someone’s age','Match each sentence to the age it gives in years.',
       [['19','Ho diciannove anni.'],['20','Ho vent’anni.'],['25','Ho venticinque anni.'],['34','Ho trentaquattro anni.']],
       'Every sentence begins with “I have”. Read the number before anni.')

@@ -69,7 +69,7 @@
   }
   async function template(page) {
     if (!templates.has(page)) {
-      const revision=['today','daily-practice','visual-exercises','jobs-in-photos'].includes(page)?'?v=20261202disclosures1':'';
+      const revision=['today','daily-practice','visual-exercises','jobs-in-photos'].includes(page)?'?v=20261202practicequality1':'';
       const response=await fetch(new URL('study/'+page+'.html'+revision,base));
       if (!response.ok) throw Error('Could not load practice page');
       const doc=new DOMParser().parseFromString(await response.text(),'text/html');
@@ -86,13 +86,31 @@
     const {signal}=controller;
     host.setAttribute('aria-busy','true');
     try {
-      const revision=['today','daily-practice','visual-exercises','jobs-in-photos'].includes(page)?'20261202disclosures1':'20261129phonetics1';
-      const [main,module]=await Promise.all([template(page),import(new URL('study/'+page+'.js?v='+revision,base).href)]);
+      const revision=['today','daily-practice','visual-exercises','jobs-in-photos'].includes(page)?'20261202practicequality1':'20261129phonetics1';
+      const activity=['visual-exercises','jobs-in-photos'].includes(page);
+      const [main,module,shell,navigation]=await Promise.all([
+        template(page),import(new URL('study/'+page+'.js?v='+revision,base).href),
+        activity?template('today'):null,
+        activity?import(new URL('study/today-navigation.js?v=20261202activitynav1',base).href):null
+      ]);
       if (signal.aborted || !host.isConnected) return;
-      main.insertAdjacentHTML('afterbegin',breadcrumb);
       returnLink(main);
-      host.replaceChildren(main);
-      module.mountPractice(main,signal);
+      let content=main;
+      if(activity) {
+        shell.classList.add('today-activity-page');
+        shell.querySelector('.today-intro').remove();
+        content=document.createElement('div');
+        content.className=main.className;
+        content.innerHTML=main.innerHTML;
+        shell.querySelector('#todayPanel').replaceChildren(content);
+        shell.insertAdjacentHTML('afterbegin',navigation.practiceActivityBreadcrumb(pages.get(page)));
+        host.replaceChildren(shell);
+        navigation.mountTodayNavigation(shell,signal);
+      } else {
+        main.insertAdjacentHTML('afterbegin',breadcrumb);
+        host.replaceChildren(main);
+      }
+      module.mountPractice(content,signal);
       host.removeAttribute('aria-busy');
       window.ItalianUI?.refresh();
     } catch (error) {

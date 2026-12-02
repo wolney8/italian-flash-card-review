@@ -6,7 +6,9 @@
   margin: 20px 0 18px;
   font-weight: 600;
 }
-.course-practice .tile-panel { max-width: 850px; container: visual-panel / inline-size; }
+.course-practice.visual-page .tile-panel,
+.course-practice.visual-page .visual-topic-context { width: 100%; max-width: none; box-sizing: border-box; }
+.course-practice .tile-panel { container: visual-panel / inline-size; }
 .course-practice #visual-count, .course-practice .tile-guide { color: var(--muted); font-size: .94rem; }
 .course-practice #visual-title {
   margin: .3em 0;

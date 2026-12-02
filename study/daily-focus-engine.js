@@ -10,6 +10,7 @@
   const DURATIONS = [2, 5, 10, 30, 60];
   const STEP_COUNTS = {2:4, 5:8, 10:16, 30:40, 60:80};
   const DIFFICULTIES = ['gentle', 'standard', 'challenge'];
+  const roundMix = root.ItalianPracticeRoundMix || (typeof require === 'function' ? require('./practice-round-mix.js') : null);
   const FOCUS_MODES = ['smart', 'blend', 'only'];
   const topicList = value => Array.isArray(value) && value.length <= 20 && value.every(validKey) ? [...new Set(value)] : null;
   const STEP_TYPES = ['question', 'flashcard', 'reading', 'spoken'];
@@ -57,7 +58,7 @@
   function snapshot(item) {
     if (!item || !validKey(item.id) || !STEP_TYPES.includes(item.type) || !validKey(item.topicId)) throw Error('This learning item cannot be used in Daily Focus.');
     // Save only structured content. HTML from backups is never rendered as markup.
-    const fields = ['id','sourceId','aliases','topicId','topicTitle','type','task','stimulus','answer','answers','answerLang','choices','hint','explanation','reading','source','origin','difficulty','timeSeconds','verbName','skill','format','quietTask','sourceUrl','readingLines','optionalSubjects','answerMode','supportLines','meaning','usage','originalUrl','sourceLabel','lessonId','deck','sheetId','sheetTitle','contentVersion'];
+    const fields = ['id','sourceId','aliases','topicId','topicTitle','type','task','stimulus','answer','answers','answerLang','choices','hint','explanation','reading','source','origin','difficulty','practiceLevel','timeSeconds','verbName','skill','format','quietTask','sourceUrl','readingLines','optionalSubjects','answerMode','supportLines','meaning','usage','originalUrl','sourceLabel','lessonId','deck','sheetId','sheetTitle','contentVersion'];
     const itemCopy = {};
     for (const key of fields) if (item[key] !== undefined) itemCopy[key] = plain(item[key]);
     if (typeof itemCopy.task !== 'string') itemCopy.task = '';
@@ -304,6 +305,19 @@
         if (guidedMix && index % 3 === 1) {
           const chosen = possible.filter(item => chosenTopics.has(item.topicId));
           if (chosen.length) possible = chosen;
+        }
+        // Mix supported recall and application in every eight-step block. The
+        // existing priority/review scoring still chooses within that band.
+        // A narrow pool or explicit difficulty mode keeps its own boundaries.
+        if (roundMix && !readingSlot) {
+          const desiredLevel = roundMix.targetLevel(difficulty,index);
+          const levelChoices = possible.filter(item => item.type !== 'reading' && roundMix.levelFor(item) === desiredLevel);
+          if (levelChoices.length) possible = levelChoices;
+          else if (preferredType) {
+            const otherTypes = candidates.filter(item => item.type !== 'reading' && roundMix.levelFor(item) === desiredLevel
+              && (!guidedMix || index % 3 !== 1 || !chosenTopics.size || chosenTopics.has(item.topicId)));
+            if (otherTypes.length) possible = otherTypes;
+          }
         }
         const desired = plans[index % plans.length];
         possible.sort((a,b) => {

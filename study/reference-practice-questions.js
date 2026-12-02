@@ -80,6 +80,7 @@ function nounQuestions() {
       id:'noun-endings-' + plainId(pair.singular.word) + '-to-' + number,
       practiceWord:pair.singular.word,
       type:'text',skill:'whole',answerLang:'it',task:instruction,
+      practiceLevel:pair.unchanged || nounExceptions.includes(pair) || nounSpelling.includes(pair) || pair.plural.spelling ? 'challenge' : 'easy',
       stimulus:[it(from,sourceNumber === 'singular' ? 'Singular' : 'Plural'),en(nounMeaning,'Meaning')],
       answer,answers,
       hint:pair.unchanged ? 'Change the article to show ' + number + '. Keep every letter and accent in the noun.' :
@@ -110,7 +111,7 @@ function spellingQuestions() {
       source:{kind:'reference',label:'Laura’s alphabet and spelling reference',
         file:'grammar-spelling-reference.js',pronunciation:row.source}};
     const nameQuestion = {
-      ...common,id:'spelling-letter-' + row.letter.toLowerCase(),
+      ...common,id:'spelling-letter-' + row.letter.toLowerCase(),practiceLevel:'easy',
       task:'Write the Italian name of this letter. Say it aloud as you write.',
       stimulus:[it(row.letter,'Letter')],answer:row.name,answers:[...alternatives],
       hint:'Use the Italian letter name from the alphabet sheet. Keep any double consonants.',
@@ -123,10 +124,10 @@ function spellingQuestions() {
     const codeAlternatives = alternatives.map(name => name + ' di ' + row.word);
     const codeNote = codeAlternatives.length ? 'Also accepted: ' + codeAlternatives.join(' / ') + '.' : '';
     const codeQuestion = {
-      ...common,id:'spelling-code-' + row.letter.toLowerCase(),
+      ...common,id:'spelling-code-' + row.letter.toLowerCase(),practiceLevel:'challenge',
       task:'Write the full spelling phrase: the Italian letter name, di, and Laura’s code word.',
       stimulus:[it(row.letter,'Letter')],answer:row.phrase,answers:codeAlternatives,
-      hint:'Laura’s code word for this letter is ' + row.word + '. Put the Italian letter name before di.',
+      hint:'Say the letter name first. Recall Laura’s code word beginning with that letter, then join the two parts with di.',
       explanation:row.phrase + ' identifies ' + row.letter + '. Name the letter first, then add di and the code word. ' + codeNote,
       explanationHTML:'<div class="reference-practice-explanation"><p>' + italian(row.phrase) +
         '</p><p><span class="learning-gloss" lang="en-GB">' + escapeHTML(row.letter + ' as in ' + row.word + '.') +
