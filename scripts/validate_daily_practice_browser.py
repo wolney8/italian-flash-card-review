@@ -920,7 +920,7 @@ def check_phrases_reference(page, ending_colours):
 def check_practice(page, base, width):
     page.goto(base + '/?page=daily-practice', wait_until='domcontentloaded', timeout=60000)
     expect(page.locator('#practice-topics-view')).to_be_visible(timeout=60000)
-    expect(page.locator('[data-practice-topic]')).to_have_count(16)
+    expect(page.locator('[data-practice-topic]')).to_have_count(17)
     page.locator('[data-practice-topic="daily:verbs"] [data-topic-start]').click()
     page.locator('#exercise .panel').wait_for(timeout=60000)
     expect(page.locator('#overview')).not_to_have_attribute('open', '')

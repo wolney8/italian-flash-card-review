@@ -1,8 +1,8 @@
-import {buildLibraryCatalogue} from './library-catalogue-model.js?v=20261202library1';
+import {buildLibraryCatalogue} from './library-catalogue-model.js?v=20261202selfcontained2';
 import {mountCatalogueFilters,catalogueFiltersFromUrl,withCatalogueFilters} from './catalogue-filters.js?v=20261202library1';
-import {renderTopicTags,renderSemesterLabel} from './study-topic-tags.js?v=20261202library1';
+import {renderTopicTags,renderSemesterLabel} from './study-topic-tags.js?v=20261202selfcontained2';
 
-/* Presentation only: canonical worksheets, saved rounds and homework keys stay in the library. */
+/* Presentation only: canonical worksheets and saved rounds stay in the library. */
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const locale=()=>window.ItalianUI?.language==='it'?'it':'en';
 const words=(en,it)=>locale()==='it'?it:en;
@@ -58,7 +58,6 @@ function mount(){
  }
  host.innerHTML='<div class="library-view library-catalogue-shell" data-library-ready data-library-catalogue-ready>'+sidebar+
   '<section class="library-catalogue-main'+(selectedLesson?' library-lesson-detail':'')+'">'+lessonHeader+
-  (selectedLesson?'<div id="libraryHomework"></div>':'')+
   '<div id="libraryCatalogueFilters"></div><div id="libraryCatalogueResults"></div></section></div>';
  document.body.classList.add('library-catalogue-enabled');
  const resultHost=host.querySelector('#libraryCatalogueResults');
@@ -130,20 +129,8 @@ function mount(){
   const picker=host.querySelector('#libraryLessonPicker');if(!picker)return;
   picker.innerHTML=catalogue.lessons.map(record=>'<option data-library-lesson="'+esc(record.id)+'" value="'+esc(record.id)+'"'+(record.id===selectedLesson.id?' selected':'')+'>'+esc(words('Lesson ','Lezione ')+number(record)+' · '+(locale()==='it'?record.titleIt:record.titleEn))+'</option>').join('');
  }
- function updateHomeworkCount(){
-  const wrapper=host.querySelector('.library-homework-disclosure');if(!wrapper)return;
-  const items=[...wrapper.querySelectorAll('[data-homework-item]')];
-  wrapper.querySelector('[data-homework-count]').innerHTML=pair(items.filter(item=>item.checked).length+' / '+items.length+' Done',items.filter(item=>item.checked).length+' / '+items.length+' Completati');
- }
  if(selectedLesson){
-  const markup=api.homeworkMarkup(selectedLesson.id);
-  host.querySelector('#libraryHomework').innerHTML=markup?'<details class="library-homework-disclosure"><summary>'+pair('Homework Checklist','Compiti Da Completare')+'<span class="library-homework-count" data-homework-count></span></summary>'+markup+'</details>':'';
-  host.querySelector('#libraryHomework').addEventListener('change',event=>{
-   const input=event.target.closest('[data-homework-item]');if(!input)return;
-   try{const saved=JSON.parse(localStorage.getItem('italianHomeworkChecklist.v1')||'{}');saved[input.dataset.homeworkItem]=input.checked;localStorage.setItem('italianHomeworkChecklist.v1',JSON.stringify(saved));}catch(_){}
-   updateHomeworkCount();
-  },{signal});
-  updateHomeworkCount();updatePicker();
+  updatePicker();
   host.querySelector('#libraryLessonPicker').addEventListener('change',event=>{
    const target=new URL(linkForLesson(event.target.value),location.href);
    target.searchParams.delete('courseLesson');target.searchParams.delete('semester');

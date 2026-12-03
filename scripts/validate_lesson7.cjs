@@ -89,11 +89,12 @@ async function main() {
     setTimeout: () => 0
   };
   vm.createContext(context);
-  for (const file of ['study/daily-verbs.js', 'study/verb-reference-view.js', 'study/verb-reference-v1.js', 'lesson7/integration.js', 'study/library-v1.js', 'study/practice-session-v1.js']) {
+  for (const file of ['study/daily-verbs.js', 'study/verb-reference-view.js', 'study/verb-reference-v1.js', 'lesson7/integration.js', 'study/self-contained-practice.js', 'study/library-v1.js', 'study/practice-session-v1.js']) {
     vm.runInContext(read(file), context, { filename: file });
   }
   const verbs = window.ItalianVerbReference.verbs;
-  const before = clone(B.enhance(clone(original.concat(L6.sheets)), [], O, verbs).concat(window.ItalianLibraryContent.sheets));
+  const before = clone(window.ItalianSelfContainedPractice.enhance(
+    B.enhance(clone(original.concat(L6.sheets)), [], O, verbs).concat(window.ItalianLibraryContent.sheets)));
   const enhanced = B.enhance(clone(original.concat(L6.sheets, window.ItalianLesson7Integration.sheets())), [], O, verbs);
   const data = window.ItalianStudyLibrary.enhance(enhanced);
   const M = window.ItalianLibraryMap;

@@ -86,7 +86,7 @@
     const {signal}=controller;
     host.setAttribute('aria-busy','true');
     try {
-      const revision=['today','daily-practice','visual-exercises','jobs-in-photos'].includes(page)?'20261202flashcards1':'20261129phonetics1';
+      const revision=['today','daily-practice','visual-exercises','jobs-in-photos'].includes(page)?'20261202selfcontained2':'20261129phonetics1';
       const activity=['visual-exercises','jobs-in-photos'].includes(page);
       const [main,module,shell,navigation]=await Promise.all([
         template(page),import(new URL('study/'+page+'.js?v='+revision,base).href),

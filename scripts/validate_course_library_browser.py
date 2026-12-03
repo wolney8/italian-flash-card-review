@@ -104,36 +104,26 @@ try:
      assert page.locator('.library-lesson-detail [data-library-topic]').count()==9
     else:
      assert page.locator('.library-lesson-detail [data-library-topic]').count()==4
-    has_homework=page.evaluate('(id)=>Boolean(ItalianLibraryMap.homework[id])','L'+str(i))
-    homework=page.locator('section.library-homework')
-    assert homework.count()==int(has_homework)
-    if has_homework:
-     disclosure=page.locator('details.library-homework-disclosure')
-     assert disclosure.count()==1 and disclosure.get_attribute('open') is None,'Homework must start collapsed'
-     disclosure.locator(':scope > summary').click()
-     assert homework.is_visible()
-     evidence=page.evaluate('(id)=>ItalianHomeworkEvidence[id]','L'+str(i))
-     expected_items=[('book',item) for item in evidence['book']]+[('handout',item) for item in evidence['handouts']]
-     expected_ids=['L'+str(i)+':'+kind+':'+item['id'] for kind,item in expected_items]
-     assert homework.locator('[data-homework-item]').evaluate_all('(els)=>els.map(el=>el.dataset.homeworkItem)')==expected_ids
-     actual_rows=homework.locator('.homework-item').evaluate_all('''els=>els.map(el=>({
-      label:ItalianUI.sourceText(el.querySelector('label strong')),
-      task:ItalianUI.sourceText(el.querySelector('.homework-task')),
-      source:ItalianUI.sourceText(el.querySelector('.homework-source'))
-     }))''')
-     assert actual_rows==[{'label':item['label'],'task':item['task'],'source':item['source']['file']+' · '+item['source']['locator']} for _,item in expected_items]
-     revision=homework.locator('details.homework-revision')
-     has_revision=bool(evidence['reference']) or page.evaluate('(id)=>Boolean(ItalianLibraryMap.homework[id].quizzes?.length)','L'+str(i))
-     assert revision.count()==int(has_revision)
-     if has_revision:assert revision.get_attribute('open') is None
-     if i==1:
-      first_tick=homework.locator('[data-homework-item]').first
-      first_tick.check()
-      visit('/study/study-sheets.html?mode=learn&lesson=L1')
-      assert first_tick.is_checked(),'Homework tick must survive a reload'
-      assert disclosure.get_attribute('open') is None,'Homework must reset to collapsed on reload'
-      disclosure.locator(':scope > summary').click()
-      first_tick.uncheck()
+    assert page.locator('.library-homework, .library-homework-disclosure, [data-homework-item]').count()==0,'Homework Checklist must not be rendered'
+    # Every lesson must offer real on-site practice instead of a workbook checklist.
+    actions=page.locator('.library-lesson-detail .library-card-primary:visible')
+    routes=actions.evaluate_all('''links=>links.map(link=>{
+     const url=new URL(link.href),set=url.searchParams.get('set');
+     return {path:url.pathname,lesson:url.searchParams.get('lesson'),sheet:url.searchParams.get('sheet'),
+      set,keys:ItalianStudyLibrary.questionKeys(set),canonicalSheet:ItalianStudyLibrary.sets()[set]?.sheet};
+    })''')
+    assert routes and all(route['path']=='/study/study-sheets.html' and route['lesson']=='L'+str(i)
+     and route['sheet']==route['canonicalSheet'] and route['keys'] for route in routes),(i,routes)
+    if width==1280 and theme=='light':
+     expected=routes[0]
+     with page.expect_navigation(wait_until='domcontentloaded'):
+      actions.first.click()
+     page.wait_for_selector('.quiz-question:not([hidden])')
+     assert page.evaluate('ItalianStudyContext.set.id')==expected['set']
+     assert page.evaluate('ItalianGuidedStudy.getState().step')=='practise'
+     assert page.locator('.quiz-question:not([hidden])').get_attribute('data-progress-key') in expected['keys'],'Practice must retain canonical question identities'
+     assert page.locator('.quiz-question:not([hidden]) .check-button').is_visible()
+     visit('/study/study-sheets.html?mode=learn&lesson=L'+str(i))
     check_layout()
    page.screenshot(path=str(OUT/f'lessons-{width}-{theme}.png'),full_page=True,animations='disabled')
    visit('/study/study-sheets.html?browse=topic')
@@ -164,7 +154,7 @@ try:
     page.set_viewport_size({'width':width,'height':height})
    dataset=page.evaluate('ItalianStudyData');assert len(dataset)==len({s['slug'] for s in dataset})
    assert sum(not s['slug'].startswith(('l7-','l8-','l9-')) and s['slug']!='l6-recap-useful-requests' for s in dataset)==58
-   assert len(dataset)==86 and sum(len(s['questions']) for s in dataset)==917
+   assert len(dataset)==86 and sum(len(s['questions']) for s in dataset)==931
    assert sum(s['slug'].startswith('l7-') for s in dataset)==14
    l8=[s for s in dataset if s['slug'].startswith('l8-')]
    assert len(l8)==9
@@ -172,7 +162,7 @@ try:
    assert sum(len(s['questions']) for s in l8 if s.get('sourceKind')!='Extra practice')==59
    assert sum(s['slug']=='l6-recap-useful-requests' for s in dataset)==1
    assert sum(s['slug'].startswith('l9-') for s in dataset)==4
-   assert sum(len(s['questions']) for s in dataset if s['slug'].startswith('l9-'))==86
+   assert sum(len(s['questions']) for s in dataset if s['slug'].startswith('l9-'))==92
    if FOCUS=='all':route_data=dataset
    elif FOCUS=='legacy':route_data=dataset[:9]
    elif FOCUS=='lesson6':route_data=[s for s in dataset if s['slug'].startswith('l6-')]

@@ -3,6 +3,7 @@
 (function(root){
 'use strict';
 const escape=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const bilingual=(en,it)=>'<span class="editorial-label"><span class="editorial-label-main" lang="en">'+en+'</span><span class="editorial-label-sub" lang="it">'+it+'</span></span>';
 const lesson={id:'L9',date:'2026-11-24',title:'Second Conjugation: Regular -ERE Verbs',it:'Seconda coniugazione: verbi regolari in -ERE',
   description:'Present-tense -ERE verbs, comparing the three families, classroom sentences and assigned homework.',
   topics:['l9-conjugation-groups','l9-are-recap','l9-ere-class','l9-ere-homework'],extra:[]};
@@ -64,7 +65,13 @@ function matched(id,task,pairs,source,page,activity){
     source:sourceFiles[source],sourcePage:page,sourceActivity:activity,sourceItem:1};
 }
 function sheet(slug,title,it,subtitle,sourceKind,study_sections,questions){
-  return {slug,title,titleIt:it,subtitle,subtitleIt:subtitle,intro:escape(subtitle),scope:'Lesson 9 · 24 November 2026',
+  const subtitleIt={
+    'l9-conjugation-groups':'Completa, raggruppa e riconosci gli infiniti in -ARE, -ERE e -IRE.',
+    'l9-are-recap':'Completa dodici frasi con verbi regolari in -ARE e con fare e stare.',
+    'l9-ere-class':'Coniuga cinque verbi regolari in -ERE per tutti e sei i soggetti.',
+    'l9-ere-homework':'Abbina i significati, completa le frasi, scegli le desinenze e traduci.'
+  }[slug]||subtitle;
+  return {slug,title,titleIt:it,subtitle,subtitleIt,intro:bilingual(escape(subtitle),escape(subtitleIt)),scope:'Lesson 9 · 24 November 2026',
     lesson:'L9',courseLesson:'L9',sourceKind,sourceItemCount:questions.length,responseCount:questions.length,study_sections,questions};
 }
 const familyWords=[
@@ -133,7 +140,7 @@ homeworkQuestions.push(...translations.map(([stimulus,answer,answers],i)=>questi
 const examples=lesson9Examples.map(([verb,id,italian,english,category,person,page])=>({verb,id,italian,english,category,person,page,source:sourceFiles.minutes}));
 const sheets=[
  sheet('l9-conjugation-groups','Recognise the Three Conjugations','Riconoscere le tre coniugazioni',
- 'Class exercise: complete, group, match and identify -ARE, -ERE, -IRE.','Class practice',[
+ 'Complete, group and identify -ARE, -ERE and -IRE infinitives.','Class practice',[
   section('learn','Three endings, three families','Tre desinenze, tre coniugazioni',[
    'The infinitive ends in -ARE, -ERE or -IRE. This tells you the family, not whether a verb is irregular.',
    '<span lang="it">parlare</span> (to speak), <span lang="it">leggere</span> (to read), <span lang="it">dormire</span> (to sleep).'
@@ -141,7 +148,7 @@ const sheets=[
   {stage:'examples',type:'table',title:'Three conjugations',titleIt:'Tre coniugazioni',headers:['1st -ARE','2nd -ERE','3rd -IRE'],headersIt:['1a -ARE','2a -ERE','3a -IRE'],rows:[['lavorare','vivere','dormire'],['mangiare','leggere','aprire'],['parlare','scrivere','finire']]}
  ],familyQuestions),
  sheet('l9-are-recap','First-Conjugation Recap','Ripasso della prima coniugazione',
- 'Class slides: complete twelve sentences, including fare and stare.','Class practice',[
+ 'Complete twelve sentences with regular -ARE verbs and with fare and stare.','Class practice',[
   section('learn','-ARE recap and exceptions','Ripasso di -ARE ed eccezioni',[
    'For regular -ARE present-tense verbs, the six endings are -o, -i, -a, -iamo, -ate, -ano.',
    'The verbs <span lang="it">fare</span> and <span lang="it">stare</span> are irregular. Learn their actual forms rather than inventing an -ARE ending.'
@@ -154,21 +161,28 @@ const sheets=[
      ['sto','stai','sta','stiamo','state','stanno'][i]])}
  ],areRecap),
  sheet('l9-ere-class','Regular -ERE Verb Tables','Tabelle dei verbi regolari in -ERE',
- 'Class worksheet: conjugate five regular -ERE verbs for all six subjects.','Class practice',[
+ 'Conjugate five regular -ERE verbs for all six subjects.','Class practice',[
   section('learn','Stem plus ending','Radice e desinenza',[
-   'Start with the infinitive: <span lang="it">prendere</span>. Remove -ERE, leaving <span lang="it">prend-</span>. Add the ending that matches the subject.',
-   'The regular -ERE present endings are -o, -i, -e, -iamo, -ete, -ono. The pronoun is often omitted because the ending identifies the subject.',
-   'Laura points to Nuovo Espresso Plus 1 page 233 for further grammar reference.'
+   bilingual('Start with the infinitive <b>prendere</b>. Remove -ERE, leaving <b>prend-</b>. Add the ending that matches the subject.',
+    'Parti dall’infinito <b>prendere</b>. Togli -ERE: resta <b>prend-</b>. Aggiungi la desinenza adatta al soggetto.'),
+   bilingual('The regular -ERE present endings are <b>-o, -i, -e, -iamo, -ete, -ono</b>. The subject pronoun is often omitted when the ending makes the person clear.',
+    'Le desinenze del presente regolare in -ERE sono <b>-o, -i, -e, -iamo, -ete, -ono</b>. Il pronome soggetto è spesso sottinteso quando la desinenza rende chiara la persona.'),
+   bilingual('Use the full table below to check all six forms. Compare <b>io prendo</b> (I take), <b>noi prendiamo</b> (we take), <b>voi prendete</b> (you all take) and <b>loro prendono</b> (they take).',
+    'Controlla tutte e sei le forme nella tabella qui sotto. Confronta <b>io prendo</b>, <b>noi prendiamo</b>, <b>voi prendete</b> e <b>loro prendono</b>.')
   ]),
   {stage:'examples',type:'table',title:'Prendere and endings',titleIt:'Prendere e le desinenze',
    headers:['Subject','Ending','Prendere'],headersIt:['Soggetto','Desinenza','Prendere'],
    rows:people.map((person,i)=>[person,'-'+endings[i],forms.prendere[i]])}
  ],classQuestions),
  sheet('l9-ere-homework','-ERE Homework Exercises 1 to 4','Compiti: verbi -ERE, esercizi da 1 a 4',
- 'Assigned homework: match meanings, fill sentences, choose endings and translate.','Homework',[
+ 'Match meanings, complete sentences, choose endings and translate.','Homework',[
   section('learn','Use the regular -ERE endings','Usa le desinenze regolari in -ERE',[
-   'Check the subject first. Then remove -ERE and add the present-tense ending.',
-   'Exercise 5 of Laura’s homework is personal writing. Complete it in your book: Io leggo..., Io prendo..., Io vivo..., Io vedo..., Io scrivo.... This is not automatically graded.'
+   bilingual('Check the subject first. Then remove -ERE and add the present-tense ending.',
+    'Controlla prima il soggetto. Poi togli -ERE e aggiungi la desinenza del presente.'),
+   bilingual('Try five personal sentences aloud: <b>Io leggo…</b> (I read), <b>Io prendo…</b> (I take), <b>Io vivo…</b> (I live), <b>Io vedo…</b> (I see) and <b>Io scrivo…</b> (I write).',
+    'Prova a dire cinque frasi personali: <b>Io leggo…</b>, <b>Io prendo…</b>, <b>Io vivo…</b>, <b>Io vedo…</b> e <b>Io scrivo…</b>.'),
+   bilingual('Model: <b>Io leggo un libro.</b> = “I read a book.” Keep <b>io leggo</b> and change the object to make your own sentence, then try the other verbs.',
+    'Modello: <b>Io leggo un libro.</b> Mantieni <b>io leggo</b> e cambia il complemento per creare una frase personale, poi prova gli altri verbi.')
   ]),
   {stage:'examples',type:'table',title:'Remember: regular -ERE present tense',titleIt:'Ricorda: presente regolare in -ERE',
    headers:['Subject','Ending','Prendere'],headersIt:['Soggetto','Desinenza','Prendere'],

@@ -7,14 +7,14 @@ const sheets=[
 "title":"Greetings in context",
 "titleIt":"Saluti in contesto",
 "subtitle":"Adapted practice",
-"intro":"<span class=\"editorial-label\"><span class=\"editorial-label-main\" lang=\"en\">Source: Session 1 notes, 22 September 2026. New examples based on the class material.</span><span class=\"editorial-label-sub\" lang=\"it\">Fonte: Session 1 notes, 22 September 2026. Nuovi esempi basati sul materiale del corso.</span></span>",
+"intro":"<span class=\"editorial-label\"><span class=\"editorial-label-main\" lang=\"en\">Choose a greeting for the time of day and the person you meet.</span><span class=\"editorial-label-sub\" lang=\"it\">Scegli un saluto adatto al momento della giornata e alla persona che incontri.</span></span>",
 "source":"Session 1 notes, 22 September 2026",
 "sourceKind":"Adapted practice",
 "courseLesson":"L1",
 "libraryAdded":true,
 "study_sections":[
 {"stage":"learn","type":"bullets","title":"Explanation","items":["<span class=\"editorial-label\"><span class=\"editorial-label-main\" lang=\"en\">Say ciao to a friend. Use buongiorno during the day and buonasera in the evening. Say piacere when you first meet.</span><span class=\"editorial-label-sub\" lang=\"it\">Di’ ciao a un amico. Usa buongiorno di giorno e buonasera la sera. Quando ti presenti, puoi dire piacere.</span></span>"]},
-{"stage":"examples","type":"bullets","title":"Examples","items":["<span lang=\"it\">Ciao! Mi chiamo Marco. Piacere!</span>","<span class=\"editorial-label\"><span class=\"editorial-label-main\" lang=\"en\">Book practice · p. 10, ex. 3A–B (pictures and QR audio). Homework · pp. 164–165, ex. 1–4.</span><span class=\"editorial-label-sub\" lang=\"it\">Libro · p. 10, es. 3A–B (immagini e audio QR). Compiti · pp. 164–165, es. 1–4.</span></span>"]}
+{"stage":"examples","type":"bullets","title":"Examples","items":["<span lang=\"it\">Ciao! Mi chiamo Marco. Piacere!</span>","<span class=\"editorial-label\"><span class=\"editorial-label-main\" lang=\"en\">Try four situations aloud: <b>Buongiorno!</b> in the morning, <b>Buonasera!</b> in the evening, <b>Ciao!</b> to a friend and <b>Piacere!</b> when you meet someone.</span><span class=\"editorial-label-sub\" lang=\"it\">Prova quattro situazioni ad alta voce: <b>Buongiorno!</b> al mattino, <b>Buonasera!</b> la sera, <b>Ciao!</b> a un amico e <b>Piacere!</b> quando conosci qualcuno.</span></span>"]}
 ],
 "questions":[
 {"type":"text","kind":"word","prompt":"<span class=\"editorial-label\"><span class=\"editorial-label-main\" lang=\"en\">Say “hi” to a friend.</span><span class=\"editorial-label-sub\" lang=\"it\">Saluta un amico in modo informale.</span></span>","model":"Ciao!","answers":["Ciao","Ciao!"],"choices":[],"optional_subjects":[],"answer_mode":"accent","hint":"<span class=\"editorial-label\"><span class=\"editorial-label-main\" lang=\"en\">One friend. Use the short informal greeting.</span><span class=\"editorial-label-sub\" lang=\"it\">È un amico. Usa il saluto breve e informale.</span></span>","adapted":true,"id":"class1-greetings-q1","source":"Session 1 notes, 22 September 2026","task":"Write the Italian expression for this situation.","stimulus":[{"text":"You meet a friend.","lang":"en","label":"Situation"},{"text":"Hi!","lang":"en","label":"Meaning"}]},
@@ -29,7 +29,7 @@ const sheets=[
 "title":"Names and introductions",
 "titleIt":"Nomi e presentazioni",
 "subtitle":"Adapted practice",
-"intro":"<span class=\"editorial-label\"><span class=\"editorial-label-main\" lang=\"en\">Source: Session 1 notes, 22 September 2026. New examples based on the class material.</span><span class=\"editorial-label-sub\" lang=\"it\">Fonte: Session 1 notes, 22 September 2026. Nuovi esempi basati sul materiale del corso.</span></span>",
+"intro":"<span class=\"editorial-label\"><span class=\"editorial-label-main\" lang=\"en\">Ask for a name and introduce yourself in Italian.</span><span class=\"editorial-label-sub\" lang=\"it\">Chiedi il nome e presentati in italiano.</span></span>",
 "source":"Session 1 notes, 22 September 2026",
 "sourceKind":"Adapted practice",
 "courseLesson":"L1",
@@ -56,7 +56,7 @@ const sheets=[
 "title":"Informal and formal conversations",
 "titleIt":"Conversazioni informali e formali",
 "subtitle":"Adapted practice",
-"intro":"<span class=\"editorial-label\"><span class=\"editorial-label-main\" lang=\"en\">Source: Session 1 notes, 22 September 2026. New examples based on the class material.</span><span class=\"editorial-label-sub\" lang=\"it\">Fonte: Session 1 notes, 22 September 2026. Nuovi esempi basati sul materiale del corso.</span></span>",
+"intro":"<span class=\"editorial-label\"><span class=\"editorial-label-main\" lang=\"en\">Choose tu or Lei to match the person you are speaking to.</span><span class=\"editorial-label-sub\" lang=\"it\">Scegli tu o Lei in base alla persona con cui parli.</span></span>",
 "source":"Session 1 notes, 22 September 2026",
 "sourceKind":"Adapted practice",
 "courseLesson":"L1",
@@ -79,14 +79,14 @@ const sheets=[
 "title":"Alphabet and spelling names",
 "titleIt":"Alfabeto e spelling dei nomi",
 "subtitle":"Adapted practice",
-"intro":"<span class=\"editorial-label\"><span class=\"editorial-label-main\" lang=\"en\">Source: Session 2 notes, 29 September 2026 and existing Alphabet & spelling flashcards. New examples based on the class material.</span><span class=\"editorial-label-sub\" lang=\"it\">Fonte: Session 2 notes, 29 September 2026 and existing Alphabet & spelling flashcards. Nuovi esempi basati sul materiale del corso.</span></span>",
+"intro":"<span class=\"editorial-label\"><span class=\"editorial-label-main\" lang=\"en\">Use Italian letter names to spell names and words.</span><span class=\"editorial-label-sub\" lang=\"it\">Usa i nomi delle lettere italiane per fare lo spelling di nomi e parole.</span></span>",
 "source":"Session 2 notes, 29 September 2026 and existing Alphabet & spelling flashcards",
 "sourceKind":"Adapted practice",
 "courseLesson":"L2",
 "libraryAdded":true,
 "study_sections":[
 {"stage":"learn","type":"bullets","title":"Explanation","items":["<span class=\"editorial-label\"><span class=\"editorial-label-main\" lang=\"en\">Say the letter aloud, then write its Italian name. A vowel has the same name as the letter itself.</span><span class=\"editorial-label-sub\" lang=\"it\">Pronuncia la lettera, poi scrivi il suo nome in italiano. Per una vocale, il nome coincide con la lettera.</span></span>"]},
-{"stage":"examples","type":"bullets","title":"Examples","items":["<span lang=\"it\">Luca: elle, u, ci, a.</span>","<span class=\"editorial-label\"><span class=\"editorial-label-main\" lang=\"en\">Book practice · p. 11, ex. 7. Take turns spelling a name.</span><span class=\"editorial-label-sub\" lang=\"it\">Libro · p. 11, es. 7. A turno, fate lo spelling di un nome.</span></span>"]}
+{"stage":"examples","type":"bullets","title":"Examples","items":["<span lang=\"it\">Luca: elle, u, ci, a.</span>","<span class=\"editorial-label\"><span class=\"editorial-label-main\" lang=\"en\">Spell another name aloud: <b>Sara → esse, a, erre, a</b>. Then spell your own name using Italian letter names.</span><span class=\"editorial-label-sub\" lang=\"it\">Fai lo spelling di un altro nome: <b>Sara → esse, a, erre, a</b>. Poi fai lo spelling del tuo nome con i nomi italiani delle lettere.</span></span>"]}
 ],
 "questions":[
 {"type":"text","kind":"word","prompt":"<span class=\"editorial-label\"><span class=\"editorial-label-main\" lang=\"en\">Write the Italian name of this letter.</span><span class=\"editorial-label-sub\" lang=\"it\">Scrivi il nome italiano della lettera.</span></span> <span lang=\"it\"><b>A</b></span>","model":"a","answers":["a"],"choices":[],"optional_subjects":[],"answer_mode":"accent","hint":"<span class=\"editorial-label\"><span class=\"editorial-label-main\" lang=\"en\">This is a vowel. Write one letter.</span><span class=\"editorial-label-sub\" lang=\"it\">È una vocale. Scrivi una sola lettera.</span></span>","adapted":true,"id":"class2-alphabet-q1","source":"Session 2 notes, 29 September 2026 and existing Alphabet & spelling flashcards","task":"Write the Italian name of the letter.","stimulus":[{"text":"A","lang":"it"}]},
@@ -110,14 +110,14 @@ const sheets=[
 "title":"C and CH sounds",
 "titleIt":"Suoni C e CH",
 "subtitle":"Adapted practice",
-"intro":"<span class=\"editorial-label\"><span class=\"editorial-label-main\" lang=\"en\">Source: Session 2 notes, 29 September 2026. New examples based on the class material.</span><span class=\"editorial-label-sub\" lang=\"it\">Fonte: Session 2 notes, 29 September 2026. Nuovi esempi basati sul materiale del corso.</span></span>",
+"intro":"<span class=\"editorial-label\"><span class=\"editorial-label-main\" lang=\"en\">Compare C and CH, then complete the words with the correct spelling.</span><span class=\"editorial-label-sub\" lang=\"it\">Confronta C e CH, poi completa le parole con la grafia corretta.</span></span>",
 "source":"Session 2 notes, 29 September 2026",
 "sourceKind":"Adapted practice",
 "courseLesson":"L2",
 "libraryAdded":true,
 "study_sections":[
 {"stage":"learn","type":"bullets","title":"Explanation","items":["<span class=\"editorial-label\"><span class=\"editorial-label-main\" lang=\"en\">C before e or i sounds like ch in cheese. Add h to keep the hard sound, as in k in kit. Before a, o or u, C is already hard.</span><span class=\"editorial-label-sub\" lang=\"it\">C davanti a e o i ha un suono dolce. Aggiungi h per mantenere il suono duro. Davanti ad a, o, u il suono è già duro.</span></span>"]},
-{"stage":"examples","type":"bullets","title":"Examples","items":["<span lang=\"it\">cena / che; cinema / chi; casa / come / cucina.</span>","<span class=\"editorial-label\"><span class=\"editorial-label-main\" lang=\"en\">Book reference · p. 224, C/CH and G/GH. These spelling gaps practise words from the lesson.</span><span class=\"editorial-label-sub\" lang=\"it\">Libro · p. 224, C/CH e G/GH. Questi esercizi riprendono parole della lezione.</span></span>"]}
+{"stage":"examples","type":"bullets","title":"Examples","items":["<span lang=\"it\">cena / che; cinema / chi; casa / come / cucina.</span>","<span class=\"editorial-label\"><span class=\"editorial-label-main\" lang=\"en\">Before <b>e</b> or <b>i</b>, C has the sound of “ch” in “chair”: <b>cena, cinema</b>. CH keeps the hard K sound: <b>che, chi</b>.</span><span class=\"editorial-label-sub\" lang=\"it\">Davanti a <b>e</b> o <b>i</b>, C è dolce: <b>cena, cinema</b>. CH mantiene il suono duro: <b>che, chi</b>.</span></span>"]}
 ],
 "questions":[
 {"type":"text","kind":"word","prompt":"<span class=\"editorial-label\"><span class=\"editorial-label-main\" lang=\"en\">Fill the gap. <b>Dinner</b></span><span class=\"editorial-label-sub\" lang=\"it\">Completa la parola. <b>dinner</b></span></span> <span lang=\"it\">____na</span>","model":"ce","answers":["ce"],"choices":[],"optional_subjects":[],"answer_mode":"accent","hint":"<span class=\"editorial-label\"><span class=\"editorial-label-main\" lang=\"en\">Start with the soft sound, like ch in cheese. Use two letters.</span><span class=\"editorial-label-sub\" lang=\"it\">Inizia con il suono dolce di C. Scrivi due lettere.</span></span>","adapted":true,"id":"class2-c-sounds-q1","source":"Session 2 notes, 29 September 2026","task":"Write only the missing letters to spell the Italian word.","stimulus":[{"text":"Dinner","lang":"en","label":"Meaning"},{"text":"____na","lang":"it"}]},
@@ -136,14 +136,14 @@ const sheets=[
 "title":"G and GH sounds",
 "titleIt":"Suoni G e GH",
 "subtitle":"Adapted practice",
-"intro":"<span class=\"editorial-label\"><span class=\"editorial-label-main\" lang=\"en\">Source: Session 2 notes, 29 September 2026. New examples based on the class material.</span><span class=\"editorial-label-sub\" lang=\"it\">Fonte: Session 2 notes, 29 September 2026. Nuovi esempi basati sul materiale del corso.</span></span>",
+"intro":"<span class=\"editorial-label\"><span class=\"editorial-label-main\" lang=\"en\">Compare G and GH, then complete the words with the correct spelling.</span><span class=\"editorial-label-sub\" lang=\"it\">Confronta G e GH, poi completa le parole con la grafia corretta.</span></span>",
 "source":"Session 2 notes, 29 September 2026",
 "sourceKind":"Adapted practice",
 "courseLesson":"L2",
 "libraryAdded":true,
 "study_sections":[
 {"stage":"learn","type":"bullets","title":"Explanation","items":["<span class=\"editorial-label\"><span class=\"editorial-label-main\" lang=\"en\">G before e or i sounds like j in jam. Add h to keep the hard sound, as in g in go. Before a, o or u, G is already hard.</span><span class=\"editorial-label-sub\" lang=\"it\">G davanti a e o i ha un suono dolce. Aggiungi h per mantenere il suono duro. Davanti ad a, o, u il suono è già duro.</span></span>"]},
-{"stage":"examples","type":"bullets","title":"Examples","items":["<span lang=\"it\">gelato / ghepardo; giro / ghiaccio; gatto / gonna / gufo.</span>","<span class=\"editorial-label\"><span class=\"editorial-label-main\" lang=\"en\">Book reference · p. 224, C/CH and G/GH. These spelling gaps practise words from the lesson.</span><span class=\"editorial-label-sub\" lang=\"it\">Libro · p. 224, C/CH e G/GH. Questi esercizi riprendono parole della lezione.</span></span>"]}
+{"stage":"examples","type":"bullets","title":"Examples","items":["<span lang=\"it\">gelato / ghepardo; giro / ghiaccio; gatto / gonna / gufo.</span>","<span class=\"editorial-label\"><span class=\"editorial-label-main\" lang=\"en\">Before <b>e</b> or <b>i</b>, G has the sound of “j” in “job”: <b>gelato, giro</b>. GH keeps the hard G sound: <b>ghepardo, ghiaccio</b>.</span><span class=\"editorial-label-sub\" lang=\"it\">Davanti a <b>e</b> o <b>i</b>, G è dolce: <b>gelato, giro</b>. GH mantiene il suono duro: <b>ghepardo, ghiaccio</b>.</span></span>"]}
 ],
 "questions":[
 {"type":"text","kind":"word","prompt":"<span class=\"editorial-label\"><span class=\"editorial-label-main\" lang=\"en\">Fill the gap. <b>Ice cream</b></span><span class=\"editorial-label-sub\" lang=\"it\">Completa la parola. <b>ice cream</b></span></span> <span lang=\"it\">____lato</span>","model":"ge","answers":["ge"],"choices":[],"optional_subjects":[],"answer_mode":"accent","hint":"<span class=\"editorial-label\"><span class=\"editorial-label-main\" lang=\"en\">Start with the soft sound, like j in jam. Use two letters.</span><span class=\"editorial-label-sub\" lang=\"it\">Inizia con il suono dolce di G. Scrivi due lettere.</span></span>","adapted":true,"id":"class2-g-sounds-q1","source":"Session 2 notes, 29 September 2026","task":"Write only the missing letters to spell the Italian word.","stimulus":[{"text":"Ice cream","lang":"en","label":"Meaning"},{"text":"____lato","lang":"it"}]},
@@ -162,14 +162,14 @@ const sheets=[
 "title":"Definite singular articles",
 "titleIt":"Articoli determinativi singolari",
 "subtitle":"Adapted practice",
-"intro":"<span class=\"editorial-label\"><span class=\"editorial-label-main\" lang=\"en\">Source: Session 2 notes, 29 September 2026. New examples based on the class material.</span><span class=\"editorial-label-sub\" lang=\"it\">Fonte: Session 2 notes, 29 September 2026. Nuovi esempi basati sul materiale del corso.</span></span>",
+"intro":"<span class=\"editorial-label\"><span class=\"editorial-label-main\" lang=\"en\">Choose the singular article for “the” using the noun’s gender and first sound.</span><span class=\"editorial-label-sub\" lang=\"it\">Scegli l’articolo determinativo singolare in base al genere e al suono iniziale del nome.</span></span>",
 "source":"Session 2 notes, 29 September 2026",
 "sourceKind":"Adapted practice",
 "courseLesson":"L2",
 "libraryAdded":true,
 "study_sections":[
 {"stage":"learn","type":"bullets","title":"Explanation","items":["<span class=\"editorial-label\"><span class=\"editorial-label-main\" lang=\"en\">For “the”, start with the noun’s gender. Before a vowel, both masculine and feminine singular take l’. Compare il maestro, lo zio and la zia.</span><span class=\"editorial-label-sub\" lang=\"it\">Per l’articolo determinativo, parti dal genere del nome. Davanti a vocale entrambi i generi hanno l’. Confronta il maestro, lo zio e la zia.</span></span>"]},
-{"stage":"examples","type":"bullets","title":"Examples","items":["<span lang=\"it\">Il maestro / la maestra; l’amico / l’amica.<br>Un amico / un’amica; uno straniero / una straniera.</span>","<span class=\"editorial-label\"><span class=\"editorial-label-main\" lang=\"en\">Session 2 notes · singular definite articles. The homework on p. 172 uses indefinite articles.</span><span class=\"editorial-label-sub\" lang=\"it\">Appunti della lezione 2 · articoli determinativi singolari. I compiti a p. 172 usano gli articoli indeterminativi.</span></span>"]}
+{"stage":"examples","type":"bullets","title":"Examples","items":["<span lang=\"it\">Il maestro / la maestra; l’amico / l’amica.<br>Un amico / un’amica; uno straniero / una straniera.</span>","<span class=\"editorial-label\"><span class=\"editorial-label-main\" lang=\"en\">Compare <b>il libro</b> (the book) with <b>un libro</b> (a book). Both are masculine singular; the article changes from definite to indefinite.</span><span class=\"editorial-label-sub\" lang=\"it\">Confronta <b>il libro</b> con <b>un libro</b>. Entrambi sono maschili singolari; l’articolo passa da determinativo a indeterminativo.</span></span>"]}
 ],
 "questions":[
 {"type":"text","kind":"word","prompt":"<span class=\"editorial-label\"><span class=\"editorial-label-main\" lang=\"en\">Add “the”.</span><span class=\"editorial-label-sub\" lang=\"it\">Inserisci l’articolo determinativo.</span></span> <span lang=\"it\">____ maestro.</span>","model":"il","answers":["il"],"choices":[],"optional_subjects":[],"answer_mode":"accent","hint":"<span class=\"editorial-label\"><span class=\"editorial-label-main\" lang=\"en\">The noun is masculine and begins with a consonant.</span><span class=\"editorial-label-sub\" lang=\"it\">Il nome è maschile e inizia con una consonante.</span></span>","adapted":true,"id":"class2-definite-articles-q1","source":"Session 2 notes, 29 September 2026","task":"Write the missing Italian article for “the”. Enter just the article.","stimulus":[{"text":"____ maestro.","lang":"it"}]},
@@ -187,7 +187,7 @@ const sheets=[
 "title":"Indefinite singular articles",
 "titleIt":"Articoli indeterminativi singolari",
 "subtitle":"Adapted practice",
-"intro":"<span class=\"editorial-label\"><span class=\"editorial-label-main\" lang=\"en\">Source: Session 2 notes, 29 September 2026. New examples based on the class material.</span><span class=\"editorial-label-sub\" lang=\"it\">Fonte: Session 2 notes, 29 September 2026. Nuovi esempi basati sul materiale del corso.</span></span>",
+"intro":"<span class=\"editorial-label\"><span class=\"editorial-label-main\" lang=\"en\">Choose the article for “a” or “an” using the noun’s gender and first sound.</span><span class=\"editorial-label-sub\" lang=\"it\">Scegli l’articolo indeterminativo in base al genere e al suono iniziale del nome.</span></span>",
 "source":"Session 2 notes, 29 September 2026",
 "sourceKind":"Adapted practice",
 "courseLesson":"L2",
@@ -212,7 +212,7 @@ const sheets=[
 "title":"Complete origin and residence replies",
 "titleIt":"Risposte complete su origini e residenza",
 "subtitle":"Adapted practice",
-"intro":"<span class=\"editorial-label\"><span class=\"editorial-label-main\" lang=\"en\">Source: Session 3 notes, 6 October 2026. New examples based on the class material.</span><span class=\"editorial-label-sub\" lang=\"it\">Fonte: Session 3 notes, 6 October 2026. Nuovi esempi basati sul materiale del corso.</span></span>",
+"intro":"<span class=\"editorial-label\"><span class=\"editorial-label-main\" lang=\"en\">Reply in complete sentences about your name, origin and home.</span><span class=\"editorial-label-sub\" lang=\"it\">Rispondi con frasi complete sul tuo nome, sulla provenienza e su dove abiti.</span></span>",
 "source":"Session 3 notes, 6 October 2026",
 "sourceKind":"Adapted practice",
 "courseLesson":"L3",
@@ -239,14 +239,14 @@ const sheets=[
 "title":"Build country names",
 "titleIt":"Forma i nomi dei paesi",
 "subtitle":"Adapted practice",
-"intro":"<span class=\"editorial-label\"><span class=\"editorial-label-main\" lang=\"en\">Source: Session 3 notes, 6 October 2026. New examples based on the class material.</span><span class=\"editorial-label-sub\" lang=\"it\">Fonte: Session 3 notes, 6 October 2026. Nuovi esempi basati sul materiale del corso.</span></span>",
+"intro":"<span class=\"editorial-label\"><span class=\"editorial-label-main\" lang=\"en\">Join the syllables to make Italian country names.</span><span class=\"editorial-label-sub\" lang=\"it\">Unisci le sillabe per formare i nomi dei paesi in italiano.</span></span>",
 "source":"Session 3 notes, 6 October 2026",
 "sourceKind":"Adapted practice",
 "courseLesson":"L3",
 "libraryAdded":true,
 "study_sections":[
 {"stage":"learn","type":"bullets","title":"Explanation","items":["<span class=\"editorial-label\"><span class=\"editorial-label-main\" lang=\"en\">Read each syllable aloud, then join them into one country name. Start with a capital letter.</span><span class=\"editorial-label-sub\" lang=\"it\">Leggi le sillabe ad alta voce, poi uniscile in un nome di paese con la maiuscola.</span></span>"]},
-{"stage":"examples","type":"bullets","title":"Examples","items":["<span lang=\"it\">I + ta + lia → Italia.<br>Io vengo dall’Italia. Io vivo in Italia.</span>","<span class=\"editorial-label\"><span class=\"editorial-label-main\" lang=\"en\">Homework format · p. 165, ex. 8. These examples follow the syllable activity described in the lesson notes.</span><span class=\"editorial-label-sub\" lang=\"it\">Formato dei compiti · p. 165, es. 8. Questi esempi seguono l’attività sulle sillabe descritta negli appunti.</span></span>"]}
+{"stage":"examples","type":"bullets","title":"Examples","items":["<span lang=\"it\">I + ta + lia → Italia.<br>Io vengo dall’Italia. Io vivo in Italia.</span>","<span class=\"editorial-label\"><span class=\"editorial-label-main\" lang=\"en\">Build <b>Fran + cia → Francia</b>. Then use the whole name: <b>Vengo dalla Francia</b> means “I come from France”.</span><span class=\"editorial-label-sub\" lang=\"it\">Forma <b>Fran + cia → Francia</b>. Poi usa il nome completo: <b>Vengo dalla Francia</b> indica la provenienza.</span></span>"]}
 ],
 "questions":[
 {"type":"text","kind":"word","prompt":"<span class=\"editorial-label\"><span class=\"editorial-label-main\" lang=\"en\">Make a country name.</span><span class=\"editorial-label-sub\" lang=\"it\">Forma il nome di un paese.</span></span> <span lang=\"it\">I / ta / lia.</span>","model":"Italia","answers":["Italia"],"choices":[],"optional_subjects":[],"answer_mode":"accent","hint":"<span class=\"editorial-label\"><span class=\"editorial-label-main\" lang=\"en\">Read from left to right. Join the parts into one word.</span><span class=\"editorial-label-sub\" lang=\"it\">Leggi da sinistra a destra. Unisci le sillabe in una parola.</span></span>","adapted":true,"id":"class3-countries-q1","source":"Session 3 notes, 6 October 2026","task":"Join the syllables. Write the country name as one Italian word.","stimulus":[{"text":"I / ta / lia","lang":"it"}]},
@@ -262,7 +262,7 @@ const sheets=[
 "title":"Nationality and agreement",
 "titleIt":"Nazionalità e concordanza",
 "subtitle":"Adapted practice",
-"intro":"<span class=\"editorial-label\"><span class=\"editorial-label-main\" lang=\"en\">Source: Session 3 notes, 6 October 2026. New examples based on the class material.</span><span class=\"editorial-label-sub\" lang=\"it\">Fonte: Session 3 notes, 6 October 2026. Nuovi esempi basati sul materiale del corso.</span></span>",
+"intro":"<span class=\"editorial-label\"><span class=\"editorial-label-main\" lang=\"en\">Make the nationality ending agree with the person you describe.</span><span class=\"editorial-label-sub\" lang=\"it\">Concorda la desinenza della nazionalità con la persona che descrivi.</span></span>",
 "source":"Session 3 notes, 6 October 2026",
 "sourceKind":"Adapted practice",
 "courseLesson":"L3",
@@ -286,14 +286,14 @@ const sheets=[
 "title":"Put a conversation together",
 "titleIt":"Ricostruisci una conversazione",
 "subtitle":"Adapted practice",
-"intro":"<span class=\"editorial-label\"><span class=\"editorial-label-main\" lang=\"en\">Source: Session 3 notes, 6 October 2026. New examples based on the class material.</span><span class=\"editorial-label-sub\" lang=\"it\">Fonte: Session 3 notes, 6 October 2026. Nuovi esempi basati sul materiale del corso.</span></span>",
+"intro":"<span class=\"editorial-label\"><span class=\"editorial-label-main\" lang=\"en\">Put greetings, questions and replies in a natural conversation order.</span><span class=\"editorial-label-sub\" lang=\"it\">Metti saluti, domande e risposte nell’ordine naturale di una conversazione.</span></span>",
 "source":"Session 3 notes, 6 October 2026",
 "sourceKind":"Adapted practice",
 "courseLesson":"L3",
 "libraryAdded":true,
 "study_sections":[
 {"stage":"learn","type":"bullets","title":"Explanation","items":["<span class=\"editorial-label\"><span class=\"editorial-label-main\" lang=\"en\">Use the register consistently. Each reply responds to the preceding speaker. These short dialogues adapt the supplied model.</span><span class=\"editorial-label-sub\" lang=\"it\">Mantieni lo stesso registro. Ogni risposta risponde alla persona precedente. Questi brevi dialoghi adattano il modello fornito.</span></span>"]},
-{"stage":"examples","type":"bullets","title":"Examples","items":["<span lang=\"it\">Come ti chiami? / Come si chiama?<br>Da dove vieni? / Da dove viene?</span>","<span class=\"editorial-label\"><span class=\"editorial-label-main\" lang=\"en\">Book references · p. 12, ex. 8–9 for picture dialogues. Homework · p. 165, ex. 9 for dialogue ordering. The conversations here are new examples.</span><span class=\"editorial-label-sub\" lang=\"it\">Libro · p. 12, es. 8–9 sui dialoghi con immagini. Compiti · p. 165, es. 9 sul riordino. Qui trovi dialoghi di esempio.</span></span>"]}
+{"stage":"examples","type":"bullets","title":"Examples","items":["<span lang=\"it\">Come ti chiami? / Come si chiama?<br>Da dove vieni? / Da dove viene?</span>","<span class=\"editorial-label\"><span class=\"editorial-label-main\" lang=\"en\">Use <b>Come ti chiami?</b> with a friend and <b>Come si chiama?</b> in a formal conversation. A reply can begin <b>Mi chiamo…</b>.</span><span class=\"editorial-label-sub\" lang=\"it\">Usa <b>Come ti chiami?</b> con un amico e <b>Come si chiama?</b> in una conversazione formale. Puoi rispondere <b>Mi chiamo…</b>.</span></span>"]}
 ],
 "questions":[
 {"type":"order","kind":"ordering","prompt":"<span class=\"editorial-label\"><span class=\"editorial-label-main\" lang=\"en\">Put the informal conversation in order.</span><span class=\"editorial-label-sub\" lang=\"it\">Riordina il dialogo informale.</span></span>","model":"[\"0\",\"1\",\"2\",\"3\",\"4\",\"5\"]","answers":["[\"0\",\"1\",\"2\",\"3\",\"4\",\"5\"]"],"choices":[],"optional_subjects":[],"answer_mode":"order","hint":"<span class=\"editorial-label\"><span class=\"editorial-label-main\" lang=\"en\">Start with the greeting. Put each answer after its question.</span><span class=\"editorial-label-sub\" lang=\"it\">Inizia dal saluto. Metti ogni risposta dopo la sua domanda.</span></span>","adapted":true,"items":[{"id":"0","text":"A: Ciao! Mi chiamo Marco. Come ti chiami?"},{"id":"1","text":"B: Mi chiamo Anna. Piacere! Di dove sei?"},{"id":"2","text":"A: Sono di Napoli. E tu?"},{"id":"3","text":"B: Sono di Roma. Dove vivi?"},{"id":"4","text":"A: Vivo a Napoli. E tu?"},{"id":"5","text":"B: Abito a Roma."}],"id":"class3-dialogues-q1","source":"Session 3 notes, 6 October 2026","explanation":"","task":"Put the lines of this informal conversation in order. Start with the greeting.","stimulus":[]},
@@ -305,14 +305,14 @@ const sheets=[
 "title":"Avere: complete the form",
 "titleIt":"Avere: completa la forma",
 "subtitle":"Homework",
-"intro":"<span class=\"editorial-label\"><span class=\"editorial-label-main\" lang=\"en\">Source: Verbo Avere Homework, Exercise 1. Answer keys derived from the supplied lesson tables unless a teacher key was supplied.</span><span class=\"editorial-label-sub\" lang=\"it\">Fonte: Verbo Avere Homework, Exercise 1. Soluzioni ricavate dalle tabelle della lezione, salvo chiavi del docente.</span></span>",
+"intro":"<span class=\"editorial-label\"><span class=\"editorial-label-main\" lang=\"en\">Complete all six present-tense forms of avere.</span><span class=\"editorial-label-sub\" lang=\"it\">Completa tutte e sei le forme del presente di avere.</span></span>",
 "source":"Verbo Avere Homework, Exercise 1",
 "sourceKind":"Homework",
 "courseLesson":"L4",
 "libraryAdded":true,
 "study_sections":[
 {"stage":"learn","type":"bullets","title":"Explanation","items":["<span class=\"editorial-label\"><span class=\"editorial-label-main\" lang=\"en\">Avere: io ho, tu hai, lui/lei/Lei ha, noi abbiamo, voi avete, loro hanno. H is silent but changes the written word.</span><span class=\"editorial-label-sub\" lang=\"it\">Avere: io ho, tu hai, lui/lei/Lei ha, noi abbiamo, voi avete, loro hanno. La H è muta ma cambia la parola scritta.</span></span>"]},
-{"stage":"examples","type":"bullets","title":"Examples","items":["<span lang=\"it\">Io ho una macchina. Noi abbiamo un cane.</span>","<span class=\"editorial-label\"><span class=\"editorial-label-main\" lang=\"en\">Verbo Avere Homework · p. 1, ex. 1.</span><span class=\"editorial-label-sub\" lang=\"it\">Verbo Avere Homework · p. 1, es. 1.</span></span>"]}
+{"stage":"examples","type":"bullets","title":"Examples","items":["<span lang=\"it\">Io ho una macchina. Noi abbiamo un cane.</span>","<span class=\"editorial-label\"><span class=\"editorial-label-main\" lang=\"en\">Change the person and the verb together: <b>io ho</b> (I have), <b>noi abbiamo</b> (we have), <b>loro hanno</b> (they have).</span><span class=\"editorial-label-sub\" lang=\"it\">Cambia insieme persona e verbo: <b>io ho</b>, <b>noi abbiamo</b>, <b>loro hanno</b>.</span></span>"]}
 ],
 "questions":[
 {"type":"text","kind":"word","prompt":"<span class=\"editorial-label\"><span class=\"editorial-label-main\" lang=\"en\">Complete with avere.</span><span class=\"editorial-label-sub\" lang=\"it\">Completa con avere.</span></span> <span lang=\"it\">Io ___ una macchina.</span>","model":"ho","answers":["ho"],"choices":[],"optional_subjects":[],"answer_mode":"accent","hint":"<span class=\"editorial-label\"><span class=\"editorial-label-main\" lang=\"en\">You are speaking about yourself. Use the io form of avere.</span><span class=\"editorial-label-sub\" lang=\"it\">Parli di te. Usa la forma io di avere.</span></span>","adapted":false,"id":"class4-avere-homework-q1","source":"Verbo Avere Homework, Exercise 1","task":"Write the missing present-tense form of avere.","stimulus":[{"text":"Io ___ una macchina.","lang":"it"}]},
@@ -328,14 +328,14 @@ const sheets=[
 "title":"With or without H",
 "titleIt":"Con o senza H",
 "subtitle":"Class exercise",
-"intro":"<span class=\"editorial-label\"><span class=\"editorial-label-main\" lang=\"en\">Worksheet · Verbo Avere Homework, Exercise 2.</span><span class=\"editorial-label-sub\" lang=\"it\">Foglio di esercizi · Verbo Avere Homework, Exercise 2.</span></span>",
+"intro":"<span class=\"editorial-label\"><span class=\"editorial-label-main\" lang=\"en\">Use the meaning of the sentence to choose whether the word needs a silent H.</span><span class=\"editorial-label-sub\" lang=\"it\">Usa il significato della frase per decidere se la parola richiede la H muta.</span></span>",
 "source":"Verbo Avere Homework, Exercise 2",
 "sourceKind":"Class exercise",
 "courseLesson":"L4",
 "libraryAdded":true,
 "study_sections":[
 {"stage":"learn","type":"bullets","title":"Explanation","items":["<span class=\"editorial-label\"><span class=\"editorial-label-main\" lang=\"en\">Avere: io ho, tu hai, lui/lei/Lei ha, noi abbiamo, voi avete, loro hanno. H is silent but changes the written word.</span><span class=\"editorial-label-sub\" lang=\"it\">Avere: io ho, tu hai, lui/lei/Lei ha, noi abbiamo, voi avete, loro hanno. La H è muta ma cambia la parola scritta.</span></span>"]},
-{"stage":"examples","type":"bullets","title":"Examples","items":["<span lang=\"it\">Ho fame. Tè o caffè?<br>Lei ha un figlio. Vado a Roma.<br>Hanno vent’anni. Un anno.</span>","<span class=\"editorial-label\"><span class=\"editorial-label-main\" lang=\"en\">Verbo Avere Homework · p. 1, ex. 2.</span><span class=\"editorial-label-sub\" lang=\"it\">Verbo Avere Homework · p. 1, es. 2.</span></span>"]}
+{"stage":"examples","type":"bullets","title":"Examples","items":["<span lang=\"it\">Ho fame. Tè o caffè?<br>Lei ha un figlio. Vado a Roma.<br>Hanno vent’anni. Un anno.</span>","<span class=\"editorial-label\"><span class=\"editorial-label-main\" lang=\"en\">The H is silent but changes the meaning: <b>ho</b> = I have, <b>o</b> = or; <b>ha</b> = has, <b>a</b> = to/at; <b>hanno</b> = they have, <b>anno</b> = year.</span><span class=\"editorial-label-sub\" lang=\"it\">La H è muta ma cambia il significato: <b>ho, ha, hanno</b> sono forme di avere; <b>o</b> indica un’alternativa, <b>a</b> è una preposizione e <b>anno</b> indica il periodo di dodici mesi.</span></span>"]}
 ],
 "questions":[
 {"type":"choice","kind":"choice","prompt":"<span class=\"editorial-label\"><span class=\"editorial-label-main\" lang=\"en\">Choose the missing word.</span><span class=\"editorial-label-sub\" lang=\"it\">Scegli la parola mancante.</span></span> <span lang=\"it\">Io ___ fame.</span>","model":"ho","answers":["ho"],"choices":["ho","o"],"optional_subjects":[],"answer_mode":"accent","hint":"<span class=\"editorial-label\"><span class=\"editorial-label-main\" lang=\"en\">Io is the person who is hungry. You need a verb.</span><span class=\"editorial-label-sub\" lang=\"it\">Io è la persona che ha fame. Serve un verbo.</span></span>","id":"class4-silent-h-q1","source":"Verbo Avere Homework, Exercise 2","worksheetOrder":true,"task":"Choose the missing word. Decide whether it needs a silent h.","stimulus":[{"text":"Io ___ fame.","lang":"it"}]},
@@ -351,14 +351,14 @@ const sheets=[
 "title":"Ages: complete the sentence",
 "titleIt":"Età: completa la frase",
 "subtitle":"Adapted homework",
-"intro":"<span class=\"editorial-label\"><span class=\"editorial-label-main\" lang=\"en\">Source: Verbo Avere Homework, Exercise 3. Answer keys derived from the supplied lesson tables unless a teacher key was supplied.</span><span class=\"editorial-label-sub\" lang=\"it\">Fonte: Verbo Avere Homework, Exercise 3. Soluzioni ricavate dalle tabelle della lezione, salvo chiavi del docente.</span></span>",
+"intro":"<span class=\"editorial-label\"><span class=\"editorial-label-main\" lang=\"en\">Use avere to say someone’s age, writing the number in Italian words.</span><span class=\"editorial-label-sub\" lang=\"it\">Usa avere per dire l’età e scrivi il numero in lettere italiane.</span></span>",
 "source":"Verbo Avere Homework, Exercise 3",
 "sourceKind":"Adapted homework",
 "courseLesson":"L4",
 "libraryAdded":true,
 "study_sections":[
 {"stage":"learn","type":"bullets","title":"Explanation","items":["<span class=\"editorial-label\"><span class=\"editorial-label-main\" lang=\"en\">Avere: io ho, tu hai, lui/lei/Lei ha, noi abbiamo, voi avete, loro hanno. H is silent but changes the written word.</span><span class=\"editorial-label-sub\" lang=\"it\">Avere: io ho, tu hai, lui/lei/Lei ha, noi abbiamo, voi avete, loro hanno. La H è muta ma cambia la parola scritta.</span></span>"]},
-{"stage":"examples","type":"bullets","title":"Examples","items":["<span lang=\"it\">Ho diciannove anni. Quanti anni hai?</span>","<span class=\"editorial-label\"><span class=\"editorial-label-main\" lang=\"en\">Verbo Avere Homework · p. 2, ex. 3.</span><span class=\"editorial-label-sub\" lang=\"it\">Verbo Avere Homework · p. 2, es. 3.</span></span>"]}
+{"stage":"examples","type":"bullets","title":"Examples","items":["<span lang=\"it\">Ho diciannove anni. Quanti anni hai?</span>","<span class=\"editorial-label\"><span class=\"editorial-label-main\" lang=\"en\">Keep <b>anni</b> after the number: <b>Ho ventiquattro anni</b> means “I am twenty-four”. To ask a friend, use <b>Quanti anni hai?</b>.</span><span class=\"editorial-label-sub\" lang=\"it\">Metti <b>anni</b> dopo il numero: <b>Ho ventiquattro anni</b>. Per chiedere l’età a un amico, usa <b>Quanti anni hai?</b>.</span></span>"]}
 ],
 "questions":[
 {"type":"text","kind":"sentence","prompt":"<span class=\"editorial-label\"><span class=\"editorial-label-main\" lang=\"en\">Write the sentence and spell the numbers.</span><span class=\"editorial-label-sub\" lang=\"it\">Scrivi la frase con i numeri in lettere.</span></span> <span lang=\"it\">Mia sorella ___ (20) anni.</span>","model":"Mia sorella ha venti anni.","answers":["Mia sorella ha venti anni.","Mia sorella ha vent’anni.","Mia sorella ha venti anni"],"choices":[],"optional_subjects":[],"answer_mode":"accent","hint":"<span class=\"editorial-label\"><span class=\"editorial-label-main\" lang=\"en\">Mia sorella means “my sister”. Use avere for one person.</span><span class=\"editorial-label-sub\" lang=\"it\">Mia sorella è una sola persona. Usa avere al singolare.</span></span>","adapted":true,"id":"class4-ages-homework-q1","source":"Verbo Avere Homework, Exercise 3","task":"Write the whole sentence using avere. Spell out the numbers in Italian.","stimulus":[{"text":"Mia sorella ___ (20) anni.","lang":"it"}]},
@@ -373,14 +373,14 @@ const sheets=[
 "title":"Avere: classroom choices",
 "titleIt":"Avere: scelta della forma",
 "subtitle":"Class exercise",
-"intro":"<span class=\"editorial-label\"><span class=\"editorial-label-main\" lang=\"en\">Worksheet · Verbo Avere Esercizio, 10 classroom questions.</span><span class=\"editorial-label-sub\" lang=\"it\">Foglio di esercizi · Verbo Avere Esercizio, 10 classroom questions.</span></span>",
+"intro":"<span class=\"editorial-label\"><span class=\"editorial-label-main\" lang=\"en\">Choose the form of avere that agrees with the subject.</span><span class=\"editorial-label-sub\" lang=\"it\">Scegli la forma di avere che concorda con il soggetto.</span></span>",
 "source":"Verbo Avere Esercizio, 10 classroom questions",
 "sourceKind":"Class exercise",
 "courseLesson":"L4",
 "libraryAdded":true,
 "study_sections":[
 {"stage":"learn","type":"bullets","title":"Explanation","items":["<span class=\"editorial-label\"><span class=\"editorial-label-main\" lang=\"en\">Avere: io ho, tu hai, lui/lei/Lei ha, noi abbiamo, voi avete, loro hanno. H is silent but changes the written word.</span><span class=\"editorial-label-sub\" lang=\"it\">Avere: io ho, tu hai, lui/lei/Lei ha, noi abbiamo, voi avete, loro hanno. La H è muta ma cambia la parola scritta.</span></span>"]},
-{"stage":"examples","type":"bullets","title":"Examples","items":["<span lang=\"it\">Io ho fame. Tu hai ragione. Noi abbiamo un problema.</span>","<span class=\"editorial-label\"><span class=\"editorial-label-main\" lang=\"en\">Verbo Avere Esercizio · p. 1.</span><span class=\"editorial-label-sub\" lang=\"it\">Verbo Avere Esercizio · p. 1.</span></span>"]}
+{"stage":"examples","type":"bullets","title":"Examples","items":["<span lang=\"it\">Io ho fame. Tu hai ragione. Noi abbiamo un problema.</span>","<span class=\"editorial-label\"><span class=\"editorial-label-main\" lang=\"en\">Some everyday feelings use avere: <b>ho fame</b> = I am hungry; <b>ho freddo</b> = I feel cold. Choose the verb form for the person.</span><span class=\"editorial-label-sub\" lang=\"it\">Alcune sensazioni si esprimono con avere: <b>ho fame</b>, <b>ho freddo</b>. Scegli la forma del verbo in base alla persona.</span></span>"]}
 ],
 "questions":[
 {"type":"choice","kind":"choice","prompt":"<span class=\"editorial-label\"><span class=\"editorial-label-main\" lang=\"en\">Complete with avere.</span><span class=\"editorial-label-sub\" lang=\"it\">Completa con avere.</span></span> <span lang=\"it\">Io _____ fame.</span>","model":"ho","answers":["ho"],"choices":["ho","ha","hai"],"optional_subjects":[],"answer_mode":"accent","hint":"<span class=\"editorial-label\"><span class=\"editorial-label-main\" lang=\"en\">You are speaking about yourself. Use the io form of avere.</span><span class=\"editorial-label-sub\" lang=\"it\">Parli di te. Usa la forma io di avere.</span></span>","id":"class4-avere-class-q1","source":"Verbo Avere Esercizio, 10 classroom questions","worksheetOrder":true,"task":"Choose the form of avere that fits the person in the sentence.","stimulus":[{"text":"Io _____ fame.","lang":"it"}]},
@@ -400,7 +400,7 @@ const sheets=[
 "title":"Talking about family",
 "titleIt":"Parlare della famiglia",
 "subtitle":"Adapted practice",
-"intro":"<span class=\"editorial-label\"><span class=\"editorial-label-main\" lang=\"en\">Source: Session 4 notes, family dialogue. New examples based on the class material.</span><span class=\"editorial-label-sub\" lang=\"it\">Fonte: Session 4 notes, family dialogue. Nuovi esempi basati sul materiale del corso.</span></span>",
+"intro":"<span class=\"editorial-label\"><span class=\"editorial-label-main\" lang=\"en\">Match family words and use them in short replies.</span><span class=\"editorial-label-sub\" lang=\"it\">Abbina i nomi dei familiari e usali in brevi risposte.</span></span>",
 "source":"Session 4 notes, family dialogue",
 "sourceKind":"Adapted practice",
 "courseLesson":"L4",
@@ -421,14 +421,14 @@ const sheets=[
 "title":"Singular to plural",
 "titleIt":"Dal singolare al plurale",
 "subtitle":"Homework",
-"intro":"<span class=\"editorial-label\"><span class=\"editorial-label-main\" lang=\"en\">Source: Homework Singolare-Plurale, Exercises A to D, A. Answer keys derived from the supplied lesson tables unless a teacher key was supplied.</span><span class=\"editorial-label-sub\" lang=\"it\">Fonte: Homework Singolare-Plurale, Exercises A to D, A. Soluzioni ricavate dalle tabelle della lezione, salvo chiavi del docente.</span></span>",
+"intro":"<span class=\"editorial-label\"><span class=\"editorial-label-main\" lang=\"en\">Change the article and noun together to make the whole phrase plural.</span><span class=\"editorial-label-sub\" lang=\"it\">Cambia insieme articolo e nome per mettere al plurale tutta l’espressione.</span></span>",
 "source":"Homework Singolare-Plurale, Exercises A to D, A",
 "sourceKind":"Homework",
 "courseLesson":"L5",
 "libraryAdded":true,
 "study_sections":[
 {"stage":"learn","type":"bullets","title":"Explanation","items":["<span class=\"editorial-label\"><span class=\"editorial-label-main\" lang=\"en\">Change the article and noun together. Keep gender, number and the opening sound in view.</span><span class=\"editorial-label-sub\" lang=\"it\">Cambia insieme articolo e nome. Osserva genere, numero e suono iniziale.</span></span>","<span lang=\"it\">il libro → i libri; la casa → le case; l’amico → gli amici; l’amica → le amiche.</span>"]},
-{"stage":"examples","type":"bullets","title":"Examples","items":["<span lang=\"it\">Il cane → i cani.<br>Lo studente → gli studenti.</span>","<span class=\"editorial-label\"><span class=\"editorial-label-main\" lang=\"en\">Homework Singolare–Plurale · p. 1, A. Book grammar · pp. 126–127.</span><span class=\"editorial-label-sub\" lang=\"it\">Homework Singolare–Plurale · p. 1, A. Grammatica del libro · pp. 126–127.</span></span>"]}
+{"stage":"examples","type":"bullets","title":"Examples","items":["<span lang=\"it\">Il cane → i cani.<br>Lo studente → gli studenti.</span>","<span class=\"editorial-label\"><span class=\"editorial-label-main\" lang=\"en\">Change both parts: <b>il libro → i libri</b> (the book → the books); <b>la casa → le case</b> (the house → the houses).</span><span class=\"editorial-label-sub\" lang=\"it\">Cambia entrambe le parti: <b>il libro → i libri</b>; <b>la casa → le case</b>.</span></span>"]}
 ],
 "questions":[
 {"type":"text","kind":"phrase","prompt":"<span class=\"editorial-label\"><span class=\"editorial-label-main\" lang=\"en\">Make the phrase plural.</span><span class=\"editorial-label-sub\" lang=\"it\">Metti al plurale.</span></span> <span lang=\"it\">il telefono</span>","model":"i telefoni","answers":["i telefoni"],"choices":[],"optional_subjects":[],"answer_mode":"accent","hint":"<span class=\"editorial-label\"><span class=\"editorial-label-main\" lang=\"en\">The word for “phone” is masculine. You need the plural article and noun.</span><span class=\"editorial-label-sub\" lang=\"it\">Il nome è maschile. Serve il plurale di articolo e nome.</span></span>","adapted":false,"id":"class5-plurals-a-q1","source":"Homework Singolare-Plurale, Exercises A to D, A","task":"Write the plural of the whole phrase. Include the article and the noun.","stimulus":[{"text":"il telefono","lang":"it"}]},
@@ -446,14 +446,14 @@ const sheets=[
 "title":"Choose the plural article",
 "titleIt":"Scegli l’articolo plurale",
 "subtitle":"Homework",
-"intro":"<span class=\"editorial-label\"><span class=\"editorial-label-main\" lang=\"en\">Source: Homework Singolare-Plurale, Exercises A to D, B. Answer keys derived from the supplied lesson tables unless a teacher key was supplied.</span><span class=\"editorial-label-sub\" lang=\"it\">Fonte: Homework Singolare-Plurale, Exercises A to D, B. Soluzioni ricavate dalle tabelle della lezione, salvo chiavi del docente.</span></span>",
+"intro":"<span class=\"editorial-label\"><span class=\"editorial-label-main\" lang=\"en\">Choose the plural article that matches each noun.</span><span class=\"editorial-label-sub\" lang=\"it\">Scegli l’articolo plurale adatto a ogni nome.</span></span>",
 "source":"Homework Singolare-Plurale, Exercises A to D, B",
 "sourceKind":"Homework",
 "courseLesson":"L5",
 "libraryAdded":true,
 "study_sections":[
 {"stage":"learn","type":"bullets","title":"Explanation","items":["<span class=\"editorial-label\"><span class=\"editorial-label-main\" lang=\"en\">Change the article and noun together. Keep gender, number and the opening sound in view.</span><span class=\"editorial-label-sub\" lang=\"it\">Cambia insieme articolo e nome. Osserva genere, numero e suono iniziale.</span></span>","<span lang=\"it\">il libro → i libri; la casa → le case; l’amico → gli amici; l’amica → le amiche.</span>"]},
-{"stage":"examples","type":"bullets","title":"Examples","items":["<span lang=\"it\">Il cane → i cani.<br>Lo studente → gli studenti.</span>","<span class=\"editorial-label\"><span class=\"editorial-label-main\" lang=\"en\">Homework Singolare–Plurale · pp. 1–2, B. Book grammar · pp. 126–127.</span><span class=\"editorial-label-sub\" lang=\"it\">Homework Singolare–Plurale · pp. 1–2, B. Grammatica del libro · pp. 126–127.</span></span>"]}
+{"stage":"examples","type":"bullets","title":"Examples","items":["<span lang=\"it\">Il cane → i cani.<br>Lo studente → gli studenti.</span>","<span class=\"editorial-label\"><span class=\"editorial-label-main\" lang=\"en\">Use <b>i</b> for most masculine consonant beginnings, <b>gli</b> for a vowel or a special beginning such as S + consonant, and <b>le</b> for feminine plural nouns.</span><span class=\"editorial-label-sub\" lang=\"it\">Usa <b>i</b> davanti alla maggior parte dei nomi maschili che iniziano per consonante, <b>gli</b> davanti a una vocale o a un inizio speciale come S + consonante, e <b>le</b> per i nomi femminili plurali.</span></span>"]}
 ],
 "questions":[
 {"type":"text","kind":"word","prompt":"<span class=\"editorial-label\"><span class=\"editorial-label-main\" lang=\"en\">Add i, gli or le.</span><span class=\"editorial-label-sub\" lang=\"it\">Inserisci i, gli o le.</span></span> <span lang=\"it\">____ telefoni.</span>","model":"i","answers":["i"],"choices":[],"optional_subjects":[],"answer_mode":"accent","hint":"<span class=\"editorial-label\"><span class=\"editorial-label-main\" lang=\"en\">The word for “phone” is masculine. You need the plural article.</span><span class=\"editorial-label-sub\" lang=\"it\">Il nome è maschile. Serve il plurale dell’articolo.</span></span>","adapted":false,"id":"class5-plurals-b-q1","source":"Homework Singolare-Plurale, Exercises A to D, B","task":"Write the missing plural article for “the”. Use i, gli or le.","stimulus":[{"text":"____ telefoni.","lang":"it"}]},
@@ -471,14 +471,14 @@ const sheets=[
 "title":"Plural to singular",
 "titleIt":"Dal plurale al singolare",
 "subtitle":"Homework",
-"intro":"<span class=\"editorial-label\"><span class=\"editorial-label-main\" lang=\"en\">Source: Homework Singolare-Plurale, Exercises A to D, C. Answer keys derived from the supplied lesson tables unless a teacher key was supplied.</span><span class=\"editorial-label-sub\" lang=\"it\">Fonte: Homework Singolare-Plurale, Exercises A to D, C. Soluzioni ricavate dalle tabelle della lezione, salvo chiavi del docente.</span></span>",
+"intro":"<span class=\"editorial-label\"><span class=\"editorial-label-main\" lang=\"en\">Change the article and noun together to make the whole phrase singular.</span><span class=\"editorial-label-sub\" lang=\"it\">Cambia insieme articolo e nome per mettere al singolare tutta l’espressione.</span></span>",
 "source":"Homework Singolare-Plurale, Exercises A to D, C",
 "sourceKind":"Homework",
 "courseLesson":"L5",
 "libraryAdded":true,
 "study_sections":[
 {"stage":"learn","type":"bullets","title":"Explanation","items":["<span class=\"editorial-label\"><span class=\"editorial-label-main\" lang=\"en\">Change the article and noun together. Keep gender, number and the opening sound in view.</span><span class=\"editorial-label-sub\" lang=\"it\">Cambia insieme articolo e nome. Osserva genere, numero e suono iniziale.</span></span>","<span lang=\"it\">il libro → i libri; la casa → le case; l’amico → gli amici; l’amica → le amiche.</span>"]},
-{"stage":"examples","type":"bullets","title":"Examples","items":["<span lang=\"it\">Il cane → i cani.<br>Lo studente → gli studenti.</span>","<span class=\"editorial-label\"><span class=\"editorial-label-main\" lang=\"en\">Homework Singolare–Plurale · p. 2, C. Book grammar · pp. 126–127.</span><span class=\"editorial-label-sub\" lang=\"it\">Homework Singolare–Plurale · p. 2, C. Grammatica del libro · pp. 126–127.</span></span>"]}
+{"stage":"examples","type":"bullets","title":"Examples","items":["<span lang=\"it\">Il cane → i cani.<br>Lo studente → gli studenti.</span>","<span class=\"editorial-label\"><span class=\"editorial-label-main\" lang=\"en\">Work backwards from the plural: <b>i libri → il libro</b>; <b>le case → la casa</b>. Check the noun’s first sound before choosing il, lo or l’.</span><span class=\"editorial-label-sub\" lang=\"it\">Parti dal plurale e torna al singolare: <b>i libri → il libro</b>; <b>le case → la casa</b>. Controlla il suono iniziale del nome prima di scegliere il, lo o l’.</span></span>"]}
 ],
 "questions":[
 {"type":"text","kind":"phrase","prompt":"<span class=\"editorial-label\"><span class=\"editorial-label-main\" lang=\"en\">Make the phrase singular.</span><span class=\"editorial-label-sub\" lang=\"it\">Metti al singolare.</span></span> <span lang=\"it\">i treni</span>","model":"il treno","answers":["il treno"],"choices":[],"optional_subjects":[],"answer_mode":"accent","hint":"<span class=\"editorial-label\"><span class=\"editorial-label-main\" lang=\"en\">The word for “train” is masculine. You need the singular article and noun.</span><span class=\"editorial-label-sub\" lang=\"it\">Il nome è maschile. Serve il singolare di articolo e nome.</span></span>","adapted":false,"id":"class5-plurals-c-q1","source":"Homework Singolare-Plurale, Exercises A to D, C","task":"Write the singular of the whole phrase. Include the article and the noun.","stimulus":[{"text":"i treni","lang":"it"}]},
@@ -496,14 +496,14 @@ const sheets=[
 "title":"Correct article and noun mistakes",
 "titleIt":"Correggi articolo e nome",
 "subtitle":"Homework",
-"intro":"<span class=\"editorial-label\"><span class=\"editorial-label-main\" lang=\"en\">Worksheet · Homework Singolare-Plurale, Exercises A to D, D.</span><span class=\"editorial-label-sub\" lang=\"it\">Foglio di esercizi · Homework Singolare-Plurale, Exercises A to D, D.</span></span>",
+"intro":"<span class=\"editorial-label\"><span class=\"editorial-label-main\" lang=\"en\">Correct the article and noun so the phrase matches its English meaning.</span><span class=\"editorial-label-sub\" lang=\"it\">Correggi articolo e nome perché l’espressione corrisponda al significato inglese.</span></span>",
 "source":"Homework Singolare-Plurale, Exercises A to D, D",
 "sourceKind":"Homework",
 "courseLesson":"L5",
 "libraryAdded":true,
 "study_sections":[
 {"stage":"learn","type":"bullets","title":"Explanation","items":["<span class=\"editorial-label\"><span class=\"editorial-label-main\" lang=\"en\">Change the article and noun together. Keep gender, number and the opening sound in view.</span><span class=\"editorial-label-sub\" lang=\"it\">Cambia insieme articolo e nome. Osserva genere, numero e suono iniziale.</span></span>","<span lang=\"it\">il libro → i libri; la casa → le case; l’amico → gli amici; l’amica → le amiche.</span>"]},
-{"stage":"examples","type":"bullets","title":"Examples","items":["<span lang=\"it\">Il cane → i cani.<br>Lo studente → gli studenti.</span>","<span class=\"editorial-label\"><span class=\"editorial-label-main\" lang=\"en\">Homework Singolare–Plurale · p. 2, D. Book grammar · pp. 126–127.</span><span class=\"editorial-label-sub\" lang=\"it\">Homework Singolare–Plurale · p. 2, D. Grammatica del libro · pp. 126–127.</span></span>"]}
+{"stage":"examples","type":"bullets","title":"Examples","items":["<span lang=\"it\">Il cane → i cani.<br>Lo studente → gli studenti.</span>","<span class=\"editorial-label\"><span class=\"editorial-label-main\" lang=\"en\">Check three things: gender, number and the noun’s first sound. <b>Gli studenti</b> is masculine plural and starts with S + consonant.</span><span class=\"editorial-label-sub\" lang=\"it\">Controlla tre aspetti: genere, numero e suono iniziale del nome. <b>Gli studenti</b> è maschile plurale e inizia con S + consonante.</span></span>"]}
 ],
 "questions":[
 {"type":"text","kind":"phrase","prompt":"<span class=\"editorial-label\"><span class=\"editorial-label-main\" lang=\"en\">Correct the phrase for “trains”.</span><span class=\"editorial-label-sub\" lang=\"it\">Correggi la frase per dire “trains”.</span></span> <span lang=\"it\">il treni</span>","model":"i treni","answers":["i treni"],"choices":[],"optional_subjects":[],"answer_mode":"accent","hint":"<span class=\"editorial-label\"><span class=\"editorial-label-main\" lang=\"en\">The word for “train” is masculine. You need the plural article and noun.</span><span class=\"editorial-label-sub\" lang=\"it\">Il nome è maschile. Serve il plurale di articolo e nome.</span></span>","adapted":true,"id":"class5-plurals-d-q1","source":"Homework Singolare-Plurale, Exercises A to D, D","task":"Correct the Italian phrase to match the English meaning. Write the article and the noun.","stimulus":[{"text":"the trains","lang":"en","label":"Meaning"},{"text":"il treni","lang":"it","label":"Phrase to correct"}]},
@@ -521,7 +521,7 @@ const sheets=[
 "title":"Some: articles, quantities and sentences",
 "titleIt":"Alcuni: articoli, quantità e frasi",
 "subtitle":"Adapted practice",
-"intro":"<span class=\"editorial-label\"><span class=\"editorial-label-main\" lang=\"en\">Source: Session 4 plural articles; Session 6 group activity and essere tables. New examples based on the class material.</span><span class=\"editorial-label-sub\" lang=\"it\">Fonte: Session 4 plural articles; Session 6 group activity and essere tables. Nuovi esempi basati sul materiale del corso.</span></span>",
+"intro":"<span class=\"editorial-label\"><span class=\"editorial-label-main\" lang=\"en\">Build phrases with “some” using dei, degli or delle.</span><span class=\"editorial-label-sub\" lang=\"it\">Forma espressioni con dei, degli o delle.</span></span>",
 "source":"Session 4 plural articles; Session 6 group activity and essere tables",
 "sourceKind":"Adapted practice",
 "courseLesson":"L4",
@@ -550,7 +550,7 @@ const sheets=[
 "title":"C sounds · sort the words",
 "titleIt":"Suoni di C · raggruppa le parole",
 "subtitle":"Homework",
-"intro":"<span class=\"editorial-label\"><span class=\"editorial-label-main\" lang=\"en\">EX. with C-CH.jpeg</span><span class=\"editorial-label-sub\" lang=\"it\">EX. with C-CH.jpeg</span></span>",
+"intro":"<span class=\"editorial-label\"><span class=\"editorial-label-main\" lang=\"en\">Read each word and sort its spelling into CE, CI, CHE or CHI.</span><span class=\"editorial-label-sub\" lang=\"it\">Leggi ogni parola e riconosci CE, CI, CHE o CHI.</span></span>",
 "source":"EX. with C-CH.jpeg",
 "sourceKind":"Homework",
 "courseLesson":"L2",
@@ -583,7 +583,7 @@ const sheets=[
 "title":"G sounds · sort the words",
 "titleIt":"Suoni di G · raggruppa le parole",
 "subtitle":"Homework",
-"intro":"<span class=\"editorial-label\"><span class=\"editorial-label-main\" lang=\"en\">EX. with G-GH.jpeg</span><span class=\"editorial-label-sub\" lang=\"it\">EX. with G-GH.jpeg</span></span>",
+"intro":"<span class=\"editorial-label\"><span class=\"editorial-label-main\" lang=\"en\">Read each word and sort its spelling into GE, GI, GHE or GHI.</span><span class=\"editorial-label-sub\" lang=\"it\">Leggi ogni parola e riconosci GE, GI, GHE o GHI.</span></span>",
 "source":"EX. with G-GH.jpeg",
 "sourceKind":"Homework",
 "courseLesson":"L2",
@@ -612,7 +612,7 @@ const sheets=[
 "title":"A or an · sort the nouns",
 "titleIt":"Articoli indeterminativi · raggruppa i nomi",
 "subtitle":"Homework",
-"intro":"<span class=\"editorial-label\"><span class=\"editorial-label-main\" lang=\"en\">Nuovo Espresso Plus 1 · p. 172, ex. 9 (Ex.9.pdf)</span><span class=\"editorial-label-sub\" lang=\"it\">Nuovo Espresso Plus 1 · p. 172, ex. 9 (Ex.9.pdf)</span></span>",
+"intro":"<span class=\"editorial-label\"><span class=\"editorial-label-main\" lang=\"en\">Choose un, uno, una or un’ to match the noun.</span><span class=\"editorial-label-sub\" lang=\"it\">Scegli un, uno, una o un’ in base al nome.</span></span>",
 "source":"Nuovo Espresso Plus 1 · p. 172, ex. 9 (Ex.9.pdf)",
 "sourceKind":"Homework",
 "courseLesson":"L2",
@@ -648,7 +648,7 @@ const sheets=[
 "title":"Class worksheet · make the plural",
 "titleIt":"Esercizio in classe · metti al plurale",
 "subtitle":"Class exercise",
-"intro":"<span class=\"editorial-label\"><span class=\"editorial-label-main\" lang=\"en\">Singolare-Plurale in class.pdf</span><span class=\"editorial-label-sub\" lang=\"it\">Singolare-Plurale in class.pdf</span></span>",
+"intro":"<span class=\"editorial-label\"><span class=\"editorial-label-main\" lang=\"en\">Practise singular and plural noun phrases, including article changes.</span><span class=\"editorial-label-sub\" lang=\"it\">Esercitati con nomi e articoli al singolare e al plurale.</span></span>",
 "source":"Singolare-Plurale in class.pdf",
 "sourceKind":"Class exercise",
 "courseLesson":"L5",
@@ -680,7 +680,7 @@ const sheets=[
 "title":"Number maze · twenty to zero",
 "titleIt":"Labirinto dei numeri · da venti a zero",
 "subtitle":"Homework",
-"intro":"<span class=\"editorial-label\"><span class=\"editorial-label-main\" lang=\"en\">Nuovo Espresso Plus 1 · p. 166, ex. 12 (Ex. p.166 n.12.pdf)</span><span class=\"editorial-label-sub\" lang=\"it\">Nuovo Espresso Plus 1 · p. 166, ex. 12 (Ex. p.166 n.12.pdf)</span></span>",
+"intro":"<span class=\"editorial-label\"><span class=\"editorial-label-main\" lang=\"en\">Follow the number path from 20 to 0 and read its hidden message.</span><span class=\"editorial-label-sub\" lang=\"it\">Segui il percorso dei numeri da 20 a 0 e scopri il messaggio nascosto.</span></span>",
 "source":"Nuovo Espresso Plus 1 · p. 166, ex. 12 (Ex. p.166 n.12.pdf)",
 "sourceKind":"Homework",
 "courseLesson":"L4",

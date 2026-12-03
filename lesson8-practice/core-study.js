@@ -122,14 +122,14 @@
     const jobGuide=[
       section('learn','Match a job and a place','Abbina professione e luogo',[
         example('L’insegnante lavora in una scuola.','The teacher works in a school. First choose the English job. Then choose a workplace for each role.'),
-        bilingual('Follow the homework examples. Two people can work in the same place.',
-          'Segui gli esempi dei compiti. Due persone possono lavorare nello stesso posto.')
+        bilingual('Use the examples shown here. Two people can work in the same place.',
+          'Usa gli esempi qui mostrati. Due persone possono lavorare nello stesso posto.')
       ]),
       section('examples','In a restaurant','Al ristorante',[
         example('Il cuoco lavora in un ristorante.','The chef works in a restaurant. He prepares the food.'),
         example('La cameriera lavora in un ristorante.','The waitress works in a restaurant. She serves the customers.'),
-        bilingual('Textbook homework · Page 26, exercise 14: identify professions from the pictures. Page 173, exercise 12: give the workplace for each job. Complete these in your textbook.',
-          'Compiti sul libro · Pagina 26, esercizio 14: completa le frasi con le professioni delle immagini. Pagina 173, esercizio 12: scrivi il luogo di lavoro di ciascuna professione.')
+        bilingual('Name the job, then add the workplace: <b>Il medico lavora in ospedale.</b> = “The doctor works in hospital.” <b>La commessa lavora in un negozio.</b> = “The shop assistant works in a shop.”',
+          'Indica la professione, poi aggiungi il luogo di lavoro: <b>Il medico lavora in ospedale.</b> <b>La commessa lavora in un negozio.</b>')
       ])
     ];
 
@@ -253,23 +253,23 @@
       section('learn','Start with the person','Comincia dalla persona',[
         example('Io lavoro in un ufficio. / I dottori lavorano in ospedale.','I work in an office. / The doctors work in hospital. For regular -are verbs, remove -are and add the ending for the person.'),
         example('Io studio. / Noi studiamo. / Loro studiano.','I study. / We study. / They study. Write studiamo with a single i.'),
-        bilingual('Slides 2–7 revise regular verbs. The eleven practice gaps follow slide 16 in order. Each gap tells you which verb to use.',
-          'Le diapositive 2–7 ripassano i verbi regolari. Gli undici spazi seguono l’ordine della diapositiva 16. Per ogni frase trovi il verbo da usare.')
+        bilingual('Each sentence gives you the verb to use. Find the subject first, then choose its present-tense form.',
+          'Ogni frase indica il verbo da usare. Trova prima il soggetto, poi scegli la forma corretta del presente.')
       ]),
       section('examples','A regular and an irregular verb','Un verbo regolare e uno irregolare',[
         example('Marco lavora in una scuola. / Marco fa il professore.','Marco works in a school. / Marco is a teacher. Both refer to him, but the verbs have different forms.'),
         example('Oggi ho freddo. / Oggi fa freddo.','I feel cold today. / The weather is cold today.'),
-        bilingual('Textbook homework · Page 174, exercise 15: complete the sentences with the correct words. Use your textbook for the sentences.',
-          'Compiti sul libro · Pagina 174, esercizio 15: completa le frasi con le parole corrette. Le frasi sono nel libro.')
+        bilingual('Compare <b>Noi lavoriamo</b> (we work) with <b>Noi facciamo</b> (we do or make). Both match noi, but fare has an irregular stem. Use the complete forms in the examples to check your answer.',
+          'Confronta <b>Noi lavoriamo</b> e <b>Noi facciamo</b>. Entrambe le forme concordano con noi, ma fare ha una radice irregolare. Controlla la risposta con le forme complete degli esempi.')
       ])
     ];
     return [
-      sheet(0,'Homework · Complete the two six-person verb tables (pp. 1–2).','Compiti · Completa le due tabelle di sei persone (pp. 1–2).',tableGuide,tables,'Homework'),
-      sheet(1,'Class p. 1 and homework p. 2 · Six choices, then six gaps.','Scheda in classe p. 1 e compiti p. 2 · Sei scelte, poi sei frasi da completare.',fareGuide,choices,'Class and homework'),
-      sheet(2,'Homework p. 1 · Match six professions and five workplaces.','Compiti p. 1 · Abbina sei professioni e cinque luoghi di lavoro.',jobGuide,jobs,'Homework'),
-      sheet(3,'Class p. 1 · Translate five everyday lines. Try the pair conversation aloud.','Scheda in classe p. 1 · Traduci cinque frasi. Prova il dialogo a coppie ad alta voce.',speakGuide,talk,'Class practice'),
-      sheet(4,'Class p. 1 and homework p. 2 · Complete the dialogue, then match four replies.','Scheda in classe p. 1 e compiti p. 2 · Completa il dialogo, poi abbina quattro risposte.',wellbeingGuide,wellbeing,'Class and homework'),
-      sheet(5,'Class presentation · Complete the eleven sentences on slide 16.','Presentazione in classe · Completa le undici frasi della diapositiva 16.',mixedGuide,mixed,'Class practice')
+      sheet(0,'Complete all six forms of fare and stare.','Completa tutte e sei le forme di fare e stare.',tableGuide,tables,'Homework'),
+      sheet(1,'Choose the correct verb form, then complete the sentences.','Scegli la forma verbale corretta, poi completa le frasi.',fareGuide,choices,'Class and homework'),
+      sheet(2,'Match professions and workplaces using the examples on this page.','Abbina professioni e luoghi di lavoro con gli esempi di questa pagina.',jobGuide,jobs,'Homework'),
+      sheet(3,'Translate five everyday sentences, then try the conversation aloud.','Traduci cinque frasi quotidiane, poi prova il dialogo ad alta voce.',speakGuide,talk,'Class practice'),
+      sheet(4,'Complete the dialogue, then match four replies.','Completa il dialogo, poi abbina quattro risposte.',wellbeingGuide,wellbeing,'Class and homework'),
+      sheet(5,'Complete eleven sentences with regular and irregular present-tense verbs.','Completa undici frasi con verbi regolari e irregolari al presente.',mixedGuide,mixed,'Class practice')
     ];
   };
 })(window);
