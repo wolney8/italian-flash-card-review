@@ -751,6 +751,61 @@ def check_flashcards(browser, base):
     print('PASS flashcards: 333 canonical IDs, self-assessment only, cold-load/stale-empty recovery, cross-deck retry, stable resumable snapshots and completed-topic reopening', flush=True)
 
 
+
+def check_course_search(browser, base):
+    context, page, errors = new_page(browser, 390)
+    page.goto(base + '/?page=search', wait_until='domcontentloaded')
+    field = page.locator('#course-search-input')
+    field.fill('fa')
+    first = page.locator('#course-suggestions button').first
+    expect(first).to_contain_text('fa · fare', timeout=60000)
+    expect(first).to_contain_text('Irregular')
+    first.click()
+    family = page.locator('[data-word-family]')
+    expect(family.get_by_text('faccio', exact=True)).to_be_visible()
+    expect(family.get_by_text('fanno', exact=True)).to_be_visible()
+    expect(page.locator('.search-tag-verbs').first).to_have_text('Verb')
+    expect(page.locator('.search-tag-irregular').first).to_be_visible()
+    expect(page.locator('#course-search-status')).not_to_contain_text('unavailable')
+    no_overflow(page)
+
+    family.locator('select').select_option('reference')
+    family.locator('button[type=submit]').click()
+    expect(page.locator('.search-list').get_by_role('link', name='fare', exact=True)).to_be_visible()
+    assert query(page)['mode'] == 'reference'
+
+    page.goto(base + '/?page=search&q=fa&lemma=fare&mode=all', wait_until='domcontentloaded')
+    first_topic = page.locator('.search-result-section').first
+    expect(first_topic.locator('h2')).to_have_text('Verb Forms')
+    start = first_topic.get_by_role('link', name='Start Session')
+    start.click()
+    meter = page.locator('#exercise .meter')
+    expect(meter).to_have_text(re.compile(r'^Question 1 of [1-9][0-9]+$'))
+    assert query(page)['targetLemma'] == 'fare'
+    page.locator('#exercise [data-action=reveal]').click()
+    page.locator('#exercise [data-action=next]').click()
+    expect(meter).to_have_text(re.compile(r'^Question 2 of '))
+    page.reload(wait_until='domcontentloaded')
+    expect(meter).to_have_text(re.compile(r'^Question 2 of '))
+    expect(page.locator('#practice-daily-progress .practice-topic-retry')).to_be_visible()
+    page.get_by_role('link', name='Back to Search Results').first.click()
+    expect(page.locator('.search-result-section').first).to_be_visible()
+    assert query(page)['mode'] == 'all'
+    page.locator('#course-search-results select').select_option('mistakes')
+    page.locator('#course-search-results button[type=submit]').click()
+    expect(page.locator('.search-result-section').first).to_be_visible()
+    expect(page.locator('.search-result-section').first.locator('.search-muted')).to_have_text('1 question')
+    assert query(page)['mode'] == 'mistakes'
+
+    page.goto(base + '/?page=search&lesson=9&mode=all', wait_until='domcontentloaded')
+    expect(page.locator('.search-result-section').first.get_by_role('link', name='Start Session')).to_be_visible()
+    expect(page.locator('#course-search-status')).to_contain_text('Lesson 9')
+    no_overflow(page)
+    assert not errors, errors
+    context.close()
+    print('PASS course search: mobile exact-form suggestions, conjugations and tags, reference route, saved full-bank session, mistake history and lesson scope', flush=True)
+
+
 def main():
     server = ThreadingHTTPServer(('127.0.0.1', 0), partial(QuietHandler, directory=str(ROOT)))
     Thread(target=server.serve_forever, daemon=True).start()
@@ -760,7 +815,7 @@ def main():
             executable = shutil.which('chromium') or shutil.which('chromium-browser')
             browser = playwright.chromium.launch(**({'executable_path': executable} if executable else {}))
             try:
-                for check in (check_daily, check_reference_routes, check_new_questions,
+                for check in (check_course_search, check_daily, check_reference_routes, check_new_questions,
                               check_visual, check_photos, check_flashcards):
                     try:
                         check(browser, base)

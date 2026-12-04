@@ -1,0 +1,54 @@
+.course-site-tools .course-site-search{display:inline-grid;place-items:center;width:45px;min-height:45px;border:1px solid var(--line);border-radius:10px;color:var(--ink);background:var(--paper);flex:none}
+.course-site-tools .course-site-search:is(:hover,[aria-current]){background:var(--paper2);border-color:var(--accent,var(--pink))}
+.course-site-search svg{width:20px;height:20px}
+.course-search{width:100%;max-width:1080px;margin:0 auto;color:var(--ink);font-family:inherit}
+.course-search [hidden]{display:none!important}
+.course-search *{box-sizing:border-box}
+.search-hero{padding:clamp(18px,4vw,44px);background:var(--paper2);border:1px solid var(--line);border-radius:22px}
+.search-kicker{font-size:.85rem;color:var(--accent,var(--pink));font-weight:700;letter-spacing:.09em;text-transform:uppercase;margin:0 0 .6rem}
+.search-hero h1{font:600 clamp(2rem,5vw,3.4rem)/1.06 Georgia,serif;margin:0 0 .55rem;color:var(--ink)}
+.search-hero p:not(.search-kicker),.search-muted{color:var(--muted)}
+.search-form{margin-top:1.25rem;display:grid;gap:.65rem}
+.search-input-row,.search-actions{display:flex;align-items:stretch;flex-wrap:wrap;gap:.65rem}
+.course-search label{font-weight:600}
+.course-search input,.course-search select{min-height:46px;padding:.55rem .8rem;border:1px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink);font:inherit;font-size:1rem;max-width:100%}
+.course-search input{flex:1 0 180px;min-width:0}
+.search-button{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:.55rem .95rem;border:1px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink);font:inherit;font-weight:650;text-decoration:none;cursor:pointer;text-align:center}
+.search-button.primary{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.search-button:hover,.search-chip:hover{border-color:var(--accent,var(--pink));text-decoration:underline}
+.course-search :is(input,select,button,a,summary):focus-visible{outline:3px solid var(--accent,var(--pink));outline-offset:3px}
+.search-suggestions{list-style:none;margin:0;padding:0;display:grid;gap:3px}
+.search-suggestions button{display:flex;justify-content:space-between;align-items:center;gap:.55rem;width:100%;min-height:44px;padding:.5rem .75rem;text-align:left}
+.search-suggestions small{font-size:.88rem;font-weight:500;color:var(--muted);overflow-wrap:anywhere}
+.search-filters,.search-tags,.search-forms{display:flex;flex-wrap:wrap;gap:.45rem;align-items:center}
+.search-filters{margin:1.15rem 0}
+.search-chip{display:inline-flex;align-items:center;justify-content:center;min-height:34px;padding:.3rem .65rem;border:1px solid var(--line);border-radius:99px;color:var(--ink);background:var(--paper2);text-decoration:none;font:inherit;font-size:.86rem;font-weight:600;line-height:1.2;cursor:pointer}
+.search-chip[aria-current],.search-form-exact{border-color:var(--accent,var(--pink));font-weight:700;box-shadow:inset 0 0 0 1px var(--accent,var(--pink))}
+.search-tags .search-chip{font-size:.85rem;font-weight:650}
+.search-tag-verbs{background:var(--editorial-verb-bg,var(--paper2))}
+.search-tag-irregular{border-color:var(--accent,var(--pink))}
+.search-forms{margin:.75rem 0}
+.search-forms .search-chip{gap:.35rem}
+.search-forms small{color:var(--muted)}
+.search-result-layout{display:grid;gap:1.1rem;margin:1rem 0 2rem}
+.search-result-card,.search-result-section{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:clamp(14px,3vw,24px);min-width:0}
+.search-result-card h2,.search-result-section h2{margin:0 0 .65rem;color:var(--ink);font:600 1.55rem/1.18 Georgia,serif}
+.search-result-card p,.search-result-section p{margin:.35rem 0 .7rem}
+.search-result-card summary{min-height:44px;display:list-item;align-content:center;cursor:pointer;font-weight:650}
+.search-result-card details[open]{padding-bottom:.35rem}
+.search-mode-form{margin:1rem 0 0;display:grid;gap:.55rem}
+.search-mode-form select{flex:1 0 150px}
+.search-list{list-style:none;padding:0;margin:0}
+.search-list li{border-top:1px solid var(--line);padding:.8rem 0;overflow-wrap:anywhere}
+.search-list li:first-child{border-top:0}
+.search-list li a{display:inline-flex;align-items:center;min-height:44px;color:var(--accent,var(--pink));font-weight:650}
+.search-list li p{font-size:.94rem}
+.search-browser-link{display:inline-flex;min-height:44px;align-items:center;color:var(--accent,var(--pink));font-weight:650}
+@media(max-width:600px){
+ .course-search .course-site-breadcrumb{display:none}
+ .course-search{min-height:72dvh}
+ .search-hero{border-radius:15px}
+ .search-hero .search-input-row{flex-wrap:nowrap}
+ .search-hero .search-input-row input{flex:1 1 auto;width:100%}
+ .search-chip{min-height:44px}
+}

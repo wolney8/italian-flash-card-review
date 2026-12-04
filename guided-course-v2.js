@@ -77,7 +77,8 @@
   }
   if(window.ItalianLesson9){const lesson=window.ItalianLesson9.lesson;LESSONS.push([lesson.id,lesson.title,lesson.description]);LESSON_ITALIAN.L9=lesson.it;}
    const PRACTICE_COLLECTION = window.ItalianDailyVerbCards?.collection;
-  const knownCollection = id => LESSONS.some(lesson => lesson[0] === id) || id === PRACTICE_COLLECTION?.id;
+  const knownCollection = id => LESSONS.some(lesson => lesson[0] === id) || id === PRACTICE_COLLECTION?.id ||
+    (/^L[1-9]\d*$/.test(id||'') && new URL(location.href).searchParams.has('cardKey'));
   const isReducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
   let state = {page: 'home', lesson: null, deck: '', index: 0, finished: false};
   let ready = false;
@@ -282,7 +283,7 @@
   }
   function urlFor(next) {
     const u = new URL(location.href);
-    for (const key of ['view','page','lesson','topic','card','done','review','activity','round','sheetReturn','tab','reference','verb','family','group','focus','retry','retryRun','roundSize']) u.searchParams.delete(key);
+    for (const key of ['view','page','lesson','topic','card','done','review','activity','round','sheetReturn','tab','reference','verb','family','group','focus','retry','retryRun','roundSize','cardKey','q','lemma','kind','mode','tag','bank','targetMode','targetQ','targetLemma','targetTag','targetLesson','targetTopic']) u.searchParams.delete(key);
     u.hash = '';
     if (next.page !== 'home') u.searchParams.set('page',next.page);
     if (next.page === 'card' && next.lesson) {
@@ -377,7 +378,7 @@
   function lessons() {
     const content=ready?LESSONS.map(([id,title,description])=>{
       const total=cardList(id).length, viewed=totalViewed(id),pct=total?100*viewed/total:0;
-      return `<a class="guided-lesson" href="${esc(urlFor({page:'card',lesson:id}))}" data-guide-lesson="${id}"><span class="guided-lesson-number">${id.slice(1)}</span><span class="guided-lesson-copy"><strong>${lessonLabel(id)}</strong><small>${total} cards · ${viewed} answers viewed</small><span class="guided-track"><span style="width:${pct}%"></span></span></span><span class="guided-chevron" aria-hidden="true">›</span></a>`;
+      return `<div><a class="guided-lesson" href="${esc(urlFor({page:'card',lesson:id}))}" data-guide-lesson="${id}"><span class="guided-lesson-number">${id.slice(1)}</span><span class="guided-lesson-copy"><strong>${lessonLabel(id)}</strong><small>${total} cards · ${viewed} answers viewed</small><span class="guided-track"><span style="width:${pct}%"></span></span></span><span class="guided-chevron" aria-hidden="true">›</span></a><a class="search-browser-link" href="/?page=search&amp;lesson=${encodeURIComponent(id.slice(1))}">${labelPair('Esplora la lezione','Explore Lesson '+id.slice(1))}</a></div>`;
     }).join(''):'<p class="guided-muted" role="status">Loading lessons…</p>';
     const practice = ready && PRACTICE_COLLECTION ? '<section class="guided-topic-group"><h2>Daily Practice</h2><a class="guided-topic" href="'+esc(urlFor({page:'card',lesson:PRACTICE_COLLECTION.id}))+'" data-guide-lesson="'+PRACTICE_COLLECTION.id+'"><strong>'+lessonLabel(PRACTICE_COLLECTION.id)+'</strong><span>'+cardList(PRACTICE_COLLECTION.id).length+' cards across the course</span></a></section>' : '';
     return `<main class="guided-main" id="guidedMain">${crumbs([{label:'Beginners · Semester 1',to:'course'},{label:'Lessons'}])}<h1 class="guided-title" tabindex="-1">${uiLabel('Choose a lesson')}</h1><div class="guided-lessons">${content}</div>${practice}</main>`;
@@ -434,6 +435,14 @@
     if(!ready)return flashcardFrame('<p role="status">Loading flashcards…</p>',collectionCrumbs,isPractice);
     const [id]=lessonInfo(lesson);
     const all=cardList(lesson),decks=topicSequence(lesson);
+    const findKey=new URLSearchParams(location.search).get('cardKey');
+    if(findKey){
+      const match=all.find(card=>card.key===findKey);
+      if(!match)return flashcardFrame('<p>'+uiLabel('This flashcard is not available.')+'</p><a href="/?page=search">Search the course</a>',collectionCrumbs,isPractice);
+      state.deck=match.deck;
+      state.index=cardList(lesson,match.deck).findIndex(card=>card.key===match.key);
+      history.replaceState(history.state,'',urlFor(state));
+    }
     if(state.deck&&!decks.includes(state.deck)){
       const keys=window.ITALIAN_L6?.legacyTopics?.[state.deck];
       const previous=keys&&all.find(c=>c.key===keys[state.index]);
@@ -638,7 +647,7 @@
       return;
     }
     const title=practiceRoutes.title(page);
-    const segments=['today','daily-practice','daily-focus'].includes(page)?[]:[{label:'Daily Practice',to:'daily-practice'}];
+    const segments=['today','daily-practice','daily-focus','search'].includes(page)?[]:[{label:'Daily Practice',to:'daily-practice'}];
     segments.push({label:title});
     previousPracticeHeader=chrome;
     document.title=title+' | Italian for Beginners';
@@ -728,6 +737,9 @@
   window.addEventListener('pageshow',()=>{ready=Boolean(window.__COURSE_DATA_READY__);renderKeepingCardFace();});
   window.ItalianPracticeProgress.subscribe(refreshCardProgress);
   document.addEventListener('visibilitychange',refreshCardProgress);
-  window.ItalianFlashcards={getState:()=>({...state}),currentCard,cardList,activeCardList,practiceRoundId,navigate,moveCard,flip,recordConfidence,toggleFocus,renderKeepingCardFace};
+  window.ItalianFlashcards={
+    courseLessons:()=>LESSONS.map(([id,title,description])=>({id,title,it:LESSON_ITALIAN[id],description})),
+    searchCards:()=>ready&&Array.isArray(cards)?cards.filter(card=>/^L[1-9]\d*$/.test(card.lesson)):[],
+    getState:()=>({...state}),currentCard,cardList,activeCardList,practiceRoundId,navigate,moveCard,flip,recordConfidence,toggleFocus,renderKeepingCardFace};
   activate();
 })();
