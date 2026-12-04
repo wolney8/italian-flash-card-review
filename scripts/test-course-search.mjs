@@ -1,10 +1,11 @@
 import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
 
 const stored = new Map();
 globalThis.window = globalThis;
 globalThis.localStorage = {getItem:key=>stored.get(key)??null,setItem:(key,value)=>stored.set(key,value)};
 
-const {lessonId, matchRecord, normalise, queryScore, suggest} = await import('../study/course-search-model.mjs');
+const {lessonId, matchRecord, normalise, queryScore, quickMaterials, suggest} = await import('../study/course-search-model.mjs');
 const {courseLessons, eligibleForMode, exerciseRecords, matchesFor, searchHref, targetedConfig, targetedHref, verbEntries} =
   await import('../study/practice-targeting.js');
 await import('../study/practice-progress.js');
@@ -51,4 +52,20 @@ assert.deepEqual(eligibleForMode(questions,'unseen').map(q=>q.id),questions.slic
 assert.deepEqual(eligibleForMode(questions,'mistakes').map(q=>q.id),[missed.id,revealed.id]);
 ItalianPracticeProgress.record('daily:verbs',missed.id,'correct');
 assert.deepEqual(eligibleForMode(questions,'mistakes').map(q=>q.id),[revealed.id]);
+const links=[
+  {kind:'flashcards',title:'faccio',href:'/faccio'},
+  {kind:'flashcards',title:'fanno',href:'/fanno'},
+  {kind:'study',title:'Fa e fanno',href:'/study'},
+  {kind:'reference',title:'fare',href:'/fare',lemma:'fare'},
+  {kind:'lessons',title:'past participles',href:'/unrelated'}
+];
+assert.equal(quickMaterials('fa',{...fare,scope:{lemma:'fare'}},links,verbs).length,3);
+assert.deepEqual(new Set(quickMaterials('fa',{...fare,scope:{lemma:'fare'}},links,verbs).map(row=>row.kind)),
+  new Set(['flashcards','study','reference']));
+assert.deepEqual(quickMaterials('',null,links,verbs),[]);
+const {encodedCardGroups}=await import('../study/search-card-source.js');
+const loader=readFileSync(new URL('../course-data-loader-v1.js',import.meta.url),'utf8');
+const sourceLists=['CORE_FILES','LESSON5_FILES'].map(key=>
+  [...loader.match(new RegExp('const '+key+' = \\[([\\s\\S]+?)\\];'))[1].matchAll(/'([^']+)'/g)].map(item=>item[1]));
+assert.deepEqual(encodedCardGroups,sourceLists);
 console.log('Course search passed: forms, typo tolerance, scope, future lessons, routes and shared practice history.');

@@ -57,8 +57,15 @@ async function worksheetRecords() {
   });
 }
 async function flashcardRecords() {
-  await window.ItalianDailyFocusContent.waitForCards();
-  return window.ItalianFlashcards.searchCards().map(card=>{
+  let cards;
+  if(window.ItalianFlashcards){
+    await window.ItalianDailyFocusContent.waitForCards();
+    cards=window.ItalianFlashcards.searchCards();
+  } else {
+    const {loadStudyPageCards}=await import('./search-card-source.js?v=1');
+    cards=await loadStudyPageCards();
+  }
+  return cards.map(card=>{
     const course=courseLessons(card,sourceLessonsFromCard(card));
     const answer=textOf(card.primaryAnswer || card.answer);
     const meaning=textOf(card.meaning);

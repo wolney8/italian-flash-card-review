@@ -1,6 +1,6 @@
 # Course search and targeted practice
 
-Open `/?page=search`. Search runs locally and reads the existing lesson directory, flashcard bank, Study Sheets, reference sheets and written Practice Topic questions. Visual activities are searchable by title and topic. A match opens the original material.
+Open the magnifying glass in the shared header. Type to see suggestions and up to three related materials inline. Use Esc or the clear button to reset the query. Enter or View All Results opens the full results. Search runs locally and reads the existing lesson directory, flashcard bank, Study Sheets, reference sheets and written Practice Topic questions. Visual activities are searchable by title and topic. A match opens the original material.
 
 Search scopes support any positive lesson number. Register new lessons, cards, worksheets, questions and references in their usual course sources. Use stable IDs and keep lesson numbers unique across the site. Indexed content and practice scopes are derived from those sources, so there is no separate search list to maintain for them.
 

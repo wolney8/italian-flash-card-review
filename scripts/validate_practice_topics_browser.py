@@ -752,6 +752,58 @@ def check_flashcards(browser, base):
 
 
 
+def check_quick_search(browser, base):
+    for width, path in [(1280, '/?page=home'), (390, '/?page=home'),
+                        (390, '/study/study-sheets.html?mode=learn')]:
+        context, page, errors = new_page(browser, width)
+        page.goto(base + path, wait_until='domcontentloaded')
+        slot = page.locator('[data-quick-search]')
+        opener = slot.locator('[data-search-open]')
+        field = slot.get_by_role('searchbox')
+        related = slot.locator('[data-related-materials] a')
+        expect(opener).to_have_attribute('aria-expanded', 'false', timeout=60000)
+        expect(field).not_to_be_visible()
+        opener.click()
+        expect(field).to_be_focused()
+        expect(related).to_have_count(0)
+        form = slot.locator('form')
+        initial = form.bounding_box()['width']
+        field.fill('fa')
+        expect(slot.get_by_role('link', name=re.compile(r'fa · fare.*faccio'))).to_be_visible(timeout=60000)
+        expect(related).to_have_count(3)
+        expect(related.filter(has_text='Flashcard')).to_have_count(1)
+        assert page.url == base + path, page.url
+        box = form.bounding_box()
+        assert box['x'] >= 0 and box['x'] + box['width'] <= width + 1, box
+        assert box['width'] > initial if width > 540 else box['width'] >= 315, box
+        no_overflow(page)
+        clear = slot.locator('[data-search-clear]')
+        expect(clear).to_be_visible()
+        expect(clear.locator('kbd')).to_be_visible() if width > 600 else expect(clear.locator('kbd')).to_be_hidden()
+        field.press('ArrowDown')
+        expect(slot.locator('[data-search-item]').first).to_be_focused()
+        page.keyboard.press('Escape')
+        expect(field).to_have_value('')
+        expect(field).to_be_focused()
+        expect(clear).to_be_hidden()
+        expect(related).to_have_count(0)
+        field.fill('faccio')
+        expect(clear).to_be_visible()
+        clear.click()
+        expect(field).to_have_value('')
+        field.press('Escape')
+        expect(opener).to_have_attribute('aria-expanded', 'false')
+        expect(opener).to_be_focused()
+        opener.click()
+        field.fill('fa')
+        field.press('Enter')
+        expect(page.locator('[data-word-family]')).to_be_visible(timeout=60000)
+        assert query(page)['q'] == 'fa'
+        assert not errors, errors
+        context.close()
+    print('PASS direct header search: desktop and mobile expansion, live materials, keyboard clear and Study Sheets', flush=True)
+
+
 def check_course_search(browser, base):
     context, page, errors = new_page(browser, 390)
     page.goto(base + '/?page=search', wait_until='domcontentloaded')
@@ -817,7 +869,7 @@ def main():
             executable = shutil.which('chromium') or shutil.which('chromium-browser')
             browser = playwright.chromium.launch(**({'executable_path': executable} if executable else {}))
             try:
-                for check in (check_course_search, check_daily, check_reference_routes, check_new_questions,
+                for check in (check_quick_search, check_course_search, check_daily, check_reference_routes, check_new_questions,
                               check_visual, check_photos, check_flashcards):
                     try:
                         check(browser, base)

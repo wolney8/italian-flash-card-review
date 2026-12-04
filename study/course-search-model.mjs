@@ -67,3 +67,24 @@ export function matchRecord(record, rawScope, lemmas) {
   }
   return queryScore(scope.q,[record.title,...(record.fields||[]),...(record.tags||[]),...(record.tags||[]).map(tag=>tag==='verbs'?'verb':tag)]);
 }
+
+// Preview at most three direct links, favouring one result per material type.
+export function quickMaterials(query, top, records, verbs) {
+  const q=normalise(query);
+  if(!q)return [];
+  const family=top?.scope?.lemma&&top.score>=65?{q,lemma:top.scope.lemma}:{q};
+  const scored=records.filter(row=>row.href).map(row=>{
+    const direct=matchRecord(row,{q},verbs);
+    const near=family.lemma?matchRecord(row,family,verbs):0;
+    return {row,score:direct*2+near+(row.lemma&&row.lemma===family.lemma?70:0)};
+  }).filter(item=>item.score>0).sort((a,b)=>b.score-a.score);
+  const result=[], types=new Set(), urls=new Set();
+  for(const distinct of [true,false]){
+    for(const {row} of scored){
+      if(urls.has(row.href)||(distinct&&types.has(row.kind)))continue;
+      result.push(row);urls.add(row.href);types.add(row.kind);
+      if(result.length===3)return result;
+    }
+  }
+  return result;
+}

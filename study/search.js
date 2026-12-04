@@ -1,5 +1,5 @@
-import {loadCourseIndex} from './course-search-index.js?v=1';
-import {matchRecord,modes,normalise,scopeOf,suggest} from './course-search-model.mjs?v=1';
+import {loadCourseIndex} from './course-search-index.js?v=2';
+import {matchRecord,modes,normalise,scopeOf,suggest} from './course-search-model.mjs?v=2';
 import {eligibleForMode,searchHref,targetedHref} from './practice-targeting.js?v=1';
 import {topicTagDefinitions} from './study-topic-tags.js?v=20261202selfcontained2';
 import './practice-progress.js?v=20261204coursesearch1';
@@ -31,11 +31,13 @@ export async function mountPractice(main,signal){
   let index, expanded=true, previewSize=12;
   const by=id=>host.querySelector('#'+id);
   function frame(){
-    host.innerHTML='<section class="search-hero"><p class="search-kicker">'+tr('Your Italian Course','Il tuo corso di italiano')+'</p>'+
-      '<h1>'+tr('Search the Course','Cerca nel corso')+'</h1><p>'+tr('Look up an Italian form, an English meaning or a topic.','Cerca una forma italiana, un significato inglese o un argomento.')+'</p>'+
-      '<form id="course-search-form" class="search-form" role="search"><label for="course-search-input">'+tr('Italian or English','Italiano o inglese')+'</label><div class="search-input-row">'+
-      '<input type="search" id="course-search-input" name="q" value="'+esc(scope.q)+'" placeholder="'+tr('Try fa, caffè or to take','Prova fa, caffè o to take')+'" maxlength="100" enterkeyhint="search" autocomplete="off" autocapitalize="none" spellcheck="false" aria-controls="course-suggestions">'+
-      '<button class="search-button primary" type="submit">'+tr('Search','Cerca')+'</button></div><ul id="course-suggestions" class="search-suggestions" aria-label="'+tr('Suggestions','Suggerimenti')+'" hidden></ul></form></section>'+
+    const searchLabel=tr('Search the course','Cerca nel corso');
+    const clearLabel=tr('Clear search','Cancella ricerca');
+    host.innerHTML='<form id="course-search-form" class="search-form" role="search"><div class="course-quick-bar">'+
+      '<button class="course-quick-submit" type="submit" aria-label="'+searchLabel+'"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.2 15.2 4.3 4.3"/></svg></button>'+
+      '<input type="search" class="course-quick-input" id="course-search-input" name="q" aria-label="'+searchLabel+'" value="'+esc(scope.q)+'" placeholder="'+searchLabel+'…" maxlength="100" enterkeyhint="search" autocomplete="off" autocapitalize="none" spellcheck="false" aria-controls="course-suggestions">'+
+      '<button class="course-quick-clear" type="button" id="course-search-clear" aria-label="'+clearLabel+'" title="'+clearLabel+' (Esc)" aria-keyshortcuts="Escape"'+(!scope.q?' hidden':'')+'><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m7 7 10 10m0-10L7 17"/></svg><kbd aria-hidden="true">Esc</kbd></button></div>'+
+      '<ul id="course-suggestions" class="search-suggestions" aria-label="'+tr('Suggestions','Suggerimenti')+'" hidden></ul></form>'+
       '<div class="search-filters" id="course-search-filters"></div><p id="course-search-status" class="search-muted" aria-live="polite"></p><div class="search-result-layout" id="course-search-results"></div>';
   }
   function chips(tags,lessons,current=scope){
@@ -52,6 +54,7 @@ export async function mountPractice(main,signal){
   function readInput(){return by('course-search-input').value.trim();}
   function liveSuggestions(){
     const query=readInput(), out=by('course-suggestions');
+    by('course-search-clear').hidden=!by('course-search-input').value;
     const rows=index?suggest(query,index.suggestions).slice(0,6):[];
     out.hidden=!rows.length || query===scope.q&&(scope.lemma||scope.topic||scope.lesson);
     out.innerHTML=out.hidden?'':rows.map((row,i)=>{
@@ -148,12 +151,15 @@ export async function mountPractice(main,signal){
     ({scope,mode,kind}=fromUrl());
     previewSize=12;
     by('course-search-input').value=scope.q;
+    by('course-search-clear').hidden=!scope.q;
     by('course-suggestions').hidden=true;
     render();
   }
   host.addEventListener('input',event=>{if(event.target.id==='course-search-input')liveSuggestions();},{signal});
   host.addEventListener('keydown',event=>{
-    if(event.key==='Escape'){by('course-suggestions').hidden=true;return;}
+    if(event.key==='Escape'&&(event.target.closest('#course-search-form'))&&!event.isComposing){
+      event.preventDefault();navigate({});by('course-search-input').focus({preventScroll:true});return;
+    }
     if(!['ArrowDown','ArrowUp'].includes(event.key)||by('course-suggestions').hidden)return;
     if(event.target.id!=='course-search-input'&&!event.target.closest('[data-suggestion]'))return;
     const buttons=[...host.querySelectorAll('[data-suggestion]')];
@@ -161,6 +167,7 @@ export async function mountPractice(main,signal){
     event.preventDefault();(buttons[i]||by('course-search-input')).focus();
   },{signal});
   host.addEventListener('click',event=>{
+    if(event.target.closest('#course-search-clear')){navigate({});by('course-search-input').focus({preventScroll:true});return;}
     const suggestion=event.target.closest('[data-suggestion]');
     if(suggestion){
       const q=readInput(),chosen=suggest(q,index.suggestions)[Number(suggestion.dataset.suggestion)];
@@ -183,7 +190,7 @@ export async function mountPractice(main,signal){
   },{signal});
   window.addEventListener('popstate',()=>{
     if(new URLSearchParams(location.search).get('page')!=='search')return;
-    ({scope,mode,kind}=fromUrl());by('course-search-input').value=scope.q;by('course-suggestions').hidden=true;render();
+    ({scope,mode,kind}=fromUrl());by('course-search-input').value=scope.q;by('course-search-clear').hidden=!scope.q;by('course-suggestions').hidden=true;render();
   },{signal});
   window.addEventListener('italian-interface-language-changed',()=>{frame();render();},{signal});
   frame();render();
