@@ -10,6 +10,7 @@ import {referenceSheets, referenceFor, referenceHref, renderReference, renderQui
 import './practice-progress.js?v=20261201topics1';
 import './practice-progress-view.js?v=20261201topics1';
 import './practice-round-mix.js?v=20261202practicequality1';
+import './practice-smart-shuffle.js?v=20261204smartshuffle1';
 import './flashcard-rounds.js?v=20261202flashcards1';
 import {dailyPracticeTopics, dailyPracticeExercises, dailyTopicHref, practiceTopicsHref, practiceCatalogue} from './practice-topic-catalogue.js?v=20261202selfcontained2';
 import {grammarHTML} from './grammar-reference-format.js?v=20261129stable1';
@@ -98,10 +99,12 @@ export function mountPractice(main, signal) {
 
   function start(round = 0, ids) {
     const count = Math.min(size, pool.length);
-    const first = (dayNumber + round) * size;
-    const candidates = Array.from({length:pool.length}, (_,i) => pool[(first+i) % pool.length]);
-    // Retry IDs remain exact; only a new ordinary round is mixed by demand.
-    const current = ids || window.ItalianPracticeRoundMix.selectRound(candidates,count).map(question => question.id);
+    const current = ids || window.ItalianPracticeSmartShuffle.select({
+      topic:state.topic,pool,count,round,day:progress.dayKey(),
+      today:progress.entries('daily:'+state.topic).map(item=>item.id),
+      levelFor:window.ItalianPracticeRoundMix.levelFor,
+      targetLevel:window.ItalianPracticeRoundMix.targetLevel
+    }).map(question=>question.id);
     session = {round, ids:current, results:[], index:0, retry:retryMode,draft:''};
     state.sessions[idForSession()] = session;
     save();
@@ -251,6 +254,7 @@ export function mountPractice(main, signal) {
     session.results[session.index] = {correct, value, revealed, at:Date.now()};
     session.draft='';
     progress.record('daily:' + state.topic, q.id, revealed ? 'shown' : correct ? 'correct' : 'wrong', {verb:q.verbName || '',topic:state.topic});
+    window.ItalianPracticeSmartShuffle.record(state.topic,q.id,correct?'correct':'wrong');
     save();
     render(true);
   }
