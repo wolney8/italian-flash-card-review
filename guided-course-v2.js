@@ -654,11 +654,13 @@
     root.innerHTML=chrome+'<div data-practice-host="'+page+'" aria-live="off"><p role="status">Loading exercise…</p></div>'+window.ItalianCourseChrome.footer();
     practiceRoutes.mount(root.querySelector('[data-practice-host]'),page,crumbs(segments));
   }
+  let previousGuidedHeader="";
   function render() {
     if(state.page==='topics'){location.replace('study/study-sheets.html?mode=learn');return;}
     ensure();
     document.body.classList.toggle('guided-focus-active',state.page==='card'&&focusActive());
     if (practiceRoutes?.has(state.page)) {
+      previousGuidedHeader='';
       renderPractice();
       window.dispatchEvent(new CustomEvent('italian-flashcard-rendered'));
       window.ItalianCourseBoot?.ready();
@@ -667,7 +669,16 @@
     practiceRoutes?.unmount();
     previousPracticeHeader='';
     document.title=defaultTitle;
-    root.innerHTML=header()+ (state.page==='lessons'?lessons():state.page==='card'?cardPage():state.page==='topics'?topics():state.page==='feedback'?feedback():state.page==='course'?course():home()) + window.ItalianCourseChrome.footer();
+    const chrome=header();
+    const body=(state.page==='lessons'?lessons():state.page==='card'?cardPage():state.page==='topics'?topics():state.page==='feedback'?feedback():state.page==='course'?course():home())+window.ItalianCourseChrome.footer();
+    const currentHeader=root.firstElementChild;
+    // The card data may trigger another render during typing. Keep the live
+    // header in the DOM if its route, language and tools have not changed.
+    if(chrome===previousGuidedHeader&&currentHeader?.matches('.course-site-header')){
+      while(currentHeader.nextSibling)currentHeader.nextSibling.remove();
+      currentHeader.insertAdjacentHTML('afterend',body);
+    }else root.innerHTML=chrome+body;
+    previousGuidedHeader=chrome;
     if(state.page==='card')practiceRoutes?.mountFlashcardNavigation(root.querySelector('.flashcard-workspace'),currentCard());
     window.ItalianStudyLinks?.decorate();
     syncCardHeight();

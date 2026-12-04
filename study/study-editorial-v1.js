@@ -38,6 +38,7 @@
   function studyMode(){
     return new URLSearchParams(location.search).get('mode')==='review'?'review':'learn';
   }
+  let previousHeader;
   function renderHeader(){
     let host=document.getElementById('studyGuideHeader');
     if(!host){
@@ -45,9 +46,10 @@
       host.id='studyGuideHeader';
       document.querySelector('main')?.insertAdjacentElement('beforebegin',host);
     }
-    host.innerHTML=window.ItalianCourseChrome.header({
+    const nextHeader=window.ItalianCourseChrome.header({
       context:'study',current:'topics',mode:studyMode(),dark,italianFirst,menuOpen
     });
+    if(nextHeader!==previousHeader||!host.firstElementChild){host.innerHTML=nextHeader;previousHeader=nextHeader;}
   }
   const TOOL_ICON={
     learn:'<path d="M12 7.5c-2.6-1.7-5-1.8-8-1.2v12c3-.6 5.4-.5 8 1.2m0-12c2.6-1.7 5-1.8 8-1.2v12c-3-.6-5.4-.5-8 1.2m0-12v12"/>',
