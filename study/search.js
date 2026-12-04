@@ -58,7 +58,9 @@ export async function mountPractice(main,signal){
       const form=row.exact;
       const title=form&&normalise(form.text)!==normalise(row.title)?form.text+' · '+row.title:row.title;
       const detail=[form?.person,row.detail||row.aliases?.[0],...(row.tags||[]).filter(tag=>['verbs','irregular','regular'].includes(tag)).map(tagName)].filter(Boolean).join(' · ');
-      return '<li><button type="button" class="search-button" data-suggestion="'+i+'"><span>'+esc(title)+'</span><small>'+esc(detail)+'</small></button></li>';
+      const otherForms=form?row.forms.filter(item=>item!==form).map(item=>item.text).join(', '):'';
+      return '<li><button type="button" class="search-button" data-suggestion="'+i+'"><span>'+esc(title)+'</span><small>'+esc(detail)+'</small>'+
+        (otherForms?'<small class="search-suggest-forms" lang="it">'+esc(otherForms)+'</small>':'')+'</button></li>';
     }).join('');
     return out.hidden?[]:rows;
   }

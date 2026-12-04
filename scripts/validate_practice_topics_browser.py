@@ -760,6 +760,7 @@ def check_course_search(browser, base):
     first = page.locator('#course-suggestions button').first
     expect(first).to_contain_text('fa · fare', timeout=60000)
     expect(first).to_contain_text('Irregular')
+    expect(first).to_contain_text('faccio')
     first.click()
     family = page.locator('[data-word-family]')
     expect(family.get_by_text('faccio', exact=True)).to_be_visible()
