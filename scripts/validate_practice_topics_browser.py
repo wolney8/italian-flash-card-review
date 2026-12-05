@@ -779,6 +779,12 @@ def check_quick_search(browser, base):
         no_overflow(page)
         clear = slot.locator('[data-search-clear]')
         expect(clear).to_be_visible()
+        for part in (field, slot.locator('.course-quick-submit'), clear):
+            expect(part).to_have_css('border-left-width', '0px')
+            expect(part).to_have_css('border-right-width', '0px')
+        expect(field).to_have_css('outline-width', '0px')
+        expect(slot.locator('.course-quick-bar')).to_have_css('border-left-width', '1px')
+        expect(clear.locator('kbd')).to_have_css('border-left-width', '0px')
         expect(clear.locator('kbd')).to_be_visible() if width > 600 else expect(clear.locator('kbd')).to_be_hidden()
         field.press('ArrowDown')
         expect(slot.locator('[data-search-item]').first).to_be_focused()
