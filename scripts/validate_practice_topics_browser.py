@@ -782,7 +782,7 @@ def check_quick_search(browser, base):
         for part in (field, slot.locator('.course-quick-submit'), clear):
             expect(part).to_have_css('border-left-width', '0px')
             expect(part).to_have_css('border-right-width', '0px')
-        expect(field).to_have_css('outline-width', '0px')
+        expect(field).to_have_css('outline-style', 'none')
         expect(slot.locator('.course-quick-bar')).to_have_css('border-left-width', '1px')
         expect(clear.locator('kbd')).to_have_css('border-left-width', '0px')
         expect(clear.locator('kbd')).to_be_visible() if width > 600 else expect(clear.locator('kbd')).to_be_hidden()
