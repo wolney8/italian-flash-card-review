@@ -7,10 +7,10 @@ import './daily-phrases.js?v=20261202practicequality1';
 import './typed-answer-policy.js?v=20261126words1';
 import {renderComparison} from './present-conjugation-comparison.js?v=20261126references1';
 import {referenceSheets, referenceFor, referenceHref, renderReference, renderQuickReference, chooseReferenceVerb} from './practice-reference-library.js?v=20261201topics1';
-import './practice-progress.js?v=20261201topics1';
+import './practice-progress.js?v=20261204coursesearch1';
 import './practice-progress-view.js?v=20261201topics1';
 import './practice-round-mix.js?v=20261202practicequality1';
-import './practice-smart-shuffle.js?v=20261204smartshuffle1';
+import {matchesFor,eligibleForMode,searchHref,targetedConfig,targetedHref} from './practice-targeting.js?v=1';
 import './flashcard-rounds.js?v=20261202flashcards1';
 import {dailyPracticeTopics, dailyPracticeExercises, dailyTopicHref, practiceTopicsHref, practiceCatalogue} from './practice-topic-catalogue.js?v=20261202selfcontained2';
 import {grammarHTML} from './grammar-reference-format.js?v=20261129stable1';
@@ -51,7 +51,10 @@ export function mountPractice(main, signal) {
       if (saved.day === dayNumber && saved.sessions && typeof saved.sessions === 'object') state.sessions = saved.sessions;
     }
   } catch {}
-  const save = () => {try { localStorage.setItem(key, JSON.stringify(state)); } catch {}};
+  const save = () => {
+    if(target && target.mode!=='shuffle' && session){targetSave();return;}
+    try { localStorage.setItem(key, JSON.stringify(state)); } catch {}
+  };
   let rows = new Map();
   let pool = [];
   let session;
@@ -62,6 +65,26 @@ export function mountPractice(main, signal) {
   let activeView = 'topics';
   let referenceVerb = '';
   let retryMode = false;
+  let target = null;
+  let targetRecords = [];
+  const targetKey='italianTargetedPractice.v1';
+  const readTargets=()=>{try{return JSON.parse(localStorage.getItem(targetKey))||{};}catch{return {};}};
+  const targetBack=()=>searchHref(target.scope,target.mode);
+  const locale=(en,it)=>window.ItalianUI?.language==='it'?it:en;
+  const targetLabels={
+    shuffle:['Smart Shuffle','Selezione intelligente'],all:['Practise All','Esercitati su tutto'],
+    unseen:['Unseen','Mai tentate'],mistakes:['Mistakes','Da riprovare']
+  };
+  function targetSave(){
+    if(!target || target.mode==='shuffle')return;
+    try{
+      const all=readTargets();
+      all[target.key]={session,updated:Date.now()};
+      const latest=Object.entries(all).sort((a,b)=>b[1].updated-a[1].updated).slice(0,40);
+      localStorage.setItem(targetKey,JSON.stringify(Object.fromEntries(latest)));
+    }catch{}
+  }
+
   let lastDrillUrl = '';
   let browseScroll = 0;
   let browseFocus = '';
@@ -75,6 +98,7 @@ export function mountPractice(main, signal) {
     '<a class="practice-nav-row" data-reference="'+sheet.id+'" href="'+esc(referenceHref(sheet.id))+'">'+esc(sheet.title)+'</a>'
   ).join('');
   function idForSession() {
+    if(target)return 'target:'+target.key;
     const base = state.topic === 'verbs' ? ['verbs',state.group,state.verb].join(':') : state.topic;
     const focus = state.focus[state.topic] || 'all';
     const existing = focus === 'all' ? base : base + ':' + focus;
@@ -99,22 +123,29 @@ export function mountPractice(main, signal) {
 
   function start(round = 0, ids) {
     const count = Math.min(size, pool.length);
-    const current = ids || window.ItalianPracticeSmartShuffle.select({
+    const current = ids || (target && target.mode!=='shuffle'
+      ? eligibleForMode(targetRecords,target.mode).map(row=>row.id)
+      : window.ItalianPracticeSmartShuffle.select({
       topic:state.topic,pool,count,round,day:progress.dayKey(),
       today:progress.entries('daily:'+state.topic).map(item=>item.id),
       levelFor:window.ItalianPracticeRoundMix.levelFor,
       targetLevel:window.ItalianPracticeRoundMix.targetLevel
-    }).map(question=>question.id);
+    }).map(question=>question.id));
     session = {round, ids:current, results:[], index:0, retry:retryMode,draft:''};
-    state.sessions[idForSession()] = session;
+    if(!target || target.mode==='shuffle')state.sessions[idForSession()] = session;
     save();
   }
 
   function loadTopic({freshRetry=false} = {}) {
     const topic = topics.find(t => t.id === state.topic);
     byId('topic-title').textContent = topic.title;
-    byId('topic-intro').textContent = topic.description;
-    byId('filters').hidden = retryMode || !['verbs','articles','prepositions'].includes(state.topic);
+    const title=target?targetLabels[target.mode]:null;
+    byId('topic-intro').textContent = target?locale(...title)+' · '+(target.scope.lemma||target.scope.q||topic.title):topic.description;
+    const back=byId('practice-drill').querySelector(':scope > .practice-topic-back');
+    back.href=target?targetBack():practiceTopicsHref;
+    back.textContent=target?locale('Back to Search Results','Torna ai risultati'):locale('All Practice Topics','Tutti gli argomenti');
+    back.toggleAttribute('data-practice-browse',!target);
+    byId('filters').hidden = !!target || retryMode || !['verbs','articles','prepositions'].includes(state.topic);
     for (const field of ['family','group','verb']) byId(field).parentElement.hidden = state.topic !== 'verbs';
     byId('verb-scope').hidden = state.topic !== 'verbs';
     byId('family').value = state.family;
@@ -143,9 +174,16 @@ export function mountPractice(main, signal) {
     const skill = state.focus[state.topic];
     const data = skill === 'all' ? allRows : allRows.filter(q => state.topic === 'prepositions' ?
       skill === 'in' ? q.id.startsWith('prepositions-in-') : q.id.startsWith('prepositions-da-') || q.id.startsWith('prepositions-from-one-') : q.skill === skill);
-    rows = new Map(data.map(q => [q.id,q]));
-    pool = orderFor(data,idForSession());
-    session = state.sessions[idForSession()];
+    targetRecords=target?matchesFor({...target.scope,topic:state.topic}):[];
+    const bank=target?targetRecords.map(row=>row.question):data;
+    rows = new Map(bank.map(q => [q.id,q]));
+    pool = target?bank:orderFor(bank,idForSession());
+    session = target&&target.mode!=='shuffle'?readTargets()[target.key]?.session:state.sessions[idForSession()];
+    if(target&&target.mode!=='shuffle'&&target.mode!=='all'&&session?.index===session?.ids?.length){
+      // A finished unseen or mistakes run can pick up newly eligible questions.
+      const previous=new Set(session?.ids||[]);
+      if(eligibleForMode(targetRecords,target.mode).some(row=>!previous.has(row.id)))session=null;
+    }
     const validSession = session && Array.isArray(session.ids) && session.ids.length && session.ids.every(id => rows.has(id)) &&
       Array.isArray(session.results) && Number.isInteger(session.index) && session.index >= 0 && session.index <= session.ids.length;
     if (retryMode && (freshRetry || !validSession || session.index === session.ids.length)) {
@@ -195,6 +233,16 @@ export function mountPractice(main, signal) {
     if (!q) {
       const correct = session.results.filter(r => r.correct).length;
       const missed = session.ids.filter((id,i) => !session.results[i]?.correct);
+      if(target&&(!retryMode&&target.mode!=='shuffle'||!session.ids.length)){
+        const heading=session.ids.length?locale('Session Complete','Sessione completata'):locale('No matching questions','Nessuna domanda corrispondente');
+        const score=session.ids.length?'<p>'+correct+' / '+session.ids.length+' '+locale('correct','corrette')+'</p>':'';
+        const retryAgain=target.mode==='mistakes'&&session.ids.length&&eligibleForMode(targetRecords,'mistakes').length;
+        box.innerHTML='<div class="panel finished">'+renderRoundProgress()+'<h3 tabindex="-1" class="question-title">'+heading+'</h3>'+score+
+          '<div class="controls">'+(retryAgain?'<button class="primary" data-action="target-more">'+locale('Practise Remaining Mistakes','Riprova gli errori rimasti')+'</button>':'')+
+          '<a class="practice-topic-back" href="'+esc(targetBack())+'">'+locale('Back to Search Results','Torna ai risultati')+'</a></div></div>';
+        if(focus)focusCurrent(box,oldTop,'h3');
+        return;
+      }
       const heading = retryMode ? session.ids.length ? 'Retry round complete' : 'Nothing to retry today' : 'Round complete';
       const score = session.ids.length ? '<p>'+correct+' of '+session.ids.length+' correct '+(retryMode ? 'on this retry.' : 'on the first attempt.')+'</p>' : '<p>There are no answers to retry in this topic today.</p>';
       box.innerHTML = '<div class="panel finished">'+renderRoundProgress()+'<h3 tabindex="-1" class="question-title">'+heading+'</h3>'+score+'<div class="controls">'+(missed.length ? '<button class="primary" data-action="retry">Practise these '+missed.length+' again</button>' : '')+'<button class="'+(missed.length?'secondary':'primary')+'" data-action="more">'+(retryMode?'Practise the full topic':'Another round')+'</button><a class="practice-topic-back" data-practice-browse href="'+practiceTopicsHref+'">All practice topics</a></div></div>';
@@ -316,6 +364,7 @@ export function mountPractice(main, signal) {
           renderTopicTags(topic.id,{showSemester:false})+'</header><div data-topic-progress></div>'+
           (topic.selfAssessed ? '<p class="practice-topic-unit">Self-rated recall. Revealing a card alone does not count as correct.</p>' : '')+
           '<div class="practice-topic-actions">'+(topic.selfAssessed ? '<label class="practice-card-round-choice" data-ui-managed-locale><span data-card-round-label>Cards Per Round</span><select data-card-round-size>'+window.ItalianFlashcardRounds.sizes.map(size=>'<option value="'+size+'">'+size+'</option>').join('')+'</select></label>' : '')+'<a class="button primary" data-topic-start'+(topic.dailyId?' data-daily-practice':'')+' href="'+esc(topic.href)+'">Start</a>'+
+          (topic.dailyId?'<a class="button secondary" href="'+esc(searchHref({topic:topic.dailyId},'all'))+'">'+locale('Practise All','Esercitati su tutto')+'</a>':'')+
           '<a class="button secondary" data-topic-retry'+(topic.dailyId?' data-daily-practice':'')+' href="'+esc(topic.retryHref)+'" hidden>Redo wrong answers</a></div></article>'
         ).join('')+'</div></section>').join('');
     }
@@ -388,12 +437,14 @@ export function mountPractice(main, signal) {
   }
 
   function currentDrillHref() {
+    if(target)return targetedHref(target.scope,state.topic,target.mode);
     return catalogueHref(dailyTopicHref(state.topic,{family:state.family,group:state.group,verb:state.verb,focus:state.focus[state.topic] || 'all',...(retryMode?{retry:'wrong'}:{})}));
   }
 
   function showDrill(config, {push=false,focus=false,freshRetry=false} = {}) {
     if (!topics.some(topic => topic.id === config.topic)) {showTopics({push,focus});return;}
-    const sameDrill = session && !freshRetry && state.topic === config.topic &&
+    const nextTarget=targetedConfig(config);
+    const sameDrill = session && !freshRetry && target?.key===nextTarget?.key && state.topic === config.topic &&
       state.family === (config.family || 'all') && state.group === (config.group || 'all') &&
       state.verb === (config.verb || 'all') && (state.focus[state.topic] || 'all') === (config.focus || 'all') &&
       retryMode === (config.retry === 'wrong');
@@ -401,24 +452,25 @@ export function mountPractice(main, signal) {
       activeReference='';setView('drill');renderDailyProgress();
       lastDrillUrl=catalogueHref(lastDrillUrl);
       updateCatalogueLinks();
-      if(push&&!retryMode&&session.index===session.ids.length){start(session.round+1);render();}
+      if(push&&!retryMode&&(!target||target.mode==='shuffle')&&session.index===session.ids.length){start(session.round+1);render();}
       if(push)history.pushState({},'',lastDrillUrl);
       main.dispatchEvent(new CustomEvent('italian-practice-location-changed',{bubbles:true}));
       if(focus)focusView(byId('exercise').querySelector('input[name=answer]:not(:disabled), [data-action=next], .question-title') || byId('topic-title'));
       return;
     }
     activeReference = '';
+    target=nextTarget;
     state.topic = config.topic;
     state.family = familyKeys.includes(config.family) ? config.family : 'all';
     state.group = ['regular','irregular'].includes(config.group) ? config.group : 'all';
     state.verb = verbs.some(verb => verb.name === config.verb) ? config.verb : 'all';
     state.focus[state.topic] = config.focus || 'all';
-    retryMode = config.retry === 'wrong';
+    retryMode = !target && config.retry === 'wrong';
     // A topic's retry queue always includes its full bank, independent of old filters.
     if (retryMode) {state.family='all';state.group='all';state.verb='all';state.focus[state.topic]='all';}
     setView('drill');
     loadTopic({freshRetry});
-    if(push&&!retryMode&&session.index===session.ids.length){start(session.round+1);render();}
+    if(push&&!retryMode&&(!target||target.mode==='shuffle')&&session.index===session.ids.length){start(session.round+1);render();}
     lastDrillUrl = currentDrillHref();
     updateCatalogueLinks();
     if (push) history.pushState({},'',lastDrillUrl);
@@ -564,6 +616,7 @@ export function mountPractice(main, signal) {
         if (retryMode) showDrill({topic:state.topic},{push:true,focus:true});
         else {start(session.round+1);render(true);}
         break;
+      case 'target-more': start(session.round+1);render(true);break;
       case 'retry': start(session.round, session.ids.filter((_,i) => !session.results[i]?.correct)); render(true); break;
     }
   },{signal});

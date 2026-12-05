@@ -54,7 +54,8 @@ function mount(){
   const first=records.find(record=>!record.standaloneSet&&record.setIds.some(id=>library.stats(id).done<library.stats(id).total))||records[0];
   lessonHeader='<header class="library-lesson-header"><p class="eyebrow">'+pair('Lesson '+number(selectedLesson),'Lezione '+number(selectedLesson))+'</p><h2>'+title(selectedLesson)+'</h2><div class="library-actions">'+
    (first?.topic?'<a class="library-primary" href="'+esc(library.href(api.chooseSet(first.topic,selectedLesson.id),selectedLesson.id,first.id,'lesson'))+'">'+pair('Continue Study','Continua Lo Studio')+'</a>':'')+
-   '<a href="../?page=card&amp;lesson='+esc(selectedLesson.id)+'">'+pair('Lesson Flashcards','Carte Della Lezione')+'</a></div></header>';
+   '<a href="../?page=card&amp;lesson='+esc(selectedLesson.id)+'">'+pair('Lesson Flashcards','Carte Della Lezione')+'</a>'+
+   '<a href="../?page=search&amp;lesson='+encodeURIComponent(number(selectedLesson))+'&amp;mode=all">'+pair('Practise This Lesson','Esercitati Su Questa Lezione')+'</a></div></header>';
  }
  host.innerHTML='<div class="library-view library-catalogue-shell" data-library-ready data-library-catalogue-ready>'+sidebar+
   '<section class="library-catalogue-main'+(selectedLesson?' library-lesson-detail':'')+'">'+lessonHeader+

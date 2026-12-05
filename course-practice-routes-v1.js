@@ -4,6 +4,7 @@
   const base = new URL('.', document.currentScript.src);
   const pages = new Map([
     ['today','Today'],
+    ['search','Course Search'],
     ['daily-focus','Daily Focus'],
     ['daily-practice','Daily Practice'],
     ['visual-exercises','Visual exercises'],
@@ -86,7 +87,7 @@
     const {signal}=controller;
     host.setAttribute('aria-busy','true');
     try {
-      const revision=['today','daily-practice','visual-exercises','jobs-in-photos'].includes(page)?'20261204smartshuffle1':'20261129phonetics1';
+      const revision=page==='search'?'20261204quicksearch':['today','daily-practice'].includes(page)?'20261204coursesearch1':['visual-exercises','jobs-in-photos'].includes(page)?'20261204smartshuffle1':'20261129phonetics1';
       const activity=['visual-exercises','jobs-in-photos'].includes(page);
       const [main,module,shell,navigation]=await Promise.all([
         template(page),import(new URL('study/'+page+'.js?v='+revision,base).href),

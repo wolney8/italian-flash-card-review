@@ -132,6 +132,7 @@ Review mode|||Modalità di ripasso
 Study stages|||Fasi di studio
 Theme|||Tema
 Change colour theme|||Cambia tema
+Search the course|||Cerca nel corso
 Switch to light mode|||Passa al tema chiaro
 Switch to dark mode|||Passa al tema scuro
 All study sheets|||Tutte le schede
