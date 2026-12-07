@@ -200,14 +200,6 @@
 
   function installCurrentMetadata(){
     const currentVersion='2026-11-01-course-shell-v1';
-    let style=document.getElementById('courseShellFooterDateStyle');
-    if(!style){
-      style=document.createElement('style');
-      style.id='courseShellFooterDateStyle';
-      document.head.appendChild(style);
-    }
-    style.textContent='.site-footer{font-size:0!important}.site-footer::after{content:"Italian for Beginners - BSE Course · Last updated 1 November 2026";font-size:14px!important;color:var(--muted)}';
-    document.querySelector('meta[name="description"]')?.setAttribute('content','Italian for Beginners — flashcards and interactive study sheets for learning or collaborative review. Lessons 1–5. Last updated 1 November 2026.');
     const form=document.getElementById('reviewForm');
     if(form&&!form.__courseShellVersionBound){
       form.addEventListener('submit',()=>{const input=form.querySelector('input[name="site_version"]');if(input)input.value=currentVersion;},true);
