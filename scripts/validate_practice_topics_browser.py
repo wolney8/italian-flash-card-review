@@ -752,6 +752,54 @@ def check_flashcards(browser, base):
 
 
 
+def check_first_visit_and_feedback(browser, base):
+    sheet = '/study/study-sheets.html?sheet=class1-greetings'
+    for width in (1280, 390):
+        context, page, errors = new_page(browser, width)
+        if width == 390:
+            # A first-time link from Search is also a teaching route in Learn
+            # mode, even without the explicit stage on the homepage button.
+            page.goto(base + sheet + '&mode=learn', wait_until='domcontentloaded')
+            expect(page.locator('[data-guided-step=learn]')).to_have_attribute('aria-current', 'step', timeout=60000)
+        page.goto(base + '/?page=home', wait_until='domcontentloaded')
+        expect(page.locator('#homeCourseAvailability')).to_contain_text('Semester 1 · Lessons 1–9', timeout=60000)
+        expect(page.locator('.guided-home-return')).to_contain_text('Studied with Laura before?')
+        home_feedback = page.locator('.guided-home-overview .course-site-feedback-link')
+        expect(home_feedback).to_be_visible()
+        home_feedback.click()
+        dialog = page.locator('#editorialCommentModal')
+        expect(dialog).to_be_visible()
+        expect(dialog.locator('#editorialCommentLocation')).to_contain_text('Homepage')
+        dialog.get_by_role('button', name='Cancel').click()
+        expect(dialog).to_be_hidden()
+        page.get_by_role('link', name='Start Here', exact=True).click()
+        expect(page.locator('[data-guided-step=learn]')).to_have_attribute('aria-current', 'step', timeout=60000)
+        assert query(page)['lesson'] == 'L1' and query(page)['sheet'] == 'class1-greetings'
+        assert query(page)['stage'] == 'learn'
+        expect(page.locator('.quiz-question:visible')).to_have_count(0)
+        no_overflow(page)
+        feedback = page.locator('.study-pack-sheet header.hero .course-site-feedback-link')
+        expect(feedback).to_be_visible()
+        feedback.click()
+        dialog = page.locator('#studyReviewModal')
+        expect(dialog).to_be_visible()
+        expect(dialog.locator('#studyReviewTitle')).to_have_text('Comment on: Greetings in context')
+        expect(dialog.locator('#studyReviewSheet')).to_have_value('class1-greetings')
+        dialog.get_by_role('button', name='Cancel').click()
+        expect(dialog).to_be_hidden()
+
+        page.locator('[data-guided-step=examples]').click()
+        page.goto(base + sheet + '&mode=learn', wait_until='domcontentloaded')
+        expect(page.locator('[data-guided-step=examples]')).to_have_attribute('aria-current', 'step')
+        page.goto(base + sheet + '&mode=review', wait_until='domcontentloaded')
+        expect(page.locator('[data-guided-step=practise]')).to_have_attribute('aria-current', 'step')
+        expect(page.locator('.quiz-question:visible')).to_have_count(1)
+        no_overflow(page)
+        assert not errors, errors
+        context.close()
+    print('PASS first visit and reviewer routes: course scope, Lesson 1 Learn, resumed stages, Review and contextual feedback', flush=True)
+
+
 def check_quick_search(browser, base):
     for width, path in [(1280, '/?page=home'), (390, '/?page=home'),
                         (390, '/study/study-sheets.html?mode=learn')]:
@@ -912,7 +960,7 @@ def main():
             executable = shutil.which('chromium') or shutil.which('chromium-browser')
             browser = playwright.chromium.launch(**({'executable_path': executable} if executable else {}))
             try:
-                for check in (check_quick_search, check_course_search, check_daily, check_reference_routes, check_new_questions,
+                for check in (check_first_visit_and_feedback, check_quick_search, check_course_search, check_daily, check_reference_routes, check_new_questions,
                               check_visual, check_photos, check_flashcards):
                     try:
                         check(browser, base)

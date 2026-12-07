@@ -32,8 +32,11 @@ function header(o={}){
  const menu='<button type="button" class="course-site-menu" data-guide-menu data-study-editorial-menu aria-controls="courseSiteNavigation courseSiteComments" aria-expanded="'+!!o.menuOpen+'"><span aria-hidden="true">☰</span><span>Menu</span></button>';
  return '<header class="course-site-header"><a class="course-site-brand" href="'+href('home')+'" data-guide-to="home"><span class="course-site-brandmark" aria-hidden="true">it.</span><span class="course-site-brand-copy"><strong>Italian for Beginners</strong><small>BSE Course · Beginners</small></span></a><nav id="courseSiteNavigation" class="course-site-navigation'+(o.menuOpen?' is-open':'')+'" aria-label="Main navigation">'+nav+'</nav><div class="course-site-tools">'+search+order+theme+menu+'</div>'+comment+'</header>';
 }
+function feedbackButton(){
+ return '<button type="button" class="course-site-feedback-link" data-guide-comment data-study-editorial-comment>'+pair('Invia un commento','Give feedback',false)+'</button>';
+}
 function footer(){
- return '<footer class="guided-footer course-site-footer"><span translate="no">© Laura Candice</span>'+pair('Italiano per principianti · Ultimo aggiornamento 25 novembre 2026','Italian for Beginners · Last updated 25 November 2026',false)+'</footer>';
+ return '<footer class="guided-footer course-site-footer"><span translate="no">© Laura Candice</span>'+pair('Italiano per principianti · Ultimo aggiornamento 25 novembre 2026','Italian for Beginners · Last updated 25 November 2026',false)+feedbackButton()+'</footer>';
 }
 function breadcrumb(o={}){
  const segments=Array.isArray(o.segments)?o.segments:[];
@@ -141,7 +144,7 @@ if(root?.document){
   d.addEventListener('pointerdown',dismiss);
   d.addEventListener('focusin',dismiss);
 }
-const api=Object.freeze({header,breadcrumb,footer});
+const api=Object.freeze({header,breadcrumb,feedbackButton,footer});
 if(typeof module!=='undefined'&&module.exports)module.exports=api;
 if(root)root.ItalianCourseChrome=api;
 })(typeof window!=='undefined'?window:undefined);

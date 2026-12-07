@@ -118,6 +118,9 @@ try:
      expected=routes[0]
      with page.expect_navigation(wait_until='domcontentloaded'):
       actions.first.click()
+     if expected['sheet']=='class1-greetings':
+      assert page.locator('[data-guided-step=learn]').get_attribute('aria-current')=='step'
+      page.locator('[data-guided-step=practise]').click()
      page.wait_for_selector('.quiz-question:not([hidden])')
      assert page.evaluate('ItalianStudyContext.set.id')==expected['set']
      assert page.evaluate('ItalianGuidedStudy.getState().step')=='practise'
@@ -169,7 +172,7 @@ try:
    elif FOCUS=='numbers':route_data=[s for s in dataset if s['slug']=='l6-number-patterns']
    else:route_data=[s for s in dataset if s['slug'] in ['class1-introductions','class4-silent-h','l6-number-patterns','l6-intonation','practice-essere','practice-things-pronouns']]
    for sheet in route_data:
-    slug=sheet['slug'];print('Opening sheet: '+slug,flush=True);visit('/study/study-sheets.html?sheet='+slug)
+    slug=sheet['slug'];print('Opening sheet: '+slug,flush=True);visit('/study/study-sheets.html?sheet='+slug+'&stage=practise')
     page.wait_for_selector('.quiz-question:not([hidden])')
     assert page.evaluate('ItalianGuidedStudy.getState().step')=='practise'
     assert page.locator('#librarySetPicker').count()==1

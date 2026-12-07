@@ -40,6 +40,12 @@ body.card.guided-enabled:not(.nightMode):not(.night_mode){
 .guided-title,.guided-topic-group h2,.guided-course-stage h2,.editorial-complete h1{font-family:'Iowan Old Style','Palatino Linotype',Palatino,Georgia,serif;letter-spacing:-.037em;font-weight:750;line-height:1.16}
 .guided-title .editorial-label-main{font-weight:750}.guided-title .editorial-label-sub{font-family:'Avenir Next',system-ui,sans-serif;font-size:.36em;line-height:1.36;letter-spacing:0;color:var(--muted);margin-top:7px;font-weight:500}
 .editorial-hero-title{font-size:clamp(39px,5vw,60px);margin:10px 0 26px}
+.guided-home-overview{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0 14px}
+.guided-home-overview p{margin:0}
+.guided-home-start.df-home{margin:12px 0 16px;padding:16px 20px;background:var(--paper)}
+.guided-home-start .guided-primary{flex:none}
+:is(.guided-home-overview p,.guided-home-start p,.guided-home-return) .editorial-label-main{font-weight:inherit}
+.guided-home-return{color:var(--muted);margin:0 0 8px}
 .guided-eyebrow{color:var(--accent)}.guided-context{border:1px solid var(--line);color:var(--muted);background:var(--paper)}
 .guided-choices{gap:18px}.guided-choice{min-height:220px;border-radius:18px;padding:24px;background:var(--paper);box-shadow:0 8px 20px var(--editorial-shadow);border-color:var(--line)}
 .guided-choice:hover{border-color:var(--accent)}.guided-choice-icon{border-radius:11px;color:var(--accent);background:var(--paper2)}

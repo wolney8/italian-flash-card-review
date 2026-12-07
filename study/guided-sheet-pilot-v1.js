@@ -51,8 +51,14 @@
       return false;
     }
     const old=savedState();
+    const route=new URLSearchParams(location.search);
+    const explicitStep=route.get('stage');
+    // Teach the first lesson before testing. Existing review links, explicit
+    // stages and saved work keep their usual route into the worksheet.
+    const firstLessonLearn=TARGET==='class1-greetings'&&route.get('mode')==='learn';
+    const entryStep=firstLessonLearn?(STEP_IDS.includes(old.step)?old.step:'learn'):'practise';
     const state={
-      step:STEP_IDS.includes(new URLSearchParams(location.search).get('stage'))?new URLSearchParams(location.search).get('stage'):'practise',
+      step:STEP_IDS.includes(explicitStep)?explicitStep:entryStep,
       learn:clamp(old.learn,learn.length),examples:clamp(old.examples,examples.length),question:clamp(old.question,questions.length),finished:!!round.finished,
       reviewIncorrect:!!old.reviewIncorrect, reviewKind:old.reviewKind||'mistakes',
       reviewQueue:Array.isArray(old.reviewQueue)?old.reviewQueue.filter(n=>Number.isInteger(n)&&n>=0&&n<questions.length):[],
