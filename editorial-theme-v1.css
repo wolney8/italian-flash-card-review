@@ -43,7 +43,8 @@ body.card.guided-enabled:not(.nightMode):not(.night_mode){
 .guided-eyebrow{color:var(--accent)}.guided-context{border:1px solid var(--line);color:var(--muted);background:var(--paper)}
 .guided-choices{gap:18px}.guided-choice{min-height:220px;border-radius:18px;padding:24px;background:var(--paper);box-shadow:0 8px 20px var(--editorial-shadow);border-color:var(--line)}
 .guided-choice:hover{border-color:var(--accent)}.guided-choice-icon{border-radius:11px;color:var(--accent);background:var(--paper2)}
-.guided-choice strong{font-family:'Iowan Old Style',Georgia,serif;font-size:clamp(24px,3vw,31px);font-weight:750;margin:14px 0 5px;letter-spacing:-.02em}
+.guided-choice strong,.df-home h2{font-size:clamp(24px,3vw,31px)}
+.guided-choice strong{margin:14px 0 5px}
 .guided-choice strong .editorial-label-sub{font-family:'Avenir Next',system-ui,sans-serif;font-size:14px;margin-top:4px}
 .guided-choice b{font-family:'Avenir Next',system-ui,sans-serif;font-size:14px;color:var(--green);margin-top:auto}
 .guided-choice b .editorial-label-sub{font-size:11px}

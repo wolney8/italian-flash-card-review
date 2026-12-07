@@ -68,6 +68,7 @@ html[data-italian-theme="dark"] body {
 :is(.guided-experience .guided-title,
     .guided-experience .editorial-hero-title,
     .guided-experience .guided-choice strong,
+    .guided-experience .df-home h2,
     .guided-experience .guided-lesson-copy strong,
     .guided-experience .guided-topic strong,
     .study-sheet-detail .study-pack-sheet > header.hero h1,
@@ -78,7 +79,7 @@ html[data-italian-theme="dark"] body {
   letter-spacing:-.026em;
   line-height:1.22;
 }
-.guided-experience .guided-title .editorial-label-main {
+.guided-experience :is(.guided-title,.guided-choice strong) .editorial-label-main {
   font-weight:600;
 }
 .guided-experience :is(.guided-lesson-copy strong,.guided-topic strong) .editorial-label-main {

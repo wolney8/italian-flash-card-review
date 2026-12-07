@@ -761,7 +761,30 @@ def check_quick_search(browser, base):
         opener = slot.locator('[data-search-open]')
         field = slot.get_by_role('searchbox')
         related = slot.locator('[data-related-materials] a')
+        comment = page.locator('.course-site-comment')
         expect(opener).to_have_attribute('aria-expanded', 'false', timeout=60000)
+        expect(opener).to_be_visible()
+        assert opener.evaluate("""search =>
+          Boolean(search.compareDocumentPosition(document.querySelector('.course-site-comment'))
+                  & Node.DOCUMENT_POSITION_FOLLOWING)""")
+        if width > 960:
+            expect(comment).to_be_visible()
+            assert opener.bounding_box()['x'] < comment.bounding_box()['x']
+        else:
+            expect(comment).to_be_hidden()
+            menu = page.locator('.course-site-menu')
+            menu.click()
+            expect(comment).to_be_visible()
+            assert opener.bounding_box()['y'] < comment.bounding_box()['y']
+            menu.click()
+            expect(comment).to_be_hidden()
+        if path == '/?page=home':
+            headings = page.locator('#homeFocusTitle, .guided-choice strong .editorial-label-main')
+            expect(headings).to_have_count(3)
+            typography = headings.evaluate_all("""nodes => nodes.map(node => {
+              const s = getComputedStyle(node); return [s.fontFamily, s.fontSize, s.fontWeight];
+            })""")
+            assert typography[0] == typography[1] == typography[2], typography
         expect(field).not_to_be_visible()
         opener.click()
         expect(field).to_be_focused()
