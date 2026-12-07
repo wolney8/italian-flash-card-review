@@ -12,7 +12,7 @@
 .course-quick-search[data-open][data-matches] .course-quick-bar{border-radius:10px 10px 0 0}
 .course-quick-bar .course-quick-input{appearance:none;-webkit-appearance:none;flex:1;min-width:0;width:100%;min-height:44px;padding:0 .35rem;border:0;outline:0;background:transparent;color:var(--ink);font:inherit;font-size:16px}
 /* Focus belongs to the outside edge, not to the individual segments. */
-.course-quick-bar .course-quick-input:focus{outline:none;box-shadow:none}
+.course-quick-bar:focus-within .course-quick-input:focus{outline:none;box-shadow:none}
 .course-quick-input::placeholder{color:var(--muted)}
 .course-quick-input::-webkit-search-cancel-button{display:none}
 .course-quick-bar button:is(.course-quick-submit,.course-quick-clear){display:flex;align-items:center;justify-content:center;gap:.25rem;flex:none;min-width:43px;min-height:44px;padding:0 .55rem;appearance:none;border:0;border-radius:0;box-shadow:none;background:transparent;color:var(--ink);font:inherit;cursor:pointer}
