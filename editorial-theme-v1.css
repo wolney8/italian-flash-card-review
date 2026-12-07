@@ -42,7 +42,8 @@ body.card.guided-enabled:not(.nightMode):not(.night_mode){
 .editorial-hero-title{font-size:clamp(39px,5vw,60px);margin:10px 0 26px}
 .guided-home-overview{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0 14px}
 .guided-home-overview p{margin:0}
-.guided-home-start.df-home{margin:12px 0 16px;padding:16px 20px;background:var(--paper)}
+.guided-home-start.df-home{flex-direction:row;align-items:center;flex-wrap:wrap;gap:8px 16px;margin:12px 0 16px;padding:12px 16px;background:var(--paper)}
+.guided-home-start p{margin:0}
 .guided-home-start .guided-primary{flex:none}
 :is(.guided-home-overview p,.guided-home-start p,.guided-home-return) .editorial-label-main{font-weight:inherit}
 .guided-home-return{color:var(--muted);margin:0 0 8px}

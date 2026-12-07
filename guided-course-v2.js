@@ -359,24 +359,22 @@
       }))
     });
   }
-  function coursePill() {return `<span class="guided-context">Beginners</span>`;}
   const starterLesson='study/study-sheets.html?mode=learn&amp;browse=lesson&amp;lesson=L1&amp;topic=greetings&amp;sheet=class1-greetings&amp;set=class1-greetings&amp;stage=learn';
   function availability(){
     const range=LESSONS[0][0].slice(1)+'–'+LESSONS.at(-1)[0].slice(1);
-    return labelPair('Disponibile qui: Principianti, Semestre 1 · Lezioni '+range,'Available here: Beginners, Semester 1 · Lessons '+range);
+    return labelPair('Semestre 1 · Lezioni '+range,'Semester 1 · Lessons '+range);
   }
   function home() {
     const last=resume();
     const validResume=ready&&knownCollection(last.lesson);
     return `<main id="guidedMain" class="guided-main">
-      <p class="guided-eyebrow">${coursePill()}</p>
       <h1 tabindex="-1" class="guided-title editorial-hero-title">${labelPair('Italiano Per Principianti','Italian For Beginners')}</h1>
       <div class="guided-home-overview"><p id="homeCourseAvailability" class="guided-muted">${availability()}</p>${window.ItalianCourseChrome.feedbackButton()}</div>
-      <section class="df-home guided-home-start" aria-labelledby="homeStartTitle">
-        <div><h2 id="homeStartTitle">${labelPair('L’italiano è nuovo per te?','New to Italian?')}</h2><p>${labelPair('Impara a salutare nella Lezione 1, poi prova qualche esercizio.','Learn how to greet someone in Lesson 1, then try a few questions.')}</p></div>
+      <div class="df-home guided-home-start">
+        <p>${labelPair('Lezione 1 · Saluti','Lesson 1 · Greetings')}</p>
         <a href="${starterLesson}" class="guided-primary">${labelPair('Inizia qui','Start Here')}</a>
-      </section>
-      <p class="guided-home-return">${labelPair('Hai già studiato con Laura? Scegli una lezione qui sotto o usa la lente per trovare un argomento.','Studied with Laura before? Pick a lesson below or use the magnifying glass to find a topic.')}</p>
+      </div>
+      <p class="guided-home-return">${labelPair('Conosci già un po’ d’italiano? Scegli qui sotto o usa la ricerca.','Know a little? Pick below or use Search.')}</p>
       <section class="df-home" aria-labelledby="homeFocusTitle"><div><h2 id="homeFocusTitle">Daily Focus</h2><p>Timed drills from your lessons.</p></div><a href="?page=today" class="guided-primary">Open Daily Focus</a></section>
       <div class="guided-choices">
         <a href="?page=lessons" data-guide-to="lessons" class="guided-choice"><span class="guided-choice-icon" aria-hidden="true">▣</span><strong>${labelPair('Lezioni','Lesson flashcards')}</strong><b>${labelPair('Scegli una lezione','Choose a lesson')}</b></a>
