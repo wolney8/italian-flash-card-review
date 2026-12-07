@@ -4,6 +4,8 @@
 .course-quick-search [hidden],.course-search [hidden]{display:none!important}
 .course-quick-search[data-open]{z-index:70}
 .course-quick-search[data-open] [data-search-open]{visibility:hidden}
+/* Remove covered controls from view and keyboard navigation without shifting the header. */
+.course-site-header [data-search-obscured]{visibility:hidden;pointer-events:none}
 .course-quick-form{position:absolute;top:0;inset-inline-end:0;width:45px;visibility:hidden;pointer-events:none;opacity:0;margin:0;transition:width .2s ease,opacity .15s ease,visibility 0s .2s}
 .course-quick-search[data-open] .course-quick-form{visibility:visible;pointer-events:auto;opacity:1;width:clamp(280px,31vw,410px);transition-delay:0s}
 .course-quick-search[data-open][data-query] .course-quick-form{width:clamp(310px,43vw,500px)}

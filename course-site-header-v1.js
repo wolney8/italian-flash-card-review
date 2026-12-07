@@ -46,11 +46,42 @@ if(root?.document){
   const lookup=()=>load||(load=import(new URL('study/header-search.js?v=1',origin)).catch(error=>{load=null;throw error;}));
   const selector='[data-quick-search]';
   const input=slot=>slot.querySelector('.course-quick-input');
+  let coverage;
+  function watchCoverage(slot){
+    coverage?.stop();
+    const header=slot.closest('.course-site-header'), form=slot.querySelector('form');
+    const controls=[...header.querySelectorAll('.course-site-brand,.course-site-navigation a,.course-site-tools > button,.course-site-comment')];
+    const attribute='data-search-obscured';
+    const sync=()=>{
+      if(!slot.isConnected||(!slot.hasAttribute('data-open')&&root.getComputedStyle(form).visibility==='hidden')){
+        stop();return;
+      }
+      const area=form.getBoundingClientRect();
+      const overlap=controls.map(control=>{
+        const box=control.getBoundingClientRect();
+        return box.width>0&&box.height>0&&area.left<box.right&&box.left<area.right&&area.top<box.bottom&&box.top<area.bottom;
+      });
+      controls.forEach((control,i)=>control.toggleAttribute(attribute,overlap[i]));
+    };
+    const observer=new root.ResizeObserver(sync);
+    const stop=()=>{
+      observer.disconnect();
+      form.removeEventListener('transitionend',sync);
+      controls.forEach(control=>control.removeAttribute(attribute));
+      if(coverage?.slot===slot)coverage=null;
+    };
+    coverage={slot,stop,sync};
+    form.addEventListener('transitionend',sync);
+    observer.observe(form);
+    observer.observe(header);
+    sync();
+  }
   function close(slot,restore=false){
     if(!slot)return;
     slot.removeAttribute('data-open');
     slot.querySelector('[data-search-open]').setAttribute('aria-expanded','false');
     slot.querySelector('form').inert=true;
+    if(coverage?.slot===slot)coverage.sync();
     if(restore)slot.querySelector('[data-search-open]').focus({preventScroll:true});
   }
   function refresh(slot){
@@ -70,6 +101,7 @@ if(root?.document){
       slot.setAttribute('data-open','');
       open.setAttribute('aria-expanded','true');
       slot.querySelector('form').inert=false;
+      watchCoverage(slot);
       input(slot).focus({preventScroll:true});
       refresh(slot);
       lookup().then(module=>module.preload()).catch(()=>{});

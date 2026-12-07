@@ -786,8 +786,17 @@ def check_quick_search(browser, base):
             })""")
             assert typography[0] == typography[1] == typography[2], typography
         expect(field).not_to_be_visible()
+        controls_behind = page.locator(
+            '.course-site-navigation [data-guide-to=topics]' if width > 960
+            else '.course-site-tools .course-site-language')
+        unaffected = comment if width > 960 else page.locator('.course-site-brand')
+        expect(controls_behind).to_be_visible()
+        original_position = controls_behind.evaluate('node => node.getBoundingClientRect().toJSON()')
         opener.click()
         expect(field).to_be_focused()
+        expect(controls_behind).to_be_hidden()
+        expect(unaffected).to_be_visible()
+        assert controls_behind.evaluate('node => node.getBoundingClientRect().toJSON()') == original_position
         expect(related).to_have_count(0)
         form = slot.locator('form')
         initial = form.bounding_box()['width']
@@ -823,6 +832,11 @@ def check_quick_search(browser, base):
         field.press('Escape')
         expect(opener).to_have_attribute('aria-expanded', 'false')
         expect(opener).to_be_focused()
+        expect(controls_behind).to_be_visible()
+        opener.click()
+        expect(controls_behind).to_be_hidden()
+        page.get_by_role('heading', level=1).first.click()
+        expect(controls_behind).to_be_visible()
         opener.click()
         field.fill('fa')
         field.press('Enter')
@@ -830,7 +844,7 @@ def check_quick_search(browser, base):
         assert query(page)['q'] == 'fa'
         assert not errors, errors
         context.close()
-    print('PASS direct header search: desktop and mobile expansion, live materials, keyboard clear and Study Sheets', flush=True)
+    print('PASS direct header search: desktop and mobile expansion, covered controls, live materials, keyboard clear and Study Sheets', flush=True)
 
 
 def check_course_search(browser, base):
