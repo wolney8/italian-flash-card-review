@@ -779,7 +779,7 @@ def check_quick_search(browser, base):
             menu.click()
             expect(comment).to_be_hidden()
         if path == '/?page=home':
-            headings = page.locator('#homeFocusTitle, .guided-choice strong .editorial-label-main')
+            headings = page.locator('#homeFocusTitle, .guided-choice strong [lang]:visible')
             expect(headings).to_have_count(3)
             typography = headings.evaluate_all("""nodes => nodes.map(node => {
               const s = getComputedStyle(node); return [s.fontFamily, s.fontSize, s.fontWeight];

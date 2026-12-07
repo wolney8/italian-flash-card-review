@@ -45,7 +45,7 @@ body.card.guided-enabled:not(.nightMode):not(.night_mode){
 .guided-choice:hover{border-color:var(--accent)}.guided-choice-icon{border-radius:11px;color:var(--accent);background:var(--paper2)}
 .guided-choice strong,.df-home h2{font-size:clamp(24px,3vw,31px)}
 .guided-choice strong{margin:14px 0 5px}
-.guided-choice strong .editorial-label-sub{font-family:'Avenir Next',system-ui,sans-serif;font-size:14px;margin-top:4px}
+.guided-choice strong .editorial-label-sub{font-family:inherit;font-size:14px;margin-top:4px}
 .guided-choice b{font-family:'Avenir Next',system-ui,sans-serif;font-size:14px;color:var(--green);margin-top:auto}
 .guided-choice b .editorial-label-sub{font-size:11px}
 .guided-resume{background:var(--paper);box-shadow:0 7px 20px var(--editorial-shadow)}.guided-resume strong .editorial-label-main{font-size:17px}.guided-resume strong .editorial-label-sub{font-size:12px}
