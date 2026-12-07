@@ -41,9 +41,14 @@
 }
 @media print{.course-site-header,.course-site-breadcrumb{display:none!important}}
 
-/* Comments remains a full-size keyboard/touch control without consuming a text column. */
-.course-site-navigation .course-site-comment{flex:0 0 46px;min-width:46px;width:46px;padding:8px;white-space:nowrap}
-.course-site-navigation .course-site-comment svg{width:22px;height:22px;display:block;flex:none}
+/* Search leads the utility strip. Feedback is secondary and joins the open mobile menu. */
+.course-site-tools .course-site-search{color:var(--ink);background:var(--paper2)}
+.course-site-header .course-site-comment{display:flex;align-items:center;justify-content:center;flex:0 0 45px;width:45px;min-height:45px;padding:0;border:1px solid transparent;border-radius:10px;background:transparent;color:var(--muted);cursor:pointer}
+.course-site-header .course-site-comment:hover{background:var(--paper2);border-color:var(--line);color:var(--ink)}
+.course-site-comment svg{width:22px;height:22px;display:block;flex:none}
 .course-site-navigation{flex:1 1 auto;justify-content:flex-end}
 .course-site-navigation a{min-width:0}
-@media(max-width:960px){.course-site-navigation .course-site-comment{width:100%;justify-content:flex-start;padding:11px 14px}}
+@media(max-width:960px){
+ .course-site-header .course-site-comment{display:none;order:4;flex:1 0 100%;width:100%;justify-content:flex-start;padding:11px 14px}
+ .course-site-navigation.is-open ~ .course-site-comment{display:flex}
+}

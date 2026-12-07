@@ -51,8 +51,10 @@
     const word=q=>q.practiceWord||q.verbName||q.word||q.id;
     for(let i=0;i<wanted;i++){
       const remaining=source.filter(q=>!selected.some(chosen=>chosen.id===q.id));
-      const fresh=remaining.filter(q=>!words.has(word(q)));
-      const candidates=fresh.length?fresh:remaining;
+      const notAnswered=remaining.filter(q=>!answered.has(q.id));
+      const eligible=notAnswered.length?notAnswered:remaining;
+      const fresh=eligible.filter(q=>!words.has(word(q)));
+      const candidates=fresh.length?fresh:eligible;
       const desired=typeof targetLevel==='function'?targetLevel('standard',i):'standard';
       const priorities=['retry','unseen','review'].filter(group=>quotas[group]>0);
       const preferred=priorities.flatMap(group=>candidates.filter(q=>kind(q)===group));
@@ -68,5 +70,6 @@
     const known=read()[topic]||{};
     return {seen:ids.filter(id=>known[id]).length,total:ids.length};
   }
-  return Object.freeze({select,record,coverage});
+  function history(topic){return Object.assign(Object.create(null),read()[topic] || {});}
+  return Object.freeze({select,record,coverage,history});
 });

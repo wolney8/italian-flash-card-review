@@ -143,6 +143,10 @@ async function allSheets() {
   const rows = enhanced.concat(root.ItalianLibraryContent.sheets || [],root.ItalianLesson8.sheets || [],root.ItalianLesson9?.sheets || []);
   return root.ItalianSelfContainedPractice.enhance([...new Map(rows.map(sheet=>[sheet.slug,sheet])).values()]);
 }
+async function loadCourseWorksheets() {
+  await dependencies();
+  return allSheets();
+}
 async function waitForCards() {
   const ready=()=>root.__COURSE_DATA_READY__ && (!root.ItalianLesson9 || root.__LESSON9_READY__) && root.ItalianFlashcards?.cardList('L1')?.length;
   if(ready())return;
@@ -329,6 +333,6 @@ function readLegacyHistory(pool=poolCache || []) {
   return {items,note:'Earlier web answers and self-assessments have no reliable review dates. Page views and answer reveals are excluded.'};
 }
 
-root.ItalianDailyFocusContent={buildPool,matchAnswer,readLegacyHistory,topicForSheet,topicForCard,topicFor,titles,cardItem,sheetQuestion,normalise,version:'daily-focus-adapter-1'};
+root.ItalianDailyFocusContent={buildPool,loadCourseWorksheets,waitForCards,matchAnswer,readLegacyHistory,topicForSheet,topicForCard,topicFor,titles,cardItem,sheetQuestion,normalise,version:'daily-focus-adapter-1'};
 root.dispatchEvent?.(new Event('italian-daily-focus-content-ready'));
 export {buildPool,matchAnswer,readLegacyHistory,topicForSheet,topicForCard};

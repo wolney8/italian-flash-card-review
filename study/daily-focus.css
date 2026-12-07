@@ -1,6 +1,6 @@
 /* Daily Focus reuses the shared editorial palette and language treatment. */
 .df-home{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:24px;margin:24px 0;border:1px solid var(--line);border-radius:16px;background:var(--paper2)}
-.df-home h2{margin:4px 0;font:600 1.8rem/1.2 Georgia,serif;color:var(--ink)}
+.df-home h2{margin:4px 0;color:var(--ink)}
 .df-home p{margin:6px 0;color:var(--muted)}
 .daily-focus{max-width:900px;margin:auto;--df-tint:color-mix(in srgb,var(--green) 9%,var(--paper));--df-warm:color-mix(in srgb,var(--accent) 8%,var(--paper));font-size:1rem}
 .daily-focus *{box-sizing:border-box}

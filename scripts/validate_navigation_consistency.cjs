@@ -25,7 +25,7 @@ for(const italianFirst of [true,false])for(const dark of [true,false])for(const 
  const study=chrome.header({...opts,context:'study',mode:'learn'});
  const omitRoutes=s=>s.replace(/href="[^"]*"/g,'href="ROUTE"');
  assert.equal(omitRoutes(guided),omitRoutes(study),'Header elements differ between pages');
- assert.match(guided,/aria-controls="courseSiteNavigation"/);
+ assert.match(guided,/aria-controls="courseSiteNavigation courseSiteComments"/);
  assert.match(guided,/data-guide-label-order/);
  assert.match(study,/data-study-editorial-language/);
  assert.equal((guided.match(/class="editorial-label-sub"/g)||[]).length,4);
@@ -37,6 +37,7 @@ for(const italianFirst of [true,false])for(const dark of [true,false])for(const 
   assert.equal(todayURL.pathname,'/');
   assert.equal(todayURL.searchParams.get('page'),'today');
   assert.ok(!html.includes('Daily Practice')&&!html.includes('Daily Focus'),'No duplicate Focus or Practice top navigation');
+  assert.ok(html.indexOf('data-search-open') < html.indexOf('data-guide-comment'),'Search must precede Comments in keyboard order');
   const icon=html.match(/<button[^>]*data-guide-comment[^>]*>([\s\S]*?)<\/button>/);
   assert.ok(icon&&icon[1].includes('<svg')&&!icon[1].includes('M8 11.3h8'),'Comments control should be a plain speech bubble');
 

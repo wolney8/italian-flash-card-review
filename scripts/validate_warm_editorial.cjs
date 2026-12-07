@@ -68,10 +68,11 @@ for(const key of ['bg','paper','paper2','ink','muted','line']){
     'Dark colours must match between learning surfaces: '+key);
 }
 for(const [file,html,href] of [
-  ['index.html',index,'italian-warm-editorial-v1.css?v=20261105a'],
-  ['study/study-sheets.html',study,'../italian-warm-editorial-v1.css?v=20261105a']
+  ['index.html',index,'italian-warm-editorial-v1.css?v='],
+  ['study/study-sheets.html',study,'../italian-warm-editorial-v1.css?v=']
 ]){
-  assert.ok(html.includes(href),'Missing warm overlay: '+file);
+  const source=html.split('href="'+href)[1]?.split('"')[0];
+  assert.match(source||'',/^[a-z0-9]+$/i,'Missing versioned warm overlay: '+file);
   const position=html.indexOf(href);
   const headEnd=html.indexOf('</head>');
   assert.ok(position>html.indexOf('course-site-header-v1.css')&&position<headEnd,

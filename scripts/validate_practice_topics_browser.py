@@ -751,6 +751,158 @@ def check_flashcards(browser, base):
     print('PASS flashcards: 333 canonical IDs, self-assessment only, cold-load/stale-empty recovery, cross-deck retry, stable resumable snapshots and completed-topic reopening', flush=True)
 
 
+
+def check_quick_search(browser, base):
+    for width, path in [(1280, '/?page=home'), (390, '/?page=home'),
+                        (390, '/study/study-sheets.html?mode=learn')]:
+        context, page, errors = new_page(browser, width)
+        page.goto(base + path, wait_until='domcontentloaded')
+        slot = page.locator('[data-quick-search]')
+        opener = slot.locator('[data-search-open]')
+        field = slot.get_by_role('searchbox')
+        related = slot.locator('[data-related-materials] a')
+        comment = page.locator('.course-site-comment')
+        expect(opener).to_have_attribute('aria-expanded', 'false', timeout=60000)
+        expect(opener).to_be_visible()
+        assert opener.evaluate("""search =>
+          Boolean(search.compareDocumentPosition(document.querySelector('.course-site-comment'))
+                  & Node.DOCUMENT_POSITION_FOLLOWING)""")
+        if width > 960:
+            expect(comment).to_be_visible()
+            assert opener.bounding_box()['x'] < comment.bounding_box()['x']
+        else:
+            expect(comment).to_be_hidden()
+            menu = page.locator('.course-site-menu')
+            menu.click()
+            expect(comment).to_be_visible()
+            assert opener.bounding_box()['y'] < comment.bounding_box()['y']
+            menu.click()
+            expect(comment).to_be_hidden()
+        if path == '/?page=home':
+            headings = page.locator('#homeFocusTitle, .guided-choice strong [lang]:visible')
+            expect(headings).to_have_count(3)
+            typography = headings.evaluate_all("""nodes => nodes.map(node => {
+              const s = getComputedStyle(node); return [s.fontFamily, s.fontSize, s.fontWeight];
+            })""")
+            assert typography[0] == typography[1] == typography[2], typography
+        expect(field).not_to_be_visible()
+        controls_behind = page.locator(
+            '.course-site-navigation [data-guide-to=topics]' if width > 960
+            else '.course-site-tools .course-site-language')
+        unaffected = comment if width > 960 else page.locator('.course-site-brand')
+        expect(controls_behind).to_be_visible()
+        original_position = controls_behind.evaluate('node => node.getBoundingClientRect().toJSON()')
+        opener.click()
+        expect(field).to_be_focused()
+        expect(controls_behind).to_be_hidden()
+        expect(unaffected).to_be_visible()
+        assert controls_behind.evaluate('node => node.getBoundingClientRect().toJSON()') == original_position
+        expect(related).to_have_count(0)
+        form = slot.locator('form')
+        initial = form.bounding_box()['width']
+        field.fill('fa')
+        expect(slot.get_by_role('link', name=re.compile(r'fa · fare.*faccio'))).to_be_visible(timeout=60000)
+        expect(related).to_have_count(3)
+        expect(related.filter(has_text='Flashcard')).to_have_count(1)
+        assert page.url == base + path, page.url
+        box = form.bounding_box()
+        assert box['x'] >= 0 and box['x'] + box['width'] <= width + 1, box
+        assert box['width'] > initial if width > 540 else box['width'] >= 315, box
+        no_overflow(page)
+        clear = slot.locator('[data-search-clear]')
+        expect(clear).to_be_visible()
+        for part in (field, slot.locator('.course-quick-submit'), clear):
+            expect(part).to_have_css('border-left-width', '0px')
+            expect(part).to_have_css('border-right-width', '0px')
+        expect(field).to_have_css('outline-style', 'none')
+        expect(slot.locator('.course-quick-bar')).to_have_css('border-left-width', '1px')
+        expect(clear.locator('kbd')).to_have_css('border-left-width', '0px')
+        expect(clear.locator('kbd')).to_be_visible() if width > 600 else expect(clear.locator('kbd')).to_be_hidden()
+        field.press('ArrowDown')
+        expect(slot.locator('[data-search-item]').first).to_be_focused()
+        page.keyboard.press('Escape')
+        expect(field).to_have_value('')
+        expect(field).to_be_focused()
+        expect(clear).to_be_hidden()
+        expect(related).to_have_count(0)
+        field.fill('faccio')
+        expect(clear).to_be_visible()
+        clear.click()
+        expect(field).to_have_value('')
+        field.press('Escape')
+        expect(opener).to_have_attribute('aria-expanded', 'false')
+        expect(opener).to_be_focused()
+        expect(controls_behind).to_be_visible()
+        opener.click()
+        expect(controls_behind).to_be_hidden()
+        page.get_by_role('heading', level=1).first.click()
+        expect(controls_behind).to_be_visible()
+        opener.click()
+        field.fill('fa')
+        field.press('Enter')
+        expect(page.locator('[data-word-family]')).to_be_visible(timeout=60000)
+        assert query(page)['q'] == 'fa'
+        assert not errors, errors
+        context.close()
+    print('PASS direct header search: desktop and mobile expansion, covered controls, live materials, keyboard clear and Study Sheets', flush=True)
+
+
+def check_course_search(browser, base):
+    context, page, errors = new_page(browser, 390)
+    page.goto(base + '/?page=search', wait_until='domcontentloaded')
+    field = page.locator('#course-search-input')
+    field.fill('fa')
+    first = page.locator('#course-suggestions button').first
+    expect(first).to_contain_text('fa · fare', timeout=60000)
+    expect(first).to_contain_text('Irregular')
+    expect(first).to_contain_text('faccio')
+    expect(first).to_have_css('text-transform', 'none')
+    first.click()
+    family = page.locator('[data-word-family]')
+    expect(family.get_by_text('faccio', exact=True)).to_be_visible()
+    expect(family.get_by_text('fanno', exact=True)).to_be_visible()
+    expect(page.locator('.search-tag-verbs').first).to_have_text('Verb')
+    expect(page.locator('.search-tag-irregular').first).to_be_visible()
+    expect(page.locator('#course-search-status')).not_to_contain_text('unavailable')
+    no_overflow(page)
+
+    family.locator('select').select_option('reference')
+    family.locator('button[type=submit]').click()
+    expect(page.locator('.search-list').get_by_role('link', name='fare', exact=True)).to_be_visible()
+    assert query(page)['mode'] == 'reference'
+
+    page.goto(base + '/?page=search&q=fa&lemma=fare&mode=all', wait_until='domcontentloaded')
+    first_topic = page.locator('.search-result-section').first
+    expect(first_topic.locator('h2')).to_have_text('Verb Forms')
+    start = first_topic.get_by_role('link', name='Start Session')
+    start.click()
+    meter = page.locator('#exercise .meter')
+    expect(meter).to_have_text(re.compile(r'^Question 1 of [1-9][0-9]+$'))
+    assert query(page)['targetLemma'] == 'fare'
+    page.locator('#exercise [data-action=reveal]').click()
+    page.locator('#exercise [data-action=next]').click()
+    expect(meter).to_have_text(re.compile(r'^Question 2 of '))
+    page.reload(wait_until='domcontentloaded')
+    expect(meter).to_have_text(re.compile(r'^Question 2 of '))
+    expect(page.locator('#practice-daily-progress .practice-topic-retry')).to_be_visible()
+    page.get_by_role('link', name='Back to Search Results').first.click()
+    expect(page.locator('.search-result-section').first).to_be_visible()
+    assert query(page)['mode'] == 'all'
+    page.locator('#course-search-results select').select_option('mistakes')
+    page.locator('#course-search-results button[type=submit]').click()
+    expect(page.locator('.search-result-section').first).to_be_visible()
+    expect(page.locator('.search-result-section').first.locator('.search-muted')).to_have_text('1 question')
+    assert query(page)['mode'] == 'mistakes'
+
+    page.goto(base + '/?page=search&lesson=9&mode=all', wait_until='domcontentloaded')
+    expect(page.locator('.search-result-section').first.get_by_role('link', name='Start Session')).to_be_visible()
+    expect(page.locator('#course-search-status')).to_contain_text('Lesson 9')
+    no_overflow(page)
+    assert not errors, errors
+    context.close()
+    print('PASS course search: mobile exact-form suggestions, conjugations and tags, reference route, saved full-bank session, mistake history and lesson scope', flush=True)
+
+
 def main():
     server = ThreadingHTTPServer(('127.0.0.1', 0), partial(QuietHandler, directory=str(ROOT)))
     Thread(target=server.serve_forever, daemon=True).start()
@@ -760,7 +912,7 @@ def main():
             executable = shutil.which('chromium') or shutil.which('chromium-browser')
             browser = playwright.chromium.launch(**({'executable_path': executable} if executable else {}))
             try:
-                for check in (check_daily, check_reference_routes, check_new_questions,
+                for check in (check_quick_search, check_course_search, check_daily, check_reference_routes, check_new_questions,
                               check_visual, check_photos, check_flashcards):
                     try:
                         check(browser, base)

@@ -154,6 +154,16 @@
     const rows = read().days[dayKey()]?.[topicId] || {};
     return Object.entries(rows).map(([id, value]) => copy(id, value)).sort((a, b) => a.at - b.at || a.id.localeCompare(b.id));
   }
+  function recentEntries(topicId) {
+    if (!safeKey(topicId, 100)) return [];
+    const latest=new Map();
+    for (const topics of Object.values(read().days)) {
+      for (const [id,record] of Object.entries(topics[topicId] || {})) {
+        if (!latest.has(id) || latest.get(id).at <= record.at) latest.set(id,copy(id,record));
+      }
+    }
+    return [...latest.values()];
+  }
   function validSet(ids) {
     if (!Array.isArray(ids) && !(ids instanceof Set)) return new Set();
     return new Set([...ids].filter(id => safeKey(id)));
@@ -192,7 +202,7 @@
   // One singleton timer refreshes every mounted view across local midnight.
   const dayTimer = root.setInterval?.(refreshDay, 30000);
   dayTimer?.unref?.();
-  const api = Object.freeze({version: 1, storageKey, eventName, dayKey, record, recordMany, entries, summary, wrongItems, subscribe});
+  const api = Object.freeze({version: 1, storageKey, eventName, dayKey, record, recordMany, entries, recentEntries, summary, wrongItems, subscribe});
   root.ItalianPracticeProgress = api;
   if (typeof module === 'object' && module.exports) module.exports = api;
 })(typeof window === 'undefined' ? globalThis : window);
