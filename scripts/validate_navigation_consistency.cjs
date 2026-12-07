@@ -40,6 +40,8 @@ for(const italianFirst of [true,false])for(const dark of [true,false])for(const 
   assert.ok(html.indexOf('data-search-open') < html.indexOf('data-guide-comment'),'Search must precede Comments in keyboard order');
   const icon=html.match(/<button[^>]*data-guide-comment[^>]*>([\s\S]*?)<\/button>/);
   assert.ok(icon&&icon[1].includes('<svg')&&!icon[1].includes('M8 11.3h8'),'Comments control should be a plain speech bubble');
+  assert.match(icon[1],/<svg[^>]*fill="currentColor"/,'Comments bubble should be filled');
+  assert.match(html,/data-search-open[^>]*><svg[^>]*fill="none"/,'Search should remain outlined');
 
  }
  assert.match(guided,/aria-current="page"/);
@@ -55,6 +57,10 @@ for(const html of breadcrumbs){
  assert.match(html,/<nav class="course-site-breadcrumb" aria-label="Breadcrumb">/);
  assert.doesNotMatch(html,/editorial-label|lang="it"|Schede di studio|Lezione/,'Breadcrumb contains Italian');
  assert.match(html,/>Home<\/a>/);
+}
+for(const html of [chrome.footer(), read('index.html')]){
+ const updated=html.match(/<time datetime="2026-12-07">(.*?)<\/time>/s);
+ assert.ok(updated && updated[1].includes("Last updated 7 December 2026"));
 }
 const css=read('course-site-header-v1.css');
 assert.match(css,/\.course-site-navigation \.editorial-label-main\{[^}]*font-weight:600/);

@@ -359,13 +359,22 @@
       }))
     });
   }
-  function coursePill() {return `<span class="guided-context">Beginners</span>`;}
+  const starterLesson='study/study-sheets.html?mode=learn&amp;browse=lesson&amp;lesson=L1&amp;topic=greetings&amp;sheet=class1-greetings&amp;set=class1-greetings&amp;stage=learn';
+  function availability(){
+    const range=LESSONS[0][0].slice(1)+'–'+LESSONS.at(-1)[0].slice(1);
+    return labelPair('Semestre 1 · Lezioni '+range,'Semester 1 · Lessons '+range);
+  }
   function home() {
     const last=resume();
     const validResume=ready&&knownCollection(last.lesson);
     return `<main id="guidedMain" class="guided-main">
-      <p class="guided-eyebrow">${coursePill()}</p>
       <h1 tabindex="-1" class="guided-title editorial-hero-title">${labelPair('Italiano Per Principianti','Italian For Beginners')}</h1>
+      <div class="guided-home-overview"><p id="homeCourseAvailability" class="guided-muted">${availability()}</p>${window.ItalianCourseChrome.feedbackButton()}</div>
+      <div class="df-home guided-home-start">
+        <p>${labelPair('Lezione 1 · Saluti','Lesson 1 · Greetings')}</p>
+        <a href="${starterLesson}" class="guided-primary">${labelPair('Inizia qui','Start Here')}</a>
+      </div>
+      <p class="guided-home-return">${labelPair('Conosci già un po’ d’italiano? Scegli qui sotto o usa la ricerca.','Know a little? Pick below or use Search.')}</p>
       <section class="df-home" aria-labelledby="homeFocusTitle"><div><h2 id="homeFocusTitle">Daily Focus</h2><p>Timed drills from your lessons.</p></div><a href="?page=today" class="guided-primary">Open Daily Focus</a></section>
       <div class="guided-choices">
         <a href="?page=lessons" data-guide-to="lessons" class="guided-choice"><span class="guided-choice-icon" aria-hidden="true">▣</span><strong>${labelPair('Lezioni','Lesson flashcards')}</strong><b>${labelPair('Scegli una lezione','Choose a lesson')}</b></a>
@@ -387,8 +396,28 @@
     return `<main class="guided-main" id="guidedMain">${crumbs([{label:'Study sheets'}])}<h1 class="guided-title" tabindex="-1">${uiLabel('Choose a topic')}</h1>${TOPICS.map(([name,entries])=>`<section class="guided-topic-group"><h2>${topicLabel(name)}</h2><div class="guided-topic-grid">${entries.map(([slug,title])=>`<a class="guided-topic" href="study/study-sheets.html?mode=learn&sheet=${encodeURIComponent(slug)}"><strong>${topicLabel(title)}</strong><span>${labelPair('Apri la scheda','Open guide')} →</span></a>`).join('')}</div></section>`).join('')}</main>`;
   }
   function course() {
-    const stage=(label,current,items)=>`<section class="guided-course-stage"><div><h2>${label}</h2><span>${current?'Currently studying':'Planned stages — no content available yet'}</span></div><div class="guided-semesters">${items.map((name,i)=>`<span class="guided-semester ${current&&i===0?'is-current':''}">${name}${current&&i===0?' · current':name==='Details to be confirmed'?'':' · later'}</span>`).join('')}</div></section>`;
-    return `<main class="guided-main" id="guidedMain">${crumbs([{label:'Course pathway'}])}<h1 class="guided-title" tabindex="-1">${labelPair('Percorso del corso','Course pathway')}</h1><p class="guided-lede">The programme moves through Beginners (three semesters), Intermediate (three semesters), then Advanced. Advanced semester details are still to be confirmed.</p><div class="guided-course-path">${stage('Beginners',true,['Semester 1','Semester 2','Semester 3'])}${stage('Intermediate',false,['Semester 1','Semester 2','Semester 3'])}${stage('Advanced',false,['Details to be confirmed'])}</div><p class="guided-muted">Future semesters have no study materials yet.</p><div class="guided-actions"><button class="guided-primary" data-guide-to="lessons">Open this semester’s lessons →</button></div></main>`;
+    return `<main class="guided-main" id="guidedMain">
+      ${crumbs([{label:'Course pathway'}])}
+      <h1 class="guided-title" tabindex="-1">${labelPair('Percorso del corso','Course pathway')}</h1>
+      <div class="guided-course-path">
+        <section class="guided-course-stage" aria-labelledby="coursePathBeginners">
+          <h2 id="coursePathBeginners">${labelPair('Principianti','Beginners')}</h2>
+          <p class="guided-muted" id="coursePathAvailability">${availability()}</p>
+          <div class="guided-actions">
+            <a class="guided-primary" href="${starterLesson}">${labelPair('Inizia qui','Start Here')}</a>
+            <a class="guided-secondary" href="?page=lessons" data-guide-to="lessons">${labelPair('Sfoglia le lezioni','Browse Lessons')}</a>
+          </div>
+        </section>
+        <section class="guided-course-stage" aria-labelledby="coursePathLater">
+          <h2 id="coursePathLater">${labelPair('Non ancora disponibili sul sito','Not on this site yet')}</h2>
+          <div class="guided-semesters">
+            <span class="guided-semester">${labelPair('Principianti · Semestri 2–3','Beginners · Semesters 2–3')}</span>
+            <span class="guided-semester">${labelPair('Intermedio','Intermediate')}</span>
+            <span class="guided-semester">${labelPair('Avanzato','Advanced')}</span>
+          </div>
+        </section>
+      </div>
+    </main>`;
   }
   function feedback() {
     return `<main class="guided-main" id="guidedMain">${crumbs([{label:'Give feedback'}])}<h1 class="guided-title" tabindex="-1">Suggest a correction</h1><p class="guided-lede">Report a correction for a card, study sheet or the site.</p><section class="guided-info"><strong>Include:</strong><p>The lesson or card, the issue and your suggested correction.</p></section><div class="guided-actions"><button type="button" class="guided-primary" data-guide-general-feedback>Leave general feedback</button><a class="guided-secondary" href="?page=lessons" data-guide-to="lessons">Find a flashcard</a><a class="guided-secondary" href="study/study-sheets.html?mode=review">Browse study sheets to review</a></div></main>`;
@@ -574,7 +603,18 @@
       parts.push('Lesson '+lesson.slice(1),deck);
       if(c&&!state.finished){scope='card';cardKey=c.key;itemId='card:'+c.key;parts.push('Card '+(state.index+1)+' of '+cardList(lesson,deck).length);}
       else{scope='deck';itemId='deck:'+lesson+':'+(typeof slugify==='function'?slugify(deck):deck);parts.push('Topic completion');}
-    } else if(practiceRoutes?.has(state.page)){parts.push(practiceRoutes.title(state.page));}
+    } else if(practiceRoutes?.has(state.page)){
+      parts.push(practiceRoutes.title(state.page));
+      const activeTitle=[...(root?.querySelectorAll('#topic-title,#practice-reference-title')||[])]
+        .find(element=>element.getClientRects().length&&element.textContent.trim());
+      if(activeTitle)parts.push(activeTitle.textContent.trim());
+      else if(state.page==='today'){
+        const route=new URLSearchParams(location.search);
+        if(route.get('reference'))parts.push('Reference Sheets');
+        else if(route.get('tab')==='practice')parts.push('Practice Topics');
+        else parts.push('Focus');
+      }
+    }
     else if(state.page==='lessons'){parts.push('Lesson library');}
     else if(state.page==='topics'){parts.push('Study sheet library');}
     else if(state.page==='course'){parts.push('Course pathway');}

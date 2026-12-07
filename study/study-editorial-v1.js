@@ -31,7 +31,12 @@
   function bi(it,en){const a=italianFirst?it:en,b=italianFirst?en:it;return `<span class="editorial-label"><span class="editorial-label-main" lang="${italianFirst?'it':'en'}">${escapeHtml(a)}</span><span class="editorial-label-sub" lang="${italianFirst?'en':'it'}">${escapeHtml(b)}</span></span>`;}
   function mapped(value){const pair=PAIRS[value];return pair?bi(pair[0],pair[1]):window.ItalianUI?window.ItalianUI.pair(value):escapeHtml(value);}
   function currentSheet(){const slug=new URLSearchParams(location.search).get('sheet');return slug||document.querySelector('.study-pack-sheet')?.id||'';}
-  function sheetTitle(){const title=document.querySelector('.study-pack-sheet h1');return (window.ItalianUI?window.ItalianUI.sourceText(title):title?.textContent.trim())||'Study sheets library';}
+  function sheetTitle(){
+    const title=document.querySelector('.study-pack-sheet h1');
+    const lang=window.ItalianUI?.language==='it'?'it':'en';
+    return title?.querySelector('[lang="'+lang+'"]')?.textContent.trim() ||
+      (window.ItalianUI?window.ItalianUI.sourceText(title):title?.textContent.trim())||'Study sheets library';
+  }
   function applyTheme(){dark=get(THEME_KEY,'light')!=='light';document.documentElement.dataset.italianTheme=dark?'dark':'light';document.documentElement.style.colorScheme=dark?'dark':'light';}
   function themeToggle(){set(THEME_KEY,dark?'light':'dark');applyTheme();renderHeader();}
   function labelToggle(){italianFirst=!italianFirst;set(LABEL_KEY,italianFirst?'it':'en');renderHeader();decoratePage();}
@@ -97,6 +102,10 @@
   function decoratePage(){
     breadcrumb();
     const root=document.getElementById('studySheets');if(!root)return;
+    const hero=root.querySelector('.study-pack-sheet > header.hero');
+    if(hero&&!hero.querySelector('.course-site-feedback-link')){
+      hero.querySelector('h1')?.insertAdjacentHTML('afterend',window.ItalianCourseChrome.feedbackButton());
+    }
     // Only navigational labels are translated. Answers, grammar and exercises remain unchanged.
     const elements=[['.sheet-library-category h3',v=>mapped(v)],['.sheet-library-item strong',v=>mapped(v)],['.sheet-route-back',v=>'← '+mapped('All study sheets')],['.sheet-route-label',v=>mapped('Browse by category')],['.sheet-route-select-label',v=>mapped('Choose a sheet')]];
     for(const [selector,transform] of elements){for(const el of document.querySelectorAll(selector)){const raw=el.dataset.bilingualSource||el.textContent.trim();el.dataset.bilingualSource=raw;const output=transform(raw);if(el.innerHTML!==output)el.innerHTML=output;}}
