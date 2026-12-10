@@ -556,12 +556,20 @@
       '<div class="guided-confidence-actions learning-session-controls">'+
       '<button type="button" class="guided-secondary" data-guide-rate="again">Again</button>'+
       '<button type="button" class="guided-secondary" data-guide-rate="unsure">Not sure</button>'+
-      '<button type="button" class="guided-primary" data-guide-rate="known">Got it</button></div></div>'+
+      '<button type="button" class="guided-primary" data-guide-rate="known">Got it</button></div>'+worksheetLink(current)+'</div>'+
       '<div class="guided-review-navigation learning-session-controls">'+
       '<button class="guided-secondary" data-guide-prev '+(state.index===0?'disabled':'')+'>Previous</button>'+
       '<button class="guided-secondary" data-guide-next>'+(last?'Finish Round':'Next')+'</button></div>'+
       '<button class="guided-feedback guided-card-comment" data-guide-card-feedback>'+labelPair('Commenta Questa Carta','Comment On This Card')+'</button>'+
       '</div>',collectionCrumbs,isPractice);
+  }
+  function worksheetLink(card){
+    const answer=String(card.primaryAnswer||card.answer||'').replace(/<[^>]+>/g,'').trim().toLowerCase();
+    const verb=card.verb||window.ItalianDailyVerbs?.verbs.find(v=>v.name===answer||(v.tenses?.presente?.forms||v.forms||[]).includes(answer))?.name;
+    if(!verb&&!/^l10-verb-|^l9-sentence-/.test(card.key))return '';
+    const name=verb||card.key.match(/^l9-sentence-([a-z]+)-/)?.[1]||card.prompt.match(/(partire|sentire|aprire|dormire|leggere|lavorare|prendere) ·/)?.[1];
+    if(!name)return '';
+    return '<a class="guided-secondary" href="/?page=verb-practice&amp;verb='+encodeURIComponent(name)+'">'+labelPair('Esercitati con '+name,'Practise '+name)+'</a>';
   }
   function currentCard() { return activeCardList()[state.index] || null; }
   function markViewed() {

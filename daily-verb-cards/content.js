@@ -55,7 +55,7 @@
     const cues = row.cues.map(cue => '<div class="recall-cue"><span class="recall-cue-label" lang="en">' +
       escape(cue.label) + '</span><span' + (cue.lang==='it'?' class="learning-it"':['Verb meaning','In English'].includes(cue.label)?' class="learning-gloss"':'') + ' lang="' + cue.lang + '">' + escape(cue.text) + '</span></div>').join('');
     return {
-      key:row.key, lesson:collection.id, deck:row.deck,
+      verb:row.verb, key:row.key, lesson:collection.id, deck:row.deck,
       panel:'<div class="panel-head"><div class="panel-copy"><div class="panel-title">' + escape(row.deck.slice(3)) + '</div></div></div>',
       prompt:'<div class="recall-exercise" data-ui-no-translate><p class="instruction" lang="en">' + (row.display?.task || escape(row.task)) + '</p><div class="focus recall-cues">' + cues + '</div>' +
         (row.hint ? '<div class="clue" lang="en">' + (row.display?.hint || escape(row.hint)) + '</div>' : '') + '</div>',

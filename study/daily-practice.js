@@ -6,6 +6,7 @@ import './daily-patterns.js?v=20261202practicequality1';
 import './daily-phrases.js?v=20261202practicequality1';
 import './typed-answer-policy.js?v=20261126words1';
 import {renderComparison} from './present-conjugation-comparison.js?v=20261126references1';
+import {data as worksheetVerbs,worksheetHref} from './verb-worksheet-model.js?v=1';
 import {referenceSheets, referenceFor, referenceHref, renderReference, renderQuickReference, chooseReferenceVerb} from './practice-reference-library.js?v=20261201topics1';
 import './practice-progress.js?v=20261204coursesearch1';
 import './practice-progress-view.js?v=20261201topics1';
@@ -365,6 +366,7 @@ export function mountPractice(main, signal) {
           (topic.selfAssessed ? '<p class="practice-topic-unit">Self-rated recall. Revealing a card alone does not count as correct.</p>' : '')+
           '<div class="practice-topic-actions">'+(topic.selfAssessed ? '<label class="practice-card-round-choice" data-ui-managed-locale><span data-card-round-label>Cards Per Round</span><select data-card-round-size>'+window.ItalianFlashcardRounds.sizes.map(size=>'<option value="'+size+'">'+size+'</option>').join('')+'</select></label>' : '')+'<a class="button primary" data-topic-start'+(topic.dailyId?' data-daily-practice':'')+' href="'+esc(topic.href)+'">Start</a>'+
           (topic.dailyId?'<a class="button secondary" href="'+esc(searchHref({topic:topic.dailyId},'all'))+'">'+locale('Practise All','Esercitati su tutto')+'</a>':'')+
+          (topic.dailyId==='verbs'?'<a class="button secondary" href="/?page=verb-practice">'+locale('Verb Practice','Esercizi sui verbi')+'</a>':'')+
           '<a class="button secondary" data-topic-retry'+(topic.dailyId?' data-daily-practice':'')+' href="'+esc(topic.retryHref)+'" hidden>Redo wrong answers</a></div></article>'
         ).join('')+'</div></section>').join('');
     }
@@ -511,6 +513,11 @@ export function mountPractice(main, signal) {
       byId('practice-reference-intro').textContent=sheet?.description||'Rules, Tables And Worked Examples';
       byId('practice-reference-tags').innerHTML=sheet?renderTopicTags(activeReference,activeReference==='verb-forms'?verbTagOptions(verbs.find(row=>row.name===verb)):{}):'';
       byId('practice-reference-body').innerHTML=renderReference(activeReference,{verb});
+      if(activeReference==='verb-forms'){
+        const supported=worksheetVerbs.some(row=>row[0]===verb);
+        const url=supported?worksheetHref(verb):dailyTopicHref('verbs',{verb});
+        byId('practice-reference-body').insertAdjacentHTML('afterbegin','<p><a class="button primary" href="'+esc(url)+'">'+locale('Practise','Esercitati con')+' '+esc(verb)+'</a> <a class="button secondary" href="/?page=verb-practice">'+locale('Verb Practice','Esercizi sui verbi')+'</a></p>');
+      }
       referenceViewKey=nextKey;
     }
     byId('practice-reference-view').querySelector('.practice-reference-toolbar').hidden=activeReference==='all';

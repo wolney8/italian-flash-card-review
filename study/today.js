@@ -24,7 +24,7 @@ export function mountPractice(main, signal) {
     }
     if(!modules.has(tab)){
       const page=tab==='focus'?'daily-focus':'daily-practice';
-      modules.set(tab,import(new URL('study/'+page+'.js?v='+(tab==='practice'?'20261204coursesearch1':'20261202selfcontained2'),ROOT).href));
+      modules.set(tab,import(new URL('study/'+page+'.js?v='+(tab==='practice'?'20261210verbs':'20261202selfcontained2'),ROOT).href));
     }
     return {node:document.importNode(templates.get(tab),true),module:await modules.get(tab)};
   }

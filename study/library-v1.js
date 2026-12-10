@@ -203,7 +203,13 @@ function visualPracticeLink(id){
 }
 function detailNav(nav,ctx){
  const label=ctx.lesson?'Lesson '+ctx.lesson.slice(1):'By topic';
- const practiceLink=visualPracticeLink(ctx.set?.id);
+ const id=ctx.set?.id||'';
+ const name=({'l10-verb-class':'partire','l10-verb-sentences':'partire','l10-verb-homework':'dormire','l10-verb-families':'partire','l10-verb-revision':'leggere','l9-ere-class':'prendere','l9-ere-homework':'prendere'})[id]||visualActivities.find(a=>['verbs','forms'].includes(a.activity))?.rounds[id]||visualActivities[1].rounds[id]||'';
+ const verb=name.replace(/-plural$/,'');
+ const origins=id==='di-da-dove-pronouns'||id==='class3-dialogues';
+ const to=origins?'exercise=origins':verb?'verb='+encodeURIComponent(verb):'';
+ const worksheet=to?'<a href="/?page=verb-practice&amp;'+to+'">'+(origins?pair('Origins','Origini'):pair('Verb Practice','Esercizi sui verbi'))+'</a>':'';
+ const practiceLink=worksheet+visualPracticeLink(id);
  nav.innerHTML='<div class="library-detail-bar"><a href="'+ctx.library+'">← '+pair(label,label.startsWith('Lesson')?'Lezione '+ctx.lesson.slice(1):'Per argomento')+'</a><a data-related-flashcards href="'+ctx.flashcards+'">'+pair('Related flashcards','Carte collegate')+'</a>'+practiceLink+'</div>';
 }
 function mountDetail(article){if(!current||article.dataset.libraryDetail)return;article.dataset.libraryDetail='ready';

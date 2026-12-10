@@ -1,3 +1,4 @@
+import {worksheets} from './verb-worksheet-model.js?v=1';
 import {loadCourseIndex} from './course-search-index.js?v=2';
 import {quickMaterials,normalise,suggest} from './course-search-model.mjs?v=2';
 import {searchHref} from './practice-targeting.js?v=1';
@@ -41,7 +42,8 @@ export async function update(slot){
   }).join('');
   const materialsHtml=materials.map(row=>'<li><a data-search-item class="course-quick-hit course-quick-material" href="'+escape(row.href)+'">'+
     '<strong>'+escape(tr(row.title,row.titleIt||row.title))+'</strong><small>'+tr(...type[row.kind])+'</small></a></li>').join('');
-  output.innerHTML=(suggestionsHtml?'<ul aria-label="'+tr('Suggestions','Suggerimenti')+'">'+suggestionsHtml+'</ul>':'')+
+  const practice=worksheets(query).slice(0,3).map(row=>'<li><a data-search-item class="course-quick-hit" href="'+escape(row.href)+'"><strong>'+escape(row.title)+'</strong><small>'+tr('Verb Practice','Esercizi sui verbi')+' · '+escape(row.detail)+'</small></a></li>').join('');
+  output.innerHTML=(practice?'<ul aria-label="Verb Practice">'+practice+'</ul>':'')+(suggestionsHtml?'<ul aria-label="'+tr('Suggestions','Suggerimenti')+'">'+suggestionsHtml+'</ul>':'')+
     (materialsHtml?'<ul aria-label="'+tr('Related Materials','Materiali correlati')+'" data-related-materials>'+materialsHtml+'</ul>':'')+
     '<a class="course-quick-all" data-search-item href="'+escape(results)+'">'+tr('View All Results','Vedi tutti i risultati')+' <span aria-hidden="true">→</span></a>';
   slot.setAttribute('data-matches','');

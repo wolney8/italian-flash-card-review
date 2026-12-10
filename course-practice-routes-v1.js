@@ -3,7 +3,7 @@
   'use strict';
   const base = new URL('.', document.currentScript.src);
   const pages = new Map([
-    ['today','Today'],
+    ['today','Today'],['verb-practice','Verb Practice'],
     ['search','Course Search'],
     ['daily-focus','Daily Focus'],
     ['daily-practice','Daily Practice'],
@@ -70,7 +70,7 @@
   }
   async function template(page) {
     if (!templates.has(page)) {
-      const revision=['today','daily-practice','visual-exercises','jobs-in-photos'].includes(page)?'?v=20261202flashcards1':'';
+      const revision=page==='today'?'?v=20261210verbs':['today','daily-practice','visual-exercises','jobs-in-photos'].includes(page)?'?v=20261202flashcards1':'';
       const response=await fetch(new URL('study/'+page+'.html'+revision,base));
       if (!response.ok) throw Error('Could not load practice page');
       const doc=new DOMParser().parseFromString(await response.text(),'text/html');
@@ -87,8 +87,8 @@
     const {signal}=controller;
     host.setAttribute('aria-busy','true');
     try {
-      const revision=page==='search'?'20261204quicksearch':['today','daily-practice'].includes(page)?'20261204coursesearch1':['visual-exercises','jobs-in-photos'].includes(page)?'20261204smartshuffle1':'20261129phonetics1';
-      const activity=['visual-exercises','jobs-in-photos'].includes(page);
+      const revision=['verb-practice','search','today','daily-practice'].includes(page)?'20261210verbs':['visual-exercises','jobs-in-photos'].includes(page)?'20261204smartshuffle1':'20261129phonetics1';
+      const activity=['verb-practice','visual-exercises','jobs-in-photos'].includes(page);
       const [main,module,shell,navigation]=await Promise.all([
         template(page),import(new URL('study/'+page+'.js?v='+revision,base).href),
         activity?template('today'):null,
@@ -110,6 +110,11 @@
       } else {
         main.insertAdjacentHTML('afterbegin',breadcrumb);
         host.replaceChildren(main);
+      }
+      if(page==='verb-practice'){
+        shell.querySelectorAll('[data-today-nav]').forEach(a=>a.removeAttribute('aria-current'));
+        shell.querySelector('#todayWorksheet')?.setAttribute('aria-current','page');
+        shell.querySelector('#todayPanel').setAttribute('aria-labelledby','todayWorksheet');
       }
       module.mountPractice(content,signal);
       host.removeAttribute('aria-busy');

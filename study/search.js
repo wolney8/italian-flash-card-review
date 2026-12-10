@@ -1,3 +1,4 @@
+import {worksheets} from './verb-worksheet-model.js?v=1';
 import {loadCourseIndex} from './course-search-index.js?v=2';
 import {matchRecord,modes,normalise,scopeOf,suggest} from './course-search-model.mjs?v=2';
 import {eligibleForMode,searchHref,targetedHref} from './practice-targeting.js?v=1';
@@ -131,17 +132,19 @@ export async function mountPractice(main,signal){
     const suggestions=suggest(scope.q,index.suggestions);
     const verb=scope.lemma?index.verbs.find(item=>item.title===scope.lemma):suggestions.find(item=>item.scope.lemma&&item.score>=65);
     const exact=verb?.forms?.find(item=>normalise(item.text)===normalise(scope.q));
+    const drills=!mode&&(!kind||kind==='practice')&&!scope.lesson&&!scope.tag&&!scope.topic?worksheets(scope.q||scope.lemma):[];
+    const drillList=drills.length?'<section class="search-result-card"><h2>'+tr('Verb Practice','Esercizi sui verbi')+'</h2><div class="search-forms">'+drills.map(item=>'<a class="search-chip" href="'+esc(item.href)+'">'+esc(item.title)+' · '+esc(item.detail)+'</a>').join('')+'</div></section>':'';
     const visible=mode==='reference'?rows.filter(row=>row.kind==='reference'):mode?eligibleForMode(rows.filter(row=>row.kind==='practice'&&row.question),mode):
       kind?rows.filter(row=>row.kind===kind):rows;
-    status.textContent=(qualifier?qualifier+' · ':'')+(visible.length?visible.length+' '+tr('matches','risultati'):tr('No matching course material in this view.','Nessun materiale corrispondente in questa vista.'))+
+    status.textContent=(qualifier?qualifier+' · ':'')+(visible.length+drills.length?(visible.length+drills.length)+' '+tr('matches','risultati'):tr('No matching course material in this view.','Nessun materiale corrispondente in questa vista.'))+
       (index.incomplete?' '+tr('Some course material is temporarily unavailable.','Parte del materiale non è disponibile.'):'');
     const picker=mode?'<section class="search-result-card"><h2>'+label(modeNames[mode])+'</h2>'+
       (mode!=='reference'?'<p class="search-muted">'+(mode==='all'?tr('Work through every listed written question in this topic. Resume where you left off.','Completa tutte le domande scritte elencate e riprendi da dove eri.'):
         mode==='shuffle'?tr('Eight questions per round where the bank allows.','Otto domande per turno se disponibili.'):
         tr('Uses your saved written practice history in this browser.','Usa la cronologia salvata in questo browser.'))+'</p>':'')+modePicker(scope)+'</section>':'';
-    const empty=!visible.length&&!mode?'<p class="search-muted">'+tr('Try a shorter form, a different meaning or remove a filter.','Prova una forma più breve, un altro significato o rimuovi un filtro.')+'</p>':'';
+    const empty=!visible.length&&!drills.length&&!mode?'<p class="search-muted">'+tr('Try a shorter form, a different meaning or remove a filter.','Prova una forma più breve, un altro significato o rimuovi un filtro.')+'</p>':'';
     const clear=hasScope?'<a class="search-browser-link" href="'+esc(searchHref())+'">'+tr('Clear Search and Filters','Cancella ricerca e filtri')+'</a>':'';
-    output.innerHTML=picker+(!mode&&verb&&(kind===''||kind==='reference')?lemmaCard(verb,exact):'')+
+    output.innerHTML=picker+drillList+(!mode&&verb&&(kind===''||kind==='reference')?lemmaCard(verb,exact):'')+
       (!mode&&hasScope&&!verb?'<section class="search-result-card">'+modePicker(scope)+'</section>':'')+
       empty+(mode&&mode!=='reference'?practiceSection(visible,true):
         Object.keys(kinds).map(type=>type==='practice'?practiceSection(visible):linkSection(type,visible.filter(row=>row.kind===type))).join(''))+clear;

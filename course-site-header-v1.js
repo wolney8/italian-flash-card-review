@@ -9,7 +9,7 @@ function pair(it,en,italianFirst){
 function header(o={}){
  const study=o.context==='study',base=study?'../':'';
  const href=key=>key==='topics'?(study?'':'study/')+'study-sheets.html?mode='+(o.mode==='review'?'review':'learn'):base+'?page='+key;
- const practice=['today','daily-focus','daily-practice','visual-exercises','jobs-in-photos','articles-guide'].includes(o.current)||(o.current==='card'&&o.lesson==='PRACTICE');
+ const practice=['verb-practice','today','daily-focus','daily-practice','visual-exercises','jobs-in-photos','articles-guide'].includes(o.current)||(o.current==='card'&&o.lesson==='PRACTICE');
  const active=practice?'today':o.current==='card'?'lessons':o.current||'home';
  const items=[['home','Inizio','Home'],['today','Oggi','Today'],['lessons','Lezioni','Lessons'],['topics','Schede di studio','Study Sheets']];
  const nav=items.map(([key,it,en])=>'<a href="'+href(key)+'" data-guide-to="'+key+'"'+(active===key?(practice&&o.current!==key?' aria-current="location"':' aria-current="page"'):'')+'>'+pair(it,en,!!o.italianFirst)+'</a>').join('');
@@ -46,7 +46,7 @@ function breadcrumb(o={}){
 if(root?.document){
   const d=root.document, origin=d.currentScript?.src || root.location.href;
   let load;
-  const lookup=()=>load||(load=import(new URL('study/header-search.js?v=1',origin)).catch(error=>{load=null;throw error;}));
+  const lookup=()=>load||(load=import(new URL('study/header-search.js?v=20261210verbs',origin)).catch(error=>{load=null;throw error;}));
   const selector='[data-quick-search]';
   const input=slot=>slot.querySelector('.course-quick-input');
   let coverage;
