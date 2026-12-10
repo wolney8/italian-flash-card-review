@@ -140,7 +140,7 @@ async function allSheets() {
   if (root.ItalianStudyData?.length) return clone(root.ItalianStudyData);
   const initial = (await baseSheets()).concat(root.ITALIAN_L6.sheets || [],root.ITALIAN_L7.sheets || [],root.ITALIAN_L7.lesson6Supplements?.sheets || []);
   const enhanced = root.ItalianPracticeBank.enhance(initial,[],root.ItalianPracticeOptions,root.ItalianVerbReference.verbs);
-  const rows = enhanced.concat(root.ItalianLibraryContent.sheets || [],root.ItalianLesson8.sheets || [],root.ItalianLesson9?.sheets || []);
+  const rows = enhanced.concat(root.ItalianLibraryContent.sheets || [],root.ItalianLesson8.sheets || [],root.ItalianLesson9?.sheets || [],root.ItalianLesson10?.sheets || []);
   return root.ItalianSelfContainedPractice.enhance([...new Map(rows.map(sheet=>[sheet.slug,sheet])).values()]);
 }
 async function loadCourseWorksheets() {
@@ -148,7 +148,7 @@ async function loadCourseWorksheets() {
   return allSheets();
 }
 async function waitForCards() {
-  const ready=()=>root.__COURSE_DATA_READY__ && (!root.ItalianLesson9 || root.__LESSON9_READY__) && root.ItalianFlashcards?.cardList('L1')?.length;
+  const ready=()=>root.__COURSE_DATA_READY__ && (!root.ItalianLesson9 || root.__LESSON9_READY__) && (!root.ItalianLesson10 || root.__LESSON10_READY__) && root.ItalianFlashcards?.cardList('L1')?.length;
   if(ready())return;
   await new Promise((resolve,reject)=>{
     let timeout;
@@ -272,7 +272,7 @@ async function buildPool({refresh=false}={}) {
   // Never cache an incomplete set that silently omits flashcard activities.
   await waitForCards();
   const seenCards=new Set();
-  for (const lesson of ['L1','L2','L3','L4','L5','L6','L7','L8','L9','PRACTICE']) {
+  for (const lesson of ['L1','L2','L3','L4','L5','L6','L7','L8','L9','L10','PRACTICE']) {
     for (const card of root.ItalianFlashcards?.cardList(lesson) || []) {
       if (seenCards.has(card.key)) continue;
       seenCards.add(card.key);

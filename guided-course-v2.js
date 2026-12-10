@@ -76,6 +76,7 @@
     for (const topic of topics) STUDY_ITALIAN[topic.title] = topic.it;
   }
   if(window.ItalianLesson9){const lesson=window.ItalianLesson9.lesson;LESSONS.push([lesson.id,lesson.title,lesson.description]);LESSON_ITALIAN.L9=lesson.it;}
+  if(window.ItalianLesson10){const lesson=window.ItalianLesson10.lesson;LESSONS.push([lesson.id,lesson.title,lesson.description]);LESSON_ITALIAN.L10=lesson.it;}
    const PRACTICE_COLLECTION = window.ItalianDailyVerbCards?.collection;
   const knownCollection = id => LESSONS.some(lesson => lesson[0] === id) || id === PRACTICE_COLLECTION?.id ||
     (/^L[1-9]\d*$/.test(id||'') && new URL(location.href).searchParams.has('cardKey'));

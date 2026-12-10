@@ -1,4 +1,4 @@
-import {buildLibraryCatalogue} from './library-catalogue-model.js?v=20261202selfcontained2';
+import {buildLibraryCatalogue} from './library-catalogue-model.js?v=20261210l10';
 import {mountCatalogueFilters,catalogueFiltersFromUrl,withCatalogueFilters} from './catalogue-filters.js?v=20261202library1';
 import {renderTopicTags,renderSemesterLabel} from './study-topic-tags.js?v=20261202selfcontained2';
 

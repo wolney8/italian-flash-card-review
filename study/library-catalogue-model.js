@@ -59,6 +59,15 @@ export const libraryTopicTags = Object.freeze(Object.fromEntries(Object.entries(
   'l8-work-dialogue':['jobs','conversation','questions'],
   'l8-wellbeing':['conversation','questions'],
   'l8-mixed-verbs':['verbs','regular','irregular','present'],
+  'l10-verb-families':['verbs','are','ere','ire','endings'],
+  'l10-verb-class':['verbs','ire','present'],
+  'l10-verb-sentences':['verbs','ire','conversation'],
+  'l10-verb-homework':['verbs','ire'],
+  'l10-natale':['conversation','nouns'],
+  'l10-tombola':['conversation','numbers'],
+  'l10-numbers':['numbers'],
+  'l10-revision':['articles','jobs','plural','numbers'],
+  'l10-verb-revision':['verbs','conversation'],
   'l9-conjugation-groups':['verbs','are','ere','ire'],
   'l9-are-recap':['verbs','are','regular','present'],
   'l9-ere-class':['verbs','ere','regular','present','endings'],
@@ -66,7 +75,7 @@ export const libraryTopicTags = Object.freeze(Object.fromEntries(Object.entries(
 }).map(([id,tags]) => [id,Object.freeze(tags)])));
 
 const existingLessonCourses = Object.freeze({
-  L1:1,L2:2,L3:3,L4:4,L5:5,L6:6,L7:7,L8:8,L9:9
+  L1:1,L2:2,L3:3,L4:4,L5:5,L6:6,L7:7,L8:8,L9:9,L10:10
 });
 const lessonOverviewTags = Object.freeze({
   L1:['conversation','questions'],
@@ -77,6 +86,7 @@ const lessonOverviewTags = Object.freeze({
   L6:['numbers','verbs','questions','partitive'],
   L7:['verbs','are','endings'],
   L8:['verbs','irregular','jobs','conversation'],
+  L10:['verbs','ire','conversation','numbers'],
   L9:['verbs','ere','regular','present']
 });
 const extraTopicIds = new Set(['l8-grammar','l8-sounds','l8-articles']);

@@ -36,7 +36,7 @@ function feedbackButton(){
  return '<button type="button" class="course-site-feedback-link" data-guide-comment data-study-editorial-comment>'+pair('Invia un commento','Give feedback',false)+'</button>';
 }
 function footer(){
- return '<footer class="guided-footer course-site-footer"><span translate="no">© Laura Candice</span>'+'<time datetime="2026-12-07">'+pair('Italiano per principianti · Ultimo aggiornamento 7 dicembre 2026','Italian for Beginners · Last updated 7 December 2026',false)+'</time>'+feedbackButton()+'</footer>';
+ return '<footer class="guided-footer course-site-footer"><span translate="no">© Laura Candice</span>'+'<time datetime="2026-12-10">'+pair('Italiano per principianti · Ultimo aggiornamento 10 dicembre 2026','Italian for Beginners · Last updated 10 December 2026',false)+'</time>'+feedbackButton()+'</footer>';
 }
 function breadcrumb(o={}){
  const segments=Array.isArray(o.segments)?o.segments:[];
