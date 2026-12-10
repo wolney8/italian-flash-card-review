@@ -14,8 +14,16 @@ export function mountPractice(main,signal){
  if(signal){
    window.addEventListener('italian-interface-language-changed',localise,{signal});
  }
- const labels={'Verb Practice':'Esercizi sui verbi','Verb Forms':'Forme verbali','Endings':'Desinenze','Participles':'Participi','Sentences':'Frasi','Origins':'Origini','Show Reference':'Mostra la scheda','Person':'Persona','Verb form':'Forma verbale','Missing part':'Parte mancante','Sentence':'Frase','Check Answers':'Controlla le risposte','Clear':'Cancella','All Six':'Tutte le persone','Practise':'Esercitati','Tense':'Tempo','Group':'Gruppo','Verb':'Verbo','All Verbs':'Tutti i verbi','Regular':'Regolari','Irregular':'Irregolari','Random · Present':'Casuale · Presente','Present · Presente':'Presente · Present','Past · Passato prossimo':'Passato prossimo · Past','Future · Futuro semplice':'Futuro semplice · Future','Write the verb in each row. The pronoun is optional.':'Scrivi il verbo in ogni riga. Il pronome è facoltativo.','Complete the stem shown. Where there’s no stem, write the whole verb.':'Completa la radice. Se manca, scrivi il verbo intero.','Fill each gap with the verb. The pronoun is optional.':'Completa ogni frase con il verbo. Il pronome è facoltativo.'};
+ const labels={'Verb Practice':'Esercizi sui verbi','Verb Forms':'Forme verbali','Endings':'Desinenze','Participles':'Participi','Sentences':'Frasi','Origins':'Origini','Show Reference':'Mostra la scheda','Person':'Persona','Verb form':'Forma verbale','Missing part':'Parte mancante','Sentence':'Frase','Check Answers':'Controlla le risposte','Clear':'Cancella','All Six':'Tutte le persone','Practise':'Esercitati','Tense':'Tempo','Group':'Gruppo','Verb':'Verbo','All Verbs':'Tutti i verbi','Regular':'Regolari','Irregular':'Irregolari','Random · Present':'Casuale · Presente','Present · Presente':'Presente · Present','Past · Passato prossimo':'Passato prossimo · Past','Future · Futuro semplice':'Futuro semplice · Future','Write the verb in each row. The pronoun is optional.':'Scrivi il verbo in ogni riga. Il pronome è facoltativo.','Fill each gap with the verb. The pronoun is optional.':'Completa ogni frase con il verbo. Il pronome è facoltativo.'};
  Object.assign(labels,{
+   'Match the Person':'Trova la persona',
+   'Singular':'Singolare','Plural':'Plurale',
+   'Shuffle':'Mescola',
+   'Type the Italian pronoun for each form. For the third person singular, either lui or lei counts.':'Scrivi il pronome italiano per ogni forma. Per la terza persona singolare puoi usare lui o lei.',
+   'Type only the ending. The stem is already shown.':'Scrivi solo la desinenza. La radice è già indicata.',
+   'Type only the missing letters. Include -isc- where needed.':'Scrivi solo le lettere mancanti. Aggiungi -isc- dove serve.',
+   'Learn these irregular forms as whole words.':'Impara queste forme irregolari per intero.',
+
    'Di dove, da dove or dove?':'Di dove, da dove o dove?',
    'Complete each question or answer.':'Completa ogni domanda o risposta.',
    'Try Again':'Riprova',
@@ -45,7 +53,7 @@ export function mountPractice(main,signal){
      .replace('Irregular future stem','Radice del futuro irregolare').replace('Regular future stem','Radice del futuro regolare')
      .replace('Regular with -isc-','Regolare con -isc-').replace('Irregular','Irregolare').replace('Regular','Regolare').replace('+ participle','+ participio passato');
    return en.replace(/^✓ Accepted · Write /,'✓ Risposta accettata · Si scrive ').replace(/^Try /,'Prova con ')
-     .replace(/(Present · Presente|Future · Futuro semplice|Past · Passato prossimo|Verb form|Missing part)$/,s=>labels[s]);
+     .replace(/(Present · Presente|Future · Futuro semplice|Past · Passato prossimo|Verb form|Missing part|Person)$/,s=>labels[s]);
  }
  function localise(){
    if(!root.querySelectorAll)return;
@@ -102,6 +110,8 @@ table{width:100%;border-collapse:collapse;table-layout:fixed}
 th,td{text-align:left;border-bottom:1px solid var(--line);padding:9px 6px;overflow-wrap:anywhere}
 th:first-child{width:38%}
 thead th{font-size:.9rem}tbody th{font-size:1.06rem}
+.cell b{white-space:nowrap;flex:none;overflow-wrap:normal}
+.cell input{flex:1 1 0;width:0}
 .cell b,em,.ref b,summary{color:var(--green)}
 .ref i{color:var(--accent);font-weight:600}
 .ok{color:var(--correct,var(--green))}
@@ -132,7 +142,7 @@ details[open]{padding-bottom:12px}
  .row{grid-template-columns:1fr 1fr}
 }
 @container(max-width:390px){
- .cell:has(b){flex-direction:column;align-items:start}
+
  #weak .row{grid-template-columns:1fr}
  nav button{padding-inline:3px}
 }
@@ -154,8 +164,31 @@ details[open]{padding-bottom:12px}
  });
  root.addEventListener('input',e=>{if(/^a[0-9]+$/.test(e.target.id))clearRow(Number(e.target.id.slice(1)))});
  root.addEventListener('keydown',e=>{if(/^a[0-9]+$/.test(e.target.id))advance(e,Number(e.target.id.slice(1)))});
+function reverse(){return tense===0&&k<10&&m===1}
+function cue(j){
+ const word=parts(k,j).word
+ const hint=k===1&&word==='sono'?(j===0?'Singular':'Plural'):''
+ return word+(hint?'<small>'+hint+'</small>':'')
+}
+function drillCheck(j,value){
+ const x=norm(value),p=parts(k,j)
+ if(reverse()){
+   const right=j===2?['lui','lei','lui/lei','lei/lui'].includes(x.replaceAll(' ','')):x===people[j]
+   return right?{ok:true}:null
+ }
+ const answer=x.replace(/^[-–]\s*/,'')
+ const choices=tense===1&&usesBe(k)?p.forms:[p.piece]
+ if(choices.includes(answer))return {ok:true}
+ if(choices.some(a=>a.normalize('NFD').replace(/\p{M}/gu,'')===answer))return {ok:true,accent:p.word}
+ return null
+}
+function drillFeedback(j,result){
+ const p=parts(k,j)
+ const phrase=reverse()?people[j]+' '+p.word:tense===1?p.base+(usesBe(k)?p.forms.join(' / '):p.piece):p.base+' + '+p.piece+' = '+p.word
+ return (result?.accent?'✓ Accepted · Write ':result?'✓ ':'Try ')+phrase+' · '+english(k,j)
+}
 function presentRef(i){
- return '<details class=ref><summary>Show Reference</summary><h3>'+data[i][0]+' · to '+data[i][1]+'</h3><div class=hint>'+type(i)+'</div><small>The ending is in bold and -isc- is in italics. Learn unmarked forms as a whole.</small>'+all.map(j=>{let p=parts(i,j);return '<div class=row>'+people[j]+'<div>'+p.base+'<i>'+p.insert+'</i><b>'+p.tail+'</b><small>'+english(i,j)+'</small></div></div>'}).join('')+(i===0?'<p>Veng- for io and loro, vien- for tu and lui/lei, ven- for noi and voi.</p>':isc(i)?'<p>Leave out -isc- for noi and voi.</p>':'')+'</details>'
+ return '<details class=ref><summary>Show Reference</summary><h3>'+data[i][0]+' · to '+data[i][1]+'</h3><div class=hint>'+type(i)+'</div><small>'+(i<10?'Learn these irregular forms as whole words.':'The ending is in bold and -isc- is in italics. Learn unmarked forms as a whole.')+'</small>'+all.map(j=>{let p=parts(i,j);return '<div class=row>'+people[j]+'<div>'+(i<10?p.word:p.base+'<i>'+p.insert+'</i><b>'+p.tail+'</b>')+'<small>'+english(i,j)+'</small></div></div>'}).join('')+(i===0?'<p>Veng- for io and loro, vien- for tu and lui/lei, ven- for noi and voi.</p>':isc(i)?'<p>Leave out -isc- for noi and voi.</p>':'')+'</details>'
 }
 function sheet(){
  const origin=m===3
@@ -205,18 +238,20 @@ function render(){
  review();localise()
 }
 function renderWorksheet(){
- $('tabs').innerHTML=['Verb Forms',tense===1&&m!==3?'Participles':'Endings','Sentences','Origins'].map((t,i)=>'<button aria-pressed="'+(m===i)+'" class="'+(m===i?'on':'')+'" data-mode="'+i+'">'+t+'</button>').join('')
+ if(reverse())ids=shuffle(ids)
+
+ $('tabs').innerHTML=['Verb Forms',tense===1&&m!==3?'Participles':!tense&&k<10&&m!==3?'Match the Person':'Endings','Sentences','Origins'].map((t,i)=>'<button aria-pressed="'+(m===i)+'" class="'+(m===i?'on':'')+'" data-mode="'+i+'">'+t+'</button>').join('')
  $('settings').hidden=m===3
  if(m===3)return sheet()
  const verb=data[k][0],[it,eng]=context(k,tense)
- const title=['Verb form','Missing part','Verb form'][m]
- const help=tense===1?(m===1?'The helping verb is shown. Type the past participle.':'Write both words, including the helping verb.')+(usesBe(k)?' Masculine and feminine forms both count.':''):['Write the verb in each row. The pronoun is optional.','Complete the stem shown. Where there’s no stem, write the whole verb.','Fill each gap with the verb. The pronoun is optional.'][m]
+ const title=reverse()?'Person':['Verb form','Missing part','Verb form'][m]
+ const help=reverse()?'Type the Italian pronoun for each form. For the third person singular, either lui or lei counts.':tense===1?(m===1?'The helping verb is shown. Type the past participle.':'Write both words, including the helping verb.')+(usesBe(k)?' Masculine and feminine forms both count.':''):['Write the verb in each row. The pronoun is optional.',!tense&&isc(k)?'Type only the missing letters. Include -isc- where needed.':'Type only the ending. The stem is already shown.','Fill each gap with the verb. The pronoun is optional.'][m]
  $('exercise').innerHTML='<div class=bar><h2>'+verb+' <span>· to '+data[k][1]+'</span></h2><small>'+titles[tense]+'</small></div><span class=tag>'+describe(k)+'</span><p>'+help+'</p>'+
- '<table aria-label="'+verb+' '+titles[tense]+'"><thead><tr><th scope=col>'+(m===2?'Sentence':'Person')+'</th><th scope=col>'+title+'</th></tr></thead><tbody>'+
+ '<table aria-label="'+verb+' '+titles[tense]+'"><thead><tr><th scope=col>'+(reverse()?'Verb form':m===2?'Sentence':'Person')+'</th><th scope=col>'+title+'</th></tr></thead><tbody>'+
  ids.map(j=>{
- const p=parts(k,j),stem=m===1&&p.tail?p.base:''
- return '<tr><th scope=row lang=it>'+people[j]+(m===2?' ___ '+it+'.':'')+'<small lang=en>'+english(k,j)+(m===2?' '+eng+'.':'')+'</small></th><td><div class=cell>'+(stem?'<b>'+stem+(tense===1?'':'–')+'</b>':'')+'<input aria-label="'+people[j]+' '+title+'" id=a'+j+' lang=it autocapitalize=none autocomplete=off spellcheck=false aria-describedby=c'+j+'></div><small id=c'+j+'></small></td></tr>'
- }).join('')+'</tbody></table><div class="actions flex"><button class=on data-action="mark">Check Answers</button><button data-action="clear">Clear</button>'+(ids.length<6?'<button data-action="all">All Six</button>':'')+'</div><div id=score aria-live=polite></div>'+tenseRef(k)
+ const p=parts(k,j),stem=m===1&&!reverse()?p.base:''
+ return '<tr><th scope=row lang=it>'+(reverse()?cue(j):people[j]+(m===2?' ___ '+it+'.':'')+'<small lang=en>'+english(k,j)+(m===2?' '+eng+'.':'')+'</small>')+'</th><td><div class=cell>'+(stem?'<b>'+stem+(tense===1?'':' +')+'</b>':'')+'<input aria-label="'+(reverse()?p.word+(k===1&&p.word==='sono'?(j===0?' (sing.)':' (pl.)'):''):people[j])+' '+title+'" id=a'+j+' lang=it autocapitalize=none autocomplete=off spellcheck=false aria-describedby=c'+j+'></div><small id=c'+j+'></small></td></tr>'
+ }).join('')+'</tbody></table><div class="actions flex"><button class=on data-action="mark">Check Answers</button><button data-action="clear">'+(reverse()&&ids.length>1?'Shuffle':'Clear')+'</button>'+(ids.length<6?'<button data-action="all">All Six</button>':'')+'</div><div id=score aria-live=polite></div>'+tenseRef(k)
 }
 function clearRow(j){$('a'+j).className='';$('c'+j).textContent='';$('score').textContent=''}
 function advance(e,j){if(e.key!=='Enter')return;e.preventDefault();let next=ids[ids.indexOf(j)+1];if(next===undefined)mark();else $('a'+next).focus()}
@@ -226,11 +261,11 @@ function mark(){
  const field=$('a'+j),msg=$('c'+j)
  if(!norm(field.value)){clearRow(j);continue}
  total++
- const result=assess(k,j,field.value,m),i=m===3?99:k,t=m===3?0:tense,key=[i,j,t].join('-')
+ const result=m===1?drillCheck(j,field.value):assess(k,j,field.value,m),i=m===3?99:k,t=m===3?0:tense,key=[i,j,t].join('-')
  if(result){n++;miss.delete(key)}else miss.set(key,[i,j,t])
  field.className=result?'ok':'err'
  msg.className=result?.accent?'accent':field.className
- msg.textContent=result?.accent?'✓ Accepted · Write '+result.accent:result?'✓ Correct':m===3?origins[j][0].replace('___',origins[j][2]):'Try '+(parts(k,j).words||[parts(k,j).word]).join(' / ')
+ msg.textContent=m===1?drillFeedback(j,result):result?.accent?'✓ Accepted · Write '+result.accent:result?'✓ Correct':m===3?origins[j][0].replace('___',origins[j][2]):'Try '+(parts(k,j).words||[parts(k,j).word]).join(' / ')
  }
  $('score').textContent=total?n+' of '+total+' correct'+(total<ids.length?' · '+(ids.length-total)+' blank':''):'Enter at least one answer.'
  review();localise()
@@ -242,7 +277,7 @@ function review(){
  $('weak').innerHTML=[...miss.values()].map(([i,j,t])=>'<div class=row><div><b>'+(i===99?origins[j][0]:data[i][0]+' · '+people[j])+'</b><small>'+titles[t]+'</small></div><button data-retry="'+i+','+t+'">Practise</button></div>').join('')||'<p>Missed forms appear here for this session.</p>'
 }
 function retry(i,t){
- m=i===99?3:0
+ m=i===99?3:m===1?1:0
  if(i!==99){k=i;tense=t;$('f').selectedIndex=0;filter()}
  ids=[...miss.values()].filter(x=>x[0]===i&&x[2]===t).map(x=>x[1]).sort((a,b)=>a-b)
  render();$('tabs').scrollIntoView()
