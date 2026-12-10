@@ -78,7 +78,6 @@
     if(s==='For finire and capire, which two subjects use forms without -isc-?')return 'Per finire e capire, quali due soggetti usano forme senza -isc-?';
     if(s==='Verb Practice')return 'Esercizi sui verbi';
     if(s==='Write All Six Forms')return 'Scrivi tutte e sei le forme';
-    if(s==='Search the course')return 'Cerca nel corso';
     if(s==='Explanation')return 'Spiegazione';
     if(s==='Quick round completed')return 'Giro rapido completato';
     if(s==='Back to lesson')return 'Torna alla lezione';
@@ -239,6 +238,17 @@
       button.setAttribute('aria-label',locale==='it'?'Lingua: italiano. Passa all’inglese.':'Language: English. Switch to Italian.');
       button.title=locale==='it'?'Passa all’inglese':'Switch to Italian';
       button.setAttribute('aria-pressed',String(locale==='it'));
+    }
+    // The quick search owns its labels and is skipped by translateAttribute.
+    for(const search of document.querySelectorAll('[data-quick-search]')){
+      const label=locale==='it'?'Cerca nel corso':'Search the course';
+      const clear=locale==='it'?'Cancella ricerca':'Clear search';
+      for(const el of search.querySelectorAll('[data-search-open],.course-quick-submit,.course-quick-input,[data-search-clear]')){
+        const reset=el.hasAttribute('data-search-clear');
+        el.setAttribute('aria-label',reset?clear:label);
+        if(el.hasAttribute('title'))el.title=reset?clear+' (Esc)':label;
+        if(el.hasAttribute('placeholder'))el.placeholder=label+'…';
+      }
     }
     for(const option of document.querySelectorAll('select option'))if(!option.hasAttribute('value'))option.setAttribute('value',sourceText(option));
     for(const el of document.querySelectorAll(COPY+',p,li,figcaption,caption,th,td,[data-ui-block]'))translateBlock(el);
