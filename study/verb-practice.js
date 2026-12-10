@@ -11,51 +11,131 @@ export function mountPractice(main,signal){
  try{for(const [i,j,t] of JSON.parse(localStorage.getItem(storageKey)||'[]')){
  if([i,j,t].every(Number.isInteger)&&t>=0&&t<=2&&j>=0&&(i===99?j<origins.length:data[i]&&j<6))miss.set([i,j,t].join('-'),[i,j,t]);
  }}catch{}
- const theme=()=>host.toggleAttribute('light',document.documentElement.dataset.italianTheme!=='dark');
- theme();
  if(signal){
-   const observer=new MutationObserver(theme);
-   observer.observe(document.documentElement,{attributes:true,attributeFilter:['data-italian-theme']});
-   signal.addEventListener('abort',()=>observer.disconnect(),{once:true});
    window.addEventListener('italian-interface-language-changed',localise,{signal});
  }
  const labels={'Verb Practice':'Esercizi sui verbi','Verb Forms':'Forme verbali','Endings':'Desinenze','Participles':'Participi','Sentences':'Frasi','Origins':'Origini','Show Reference':'Mostra la scheda','Person':'Persona','Verb form':'Forma verbale','Missing part':'Parte mancante','Sentence':'Frase','Check Answers':'Controlla le risposte','Clear':'Cancella','All Six':'Tutte le persone','Practise':'Esercitati','Tense':'Tempo','Group':'Gruppo','Verb':'Verbo','All Verbs':'Tutti i verbi','Regular':'Regolari','Irregular':'Irregolari','Random · Present':'Casuale · Presente','Present · Presente':'Presente · Present','Past · Passato prossimo':'Passato prossimo · Past','Future · Futuro semplice':'Futuro semplice · Future','Write the verb in each row. The pronoun is optional.':'Scrivi il verbo in ogni riga. Il pronome è facoltativo.','Complete the stem shown. Where there’s no stem, write the whole verb.':'Completa la radice. Se manca, scrivi il verbo intero.','Fill each gap with the verb. The pronoun is optional.':'Completa ogni frase con il verbo. Il pronome è facoltativo.'};
+ Object.assign(labels,{
+   'Di dove, da dove or dove?':'Di dove, da dove o dove?',
+   'Complete each question or answer.':'Completa ogni domanda o risposta.',
+   'Try Again':'Riprova',
+   'Enter at least one answer.':'Inserisci almeno una risposta.',
+   'Missed forms appear here for this session.':'Qui trovi le forme da ripassare.',
+   'The ending is in bold and -isc- is in italics. Learn unmarked forms as a whole.':'La desinenza è in grassetto e -isc- in corsivo. Impara per intero le forme senza evidenziazione.',
+   'Veng- for io and loro, vien- for tu and lui/lei, ven- for noi and voi.':'Veng- per io e loro, vien- per tu e lui/lei, ven- per noi e voi.',
+   'Leave out -isc- for noi and voi.':'Non usare -isc- con noi e voi.',
+   'Add the ending in bold to the future stem. Remember the accents on -ò and -à.':'Aggiungi la desinenza in grassetto alla radice del futuro. Ricorda gli accenti su -ò e -à.',
+   'With essere, the participle agrees with the person. Both masculine and feminine forms count.':'Con essere, il participio concorda con il soggetto. Sono accettate sia le forme maschili sia quelle femminili.',
+   'Use avere and the past participle for this example.':'In questo esempio usa avere e il participio passato.',
+   ' Vivere can also take essere.':' Con vivere si può usare anche essere.',
+   'The helping verb is shown. Type the past participle.':'L’ausiliare è già indicato. Scrivi il participio passato.',
+   'Write both words, including the helping verb.':'Scrivi sia l’ausiliare sia il participio passato.',
+   ' Masculine and feminine forms both count.':' Sono accettate sia le forme maschili sia quelle femminili.',
+   '✓ Correct':'✓ Risposta corretta'
+ });
  const original=new WeakMap();
+ function italian(en){
+   if(Object.hasOwn(labels,en))return labels[en];
+   for(const extra of [' Masculine and feminine forms both count.',' Vivere can also take essere.']){
+     if(en.endsWith(extra))return labels[en.slice(0,-extra.length)]+labels[extra];
+   }
+   const score=en.match(/^(\d+) of (\d+) correct(?: · (\d+) blank)?$/);
+   if(score)return 'Risposte corrette · '+score[1]+' su '+score[2]+(score[3]?' · Senza risposta · '+score[3]:'');
+   if(/^\d[a-z]+ conjugation/.test(en))return en.replace(/^(\d)[a-z]+ conjugation/,'$1ª coniugazione')
+     .replace('Irregular future stem','Radice del futuro irregolare').replace('Regular future stem','Radice del futuro regolare')
+     .replace('Regular with -isc-','Regolare con -isc-').replace('Irregular','Irregolare').replace('Regular','Regolare').replace('+ participle','+ participio passato');
+   return en.replace(/^✓ Accepted · Write /,'✓ Risposta accettata · Si scrive ').replace(/^Try /,'Prova con ')
+     .replace(/(Present · Presente|Future · Futuro semplice|Past · Passato prossimo|Verb form|Missing part)$/,s=>labels[s]);
+ }
  function localise(){
    if(!root.querySelectorAll)return;
    const it=window.ItalianUI?.language==='it';
-   for(const node of root.querySelectorAll('h1,label,option,th,button,summary,p,small')){
+   host.lang=it?'it':'en';
+   // Keep the original string on the text node so toggling preserves typed answers and focus.
+   for(const node of root.querySelectorAll('h1,h2,h3,label,option,th,button,summary,p,small,.tag,.hint,#score')){
      const t=node.firstChild;
-     if(t?.nodeType!==3)continue;
-     const en=original.get(t)||t.textContent;
-     if(!Object.hasOwn(labels,en))continue;
-     original.set(t,en); t.textContent=it?labels[en]:en;
+     if(t?.nodeType!==3||node.lang==='en')continue;
+     const en=original.get(t)??t.textContent;
+     original.set(t,en);
+     t.textContent=it?italian(en):en;
+   }
+   for(const node of root.querySelectorAll('[aria-label]')){
+     const en=original.get(node)??node.getAttribute('aria-label');
+     original.set(node,en);
+     node.setAttribute('aria-label',it?italian(en):en);
    }
    $('count').textContent=(it?'Forme da ripassare':'Forms To Revisit')+' · '+miss.size;
  }
 
- root.innerHTML=`<style>*{box-sizing:border-box}:host{display:block;margin:0;background:#101b26;color:#edf3f7;font:16px/1.45 system-ui}main{margin:auto;max-width:820px;padding:0}header,nav,.flex,.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header{justify-content:space-between}header b:before{content:'';display:inline-block;width:23px;height:15px;margin-right:9px;border-radius:3px;background:linear-gradient(90deg,#299c70 33%,white 33% 67%,#e46363 67%)}small,p{color:#aec3d5}small{display:block;font-weight:400}h1{font-size:28px;letter-spacing:-1px;margin:12px 0}h2{margin:0}button,input,select{background:#1b2e40;color:inherit;border:1px solid #435a70;border-radius:10px;font:inherit;min-height:44px;padding:9px 13px;max-width:100%}button,select{cursor:pointer}button:hover,:focus-visible{border-color:#79dfc7;outline-color:#79dfc7}button:disabled{opacity:.35}nav{margin:16px 0}.on{background:#79dec2;color:#122824;font-weight:700;border-color:transparent}section,details{padding:20px;background:#172838;border:1px solid #304557;border-radius:16px;margin:14px 0}summary{cursor:pointer;color:#acdcf4;font-weight:600}.tag{font-size:13px;background:#473952;color:#efd0ff;padding:5px 12px;border-radius:20px;margin-left:auto}.row{display:grid;grid-template-columns:1fr 1.15fr;padding:9px 0;border-bottom:1px solid #304455}.row>*{min-width:0}.yes{color:#85e4bf;border-color:#85e4bf}.no{color:#ffb0a6;border-color:#ff978b}.actions{margin-top:18px}progress{width:100%;height:8px;accent-color:#79dec2}em{color:#79dec2;font-style:normal}#score{margin-top:10px} @media(max-width:520px){section,details{padding:12px}nav button{flex-basis:40%}button,select,input{padding:8px}:host{display:block;font-size:15px}}
-
-select{min-width:0;flex:1}nav button{font-size:15px}label{font-weight:650;display:block;margin:15px 0 6px}input{width:100%;background:#10202e}input:disabled{opacity:.52}h2{font-size:30px}.hint{color:#b6c8d8;background:#20364a;padding:10px;border-radius:9px;margin:8px 0}.err{color:#ffbdad}.ok{color:#80dfc4}.tag{margin:0}.result{font-size:18px;font-weight:650}details{padding:14px}section details{background:#10202e}.ref b{color:#f6cc89}.ref i{font-style:normal;color:#c9b1ff}button:focus-visible{outline:2px solid #fff}#target{width:100%}#settings{margin-bottom:10px}.bar{display:flex;align-items:center;justify-content:space-between;gap:8px}.bar small{font-size:14px}button.on:disabled{opacity:.6}form{margin:0}
-
-table{width:100%;border-collapse:collapse;table-layout:fixed}th,td{text-align:left;border-bottom:1px solid #35495b;padding:9px 6px}thead th{color:#b7cad9;font-size:14px;font-weight:550}thead th:first-child{width:38%}tbody th{font-size:18px}tbody th small{font-size:14px}.cell{display:flex;align-items:center;gap:5px}.cell input{min-width:0;flex:1}.cell b{color:#b5e1d7}td small:empty{display:none}input.ok{border-color:#73ddbf}input.err{border-color:#ffab98}h2{font-size:26px}h2 span{font-size:18px;color:#b7cad9;font-weight:400}p{margin:8px 0 14px}nav{gap:4px}nav button{flex:auto;padding:8px}#settings{display:grid;grid-template-columns:1fr 2fr;gap:12px}#settings[hidden]{display:none}#settings label{min-width:0;margin:0;color:#afc3d3;font-size:14px}#settings select{display:block;width:100%;margin-top:5px;font-size:16px;color:#fff}section{margin-top:10px}.tag{display:inline-block;margin:4px 0}.actions{margin-top:16px}.ref{margin-bottom:0}.bar small{white-space:nowrap}#score{color:#c7dce8}tr:focus-within{background:#203649}.row input{min-width:0}
-@media(max-width:540px){#settings{grid-template-columns:1fr 1.75fr;gap:6px}nav{display:grid;grid-template-columns:1fr 1fr}th,td{padding:8px 3px}tbody th{font-size:16px}.bar{flex-wrap:wrap}.cell input{padding:7px}#settings select{padding:6px;font-size:15px}}
-.accent{color:#f7ca85}#settings{grid-template-columns:1.5fr 1fr 1.7fr}#support{border:1px solid #395063;border-radius:12px;margin-top:15px;overflow:hidden}#support details{margin:0;border:0;border-radius:0;background:#10202e}#support details+details{border-top:1px solid #395063}.cell{flex-wrap:wrap}.cell input{min-width:7em}#support summary{font-size:16px}@media(max-width:620px){#settings{grid-template-columns:1fr 1.45fr}#settings label:first-child{grid-column:1/-1}.cell input{min-width:6em}}
-
-:host{background:transparent;font-family:inherit;container-type:inline-size}
-nav button,button,select,input{font-size:1rem}h1{margin-top:0}
-:host([light]){color:#253343;color-scheme:light}
-:host([light]) :is(section,details,button,select,input,#settings select,#support details,.hint){background:#fff;color:#223346;border-color:#bccbd2}
-:host([light]) :is(p,small,summary,thead th,#settings label){color:#465d70}
-:host([light]) button.on{color:white;background:#126856;border-color:#126856}
-:host([light]) :is(.ok,em,.cell b){color:#09634e}
-:host([light]) :is(.accent,.ref b){color:#905008}
-:host([light]) :is(.ref i,.tag){color:#69408c;background:#f4edfb}
-:host([light]) .err{color:#ad3030}
-:host([light]) :is(td,th,#support){border-color:#cdd9df}
-:host([light]) tr:focus-within{background:#eef8f5}
-:host([light]) :focus-visible{outline:2px solid #137765}
-@container (max-width:650px){#settings{grid-template-columns:1fr 1.4fr}#settings label:first-child{grid-column:1/-1}nav{display:grid;grid-template-columns:1fr 1fr}th,td{padding:8px 3px}section{padding:12px}}
+ root.innerHTML=`<style>
+:host{display:block;container-type:inline-size;color:var(--ink);font:inherit;line-height:1.45;text-align:left}
+*{box-sizing:border-box}
+main{margin:auto;max-width:850px}
+h1,h2,h3{font-family:'Iowan Old Style',Georgia,serif;line-height:1.15;margin:0 0 12px}
+h1{font-size:2rem}h2{font-size:1.8rem}h3{margin-top:12px}
+h2 span{color:var(--muted);font-size:.76em;font-weight:400}
+p{margin:12px 0}
+small,label,thead th,p{color:var(--muted)}
+small{display:block;font-size:.89rem;font-weight:400}
+button,select,input{font:inherit;font-size:1rem;min-width:0;min-height:44px;padding:9px 12px;color:var(--ink);background:var(--paper);border:1px solid var(--practice-control-border,var(--line));border-radius:10px}
+button,summary,select{cursor:pointer}
+button,summary,label{font-weight:650}
+button:hover,select:hover,input:hover{border-color:var(--green)}
+:focus-visible{outline:2px solid var(--editorial-focus,var(--accent));outline-offset:2px}
+nav,#settings{display:grid;gap:9px;margin-bottom:16px}
+nav{grid-template-columns:repeat(4,minmax(0,1fr))}
+nav button.on,tr:focus-within{background:var(--practice-selected,color-mix(in srgb,var(--green) 12%,var(--paper)))}
+nav button.on{border-color:var(--green);color:var(--green)}
+#settings{grid-template-columns:1.55fr 1fr 1.65fr}
+#settings[hidden]{display:none}
+label{min-width:0;font-size:.9rem}
+select,input{width:100%}
+select{display:block;margin-top:5px;text-overflow:ellipsis}
+section{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:20px}
+.bar,.actions,.cell{display:flex;align-items:center;gap:10px}
+.bar,.actions{flex-wrap:wrap}
+.bar{justify-content:space-between;margin-bottom:10px}
+.bar h2{margin:0}
+.tag,.hint{background:var(--paper2);border-radius:10px;padding:10px 12px}
+.tag{display:inline-block;color:var(--green);font-weight:650;padding:5px 11px;font-size:.9rem;border-radius:18px}
+table{width:100%;border-collapse:collapse;table-layout:fixed}
+th,td{text-align:left;border-bottom:1px solid var(--line);padding:9px 6px;overflow-wrap:anywhere}
+th:first-child{width:38%}
+thead th{font-size:.9rem}tbody th{font-size:1.06rem}
+.cell b,em,.ref b,summary{color:var(--green)}
+.ref i{color:var(--accent);font-weight:600}
+.ok{color:var(--correct,var(--green))}
+.err{color:var(--wrong,var(--accent))}
+input:is(.ok,.err){border-color:currentColor}
+.accent{color:var(--hint,var(--accent))}
+.actions{margin-top:16px}
+.actions .on{background:var(--primary,var(--green));color:var(--primary-ink,var(--paper));border-color:transparent}
+#score:not(:empty){margin-top:12px;font-weight:650}
+#support{margin-top:16px;border:1px solid var(--line);border-radius:12px}
+details{padding:0 14px}
+details+details,.row+.row{border-top:1px solid var(--line)}
+summary{padding:13px 0}
+details[open]{padding-bottom:12px}
+.hint{margin:8px 0}
+.row{display:grid;grid-template-columns:2fr 3fr;gap:10px;padding:10px 0;align-items:center;overflow-wrap:anywhere}
+.row>*{min-width:0}
+#weak .row{grid-template-columns:1fr auto}
+@container(max-width:650px){
+ nav{grid-template-columns:1fr 1fr}
+ #settings{grid-template-columns:1fr 1.4fr}
+ #settings label:first-child{grid-column:1/-1}
+ section{padding:12px}
+ th,td{padding:8px 3px}
+ button,input,select{padding:8px}
+ .cell{gap:4px}
+ .bar{gap:4px}
+ .row{grid-template-columns:1fr 1fr}
+}
+@container(max-width:390px){
+ .cell:has(b){flex-direction:column;align-items:start}
+ #weak .row{grid-template-columns:1fr}
+ nav button{padding-inline:3px}
+}
 </style><main><h1>Verb Practice</h1><nav id=tabs></nav><div id=settings><label>Tense<select id=tenseSelect><option value=0>Present · Presente</option><option value=1>Past · Passato prossimo</option><option value=2>Future · Futuro semplice</option></select></label><label>Group<select id=f><option>All Verbs<option>Irregular<option>Regular<option>-ARE<option>-ERE<option>-IRE<option>-ISC-</select></label><label>Verb<select id=target></select></label></div>
 <section id=exercise></section></main>
 `;
@@ -75,7 +155,7 @@ nav button,button,select,input{font-size:1rem}h1{margin-top:0}
  root.addEventListener('input',e=>{if(/^a[0-9]+$/.test(e.target.id))clearRow(Number(e.target.id.slice(1)))});
  root.addEventListener('keydown',e=>{if(/^a[0-9]+$/.test(e.target.id))advance(e,Number(e.target.id.slice(1)))});
 function presentRef(i){
- return '<details class=ref><summary>Show Reference</summary><h3>'+data[i][0]+' · to '+data[i][1]+'</h3><div class=hint>'+type(i)+'</div><small>Gold marks the ending. Purple marks -isc-. Learn unmarked forms as a whole.</small>'+all.map(j=>{let p=parts(i,j);return '<div class=row>'+people[j]+'<div>'+p.base+'<i>'+p.insert+'</i><b>'+p.tail+'</b><small>'+english(i,j)+'</small></div></div>'}).join('')+(i===0?'<p>Veng- for io and loro, vien- for tu and lui/lei, ven- for noi and voi.</p>':isc(i)?'<p>Leave out -isc- for noi and voi.</p>':'')+'</details>'
+ return '<details class=ref><summary>Show Reference</summary><h3>'+data[i][0]+' · to '+data[i][1]+'</h3><div class=hint>'+type(i)+'</div><small>The ending is in bold and -isc- is in italics. Learn unmarked forms as a whole.</small>'+all.map(j=>{let p=parts(i,j);return '<div class=row>'+people[j]+'<div>'+p.base+'<i>'+p.insert+'</i><b>'+p.tail+'</b><small>'+english(i,j)+'</small></div></div>'}).join('')+(i===0?'<p>Veng- for io and loro, vien- for tu and lui/lei, ven- for noi and voi.</p>':isc(i)?'<p>Leave out -isc- for noi and voi.</p>':'')+'</details>'
 }
 function sheet(){
  const origin=m===3
@@ -84,7 +164,7 @@ function sheet(){
 /* Shared search and targeted-practice matching. No query leaves the browser. */
 function tenseRef(i){
  if(!tense)return presentRef(i)
- const note=tense===2?'Add the gold ending to the future stem. Remember the accents on -ò and -à.':usesBe(i)?'With essere, the participle agrees with the person. Both masculine and feminine forms count.':'Use avere and the past participle for this example.'+(i===10?' Vivere can also take essere.':'')
+ const note=tense===2?'Add the ending in bold to the future stem. Remember the accents on -ò and -à.':usesBe(i)?'With essere, the participle agrees with the person. Both masculine and feminine forms count.':'Use avere and the past participle for this example.'+(i===10?' Vivere can also take essere.':'')
  return '<details class=ref><summary>Show Reference</summary><h3>'+data[i][0]+' · '+titles[tense]+'</h3><div class=hint>'+describe(i)+'</div><small>'+note+'</small>'+all.map(j=>{const p=parts(i,j);return '<div class=row>'+people[j]+'<div>'+p.base+'<b>'+(tense===1?p.forms.slice(0,i===10?1:2).join(' / '):p.tail)+'</b><small>'+english(i,j)+'</small></div></div>'}).join('')+'</details>'
 }
 function updateTense(t){tense=Number(t);filter()}

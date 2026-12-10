@@ -76,6 +76,9 @@
     if((recall=s.match(/^Say this in Italian\. Use ([a-zàèéìòù’'-]+)\.$/i)))return 'Di’ questa frase in italiano. Usa '+recall[1]+'.';
     if((recall=s.match(/^Give this instruction in Italian\. Use ([a-zàèéìòù’'-]+)\.$/i)))return 'Di’ questa istruzione in italiano. Usa '+recall[1]+'.';
     if(s==='For finire and capire, which two subjects use forms without -isc-?')return 'Per finire e capire, quali due soggetti usano forme senza -isc-?';
+    if(s==='Verb Practice')return 'Esercizi sui verbi';
+    if(s==='Write All Six Forms')return 'Scrivi tutte e sei le forme';
+    if(s==='Search the course')return 'Cerca nel corso';
     if(s==='Explanation')return 'Spiegazione';
     if(s==='Quick round completed')return 'Giro rapido completato';
     if(s==='Back to lesson')return 'Torna alla lezione';

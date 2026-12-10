@@ -87,7 +87,7 @@
     const {signal}=controller;
     host.setAttribute('aria-busy','true');
     try {
-      const revision=['verb-practice','search','today','daily-practice'].includes(page)?'20261210verbs':['visual-exercises','jobs-in-photos'].includes(page)?'20261204smartshuffle1':'20261129phonetics1';
+      const revision=page==='verb-practice'?'20261210theme':['search','today','daily-practice'].includes(page)?'20261210verbs':['visual-exercises','jobs-in-photos'].includes(page)?'20261204smartshuffle1':'20261129phonetics1';
       const activity=['verb-practice','visual-exercises','jobs-in-photos'].includes(page);
       const [main,module,shell,navigation]=await Promise.all([
         template(page),import(new URL('study/'+page+'.js?v='+revision,base).href),
