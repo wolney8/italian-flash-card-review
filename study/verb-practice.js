@@ -1,3 +1,4 @@
+import {infinitiveGuide,pronunciation} from './verb-pronunciation.js?v=20261211';
 import {usesBe,data,origins,all,people,shuffle,isc,group,type,norm,titles,context,parts as getParts,describe as description,english as translation,assess as evaluateAnswer,tenseKeys} from './verb-worksheet-model.js?v=1';
 export function mountPractice(main,signal){
  const host=main.querySelector('[data-worksheet]');
@@ -16,6 +17,9 @@ export function mountPractice(main,signal){
  }
  const labels={'Verb Practice':'Esercizi sui verbi','Verb Forms':'Forme verbali','Endings':'Desinenze','Participles':'Participi','Sentences':'Frasi','Origins':'Origini','Show Reference':'Mostra la scheda','Person':'Persona','Verb form':'Forma verbale','Missing part':'Parte mancante','Sentence':'Frase','Check Answers':'Controlla le risposte','Clear':'Cancella','All Six':'Tutte le persone','Practise':'Esercitati','Tense':'Tempo','Group':'Gruppo','Verb':'Verbo','All Verbs':'Tutti i verbi','Regular':'Regolari','Irregular':'Irregolari','Random · Present':'Casuale · Presente','Present · Presente':'Presente · Present','Past · Passato prossimo':'Passato prossimo · Past','Future · Futuro semplice':'Futuro semplice · Future','Write the verb in each row. The pronoun is optional.':'Scrivi il verbo in ogni riga. Il pronome è facoltativo.','Fill each gap with the verb. The pronoun is optional.':'Completa ogni frase con il verbo. Il pronome è facoltativo.'};
  Object.assign(labels,{
+   'Next Random Verb':'Prossimo verbo casuale','Retry':'Riprova','Shuffle Questions':'Mescola le domande',
+   'Capitals mark stress. The English sounds are approximate.':'Le maiuscole indicano l’accento tonico. La pronuncia resa in inglese è approssimativa.',
+
    'Match the Person':'Trova la persona',
    'Singular':'Singolare','Plural':'Plurale',
    'Shuffle':'Mescola',
@@ -78,10 +82,13 @@ export function mountPractice(main,signal){
  root.innerHTML=`<style>
 :host{display:block;container-type:inline-size;color:var(--ink);font:inherit;line-height:1.45;text-align:left}
 *{box-sizing:border-box}
+.sound{display:block;color:var(--green);font-weight:600;font-size:.94rem;line-height:1.45;margin-top:3px;overflow-wrap:anywhere}
+.sound span{color:var(--muted);font-weight:400;font-size:.88rem}
+#soundKey{margin-top:10px}
 main{margin:auto;max-width:850px}
 h1,h2,h3{font-family:'Iowan Old Style',Georgia,serif;line-height:1.15;margin:0 0 12px}
 h1{font-size:2rem}h2{font-size:1.8rem}h3{margin-top:12px}
-h2 span{color:var(--muted);font-size:.76em;font-weight:400}
+h2 span.sound{font-family:system-ui,sans-serif}h2 span:not(.sound){color:var(--muted);font-size:.76em;font-weight:400}
 p{margin:12px 0}
 small,label,thead th,p{color:var(--muted)}
 small{display:block;font-size:.89rem;font-weight:400}
@@ -159,6 +166,12 @@ details[open]{padding-bottom:12px}
  if(b.dataset.mode!==undefined)mode(Number(b.dataset.mode));
  if(b.dataset.retry)retry(...b.dataset.retry.split(',').map(Number));
  if(b.dataset.action==='mark')mark();
+ if(b.dataset.action==='next'){
+   if(m===3){ids=shuffle(origins.map((_,j)=>j));render()}
+   else choose(shuffle(pool.filter(i=>i!==k))[0]??k)
+   $('exercise').scrollIntoView?.({block:'start'})
+ }
+ if(b.dataset.action==='retry'){render(true);$('a'+ids[0]).focus?.()}
  if(b.dataset.action==='clear')render();
  if(b.dataset.action==='all')mode(m);
  });
@@ -187,18 +200,43 @@ function drillFeedback(j,result){
  const phrase=reverse()?people[j]+' '+p.word:tense===1?p.base+(usesBe(k)?p.forms.join(' / '):p.piece):p.base+' + '+p.piece+' = '+p.word
  return (result?.accent?'✓ Accepted · Write ':result?'✓ ':'Try ')+phrase+' · '+english(k,j)
 }
+const keyText='Capitals mark stress. The English sounds are approximate.'
+const originForms=[[1,1],[0,1],[10,1],[1,0],[0,0],[10,0],[10,0],[0,0],[0,0],[11,1]]
+function sound(i,j,t,words,ipa=false){
+ return words.map(word=>{
+   const [guide,phon]=pronunciation(data[i][0],j,t,word)
+   return '<span class="sound" lang="en">'+guide+(ipa?' <span>/'+phon+'/</span>':'')+'</span>'
+ }).join('')
+}
+function refSound(i,j){
+ const p=parts(i,j)
+ return sound(i,j,tense,tense===1&&usesBe(i)?p.words:[p.word],true)
+}
+function answerSound(j,value,result){
+ if(m===3){
+   const [i,n]=originForms[j]
+   return sound(i,n,0,[getParts(i,n,0).word])
+ }
+ const p=parts(k,j)
+ let word=p.word
+ if(tense===1&&result){
+   const input=norm(value).replace(/^-/,'')
+   word=p.words.find(w=>input===w||input.endsWith(' '+w)||(' '+input).endsWith(' '+w.replace('è ','e '))||m===1&&w.endsWith(' '+input))||word
+ }
+ return sound(k,j,tense,[word])
+}
 function presentRef(i){
- return '<details class=ref><summary>Show Reference</summary><h3>'+data[i][0]+' · to '+data[i][1]+'</h3><div class=hint>'+type(i)+'</div><small>'+(i<10?'Learn these irregular forms as whole words.':'The ending is in bold and -isc- is in italics. Learn unmarked forms as a whole.')+'</small>'+all.map(j=>{let p=parts(i,j);return '<div class=row>'+people[j]+'<div>'+(i<10?p.word:p.base+'<i>'+p.insert+'</i><b>'+p.tail+'</b>')+'<small>'+english(i,j)+'</small></div></div>'}).join('')+(i===0?'<p>Veng- for io and loro, vien- for tu and lui/lei, ven- for noi and voi.</p>':isc(i)?'<p>Leave out -isc- for noi and voi.</p>':'')+'</details>'
+ return '<details class=ref><summary>Show Reference</summary><small>'+keyText+'</small><h3>'+data[i][0]+' · to '+data[i][1]+'</h3><div class=hint>'+type(i)+'</div><small>'+(i<10?'Learn these irregular forms as whole words.':'The ending is in bold and -isc- is in italics. Learn unmarked forms as a whole.')+'</small>'+all.map(j=>{let p=parts(i,j);return '<div class=row>'+people[j]+'<div>'+(i<10?p.word:p.base+'<i>'+p.insert+'</i><b>'+p.tail+'</b>')+'<small>'+english(i,j)+'</small>'+refSound(i,j)+'</div></div>'}).join('')+(i===0?'<p>Veng- for io and loro, vien- for tu and lui/lei, ven- for noi and voi.</p>':isc(i)?'<p>Leave out -isc- for noi and voi.</p>':'')+'</details>'
 }
 function sheet(){
  const origin=m===3
- $('exercise').innerHTML=(origin?'<h2>Di dove, da dove or dove?</h2><small>Present · Presente</small><p>Complete each question or answer.</p>':'<h2>'+data[k][0]+' · to '+data[k][1]+'</h2><p>'+type(k)+'</p><small>Type just the conjugated verb.</small>')+ids.map(j=>'<div class=row><div><b>'+(origin?origins[j][0]:people[j]+(m===2?' ___ '+data[k][4]+'.':''))+'</b><small>'+(origin?origins[j][1]:english(k,j)+(m===2?' '+data[k][5]+'.':''))+'</small></div><div><input aria-label="'+(origin?origins[j][0]:people[j])+'" id=a'+j+' autocomplete=off spellcheck=false autocapitalize=none><small id=c'+j+'></small></div></div>').join('')+'<div class="actions flex"><button class=on data-action="mark">Check Answers</button><button data-action="clear">Try Again</button></div><div id=score aria-live=polite></div>'+(origin?'<details><summary>Show Reference</summary>'+[[1,'Di dove sei?','Where are you from?','Sono di Roma.','I’m from Rome.'],[0,'Da dove vieni?','Where do you come from?','Vengo da Roma.','I come from Rome.'],[10,'Dove vivi?','Where do you live?','Vivo a Roma.','I live in Rome.'],[11,'Dove abiti?','Where do you live?','Abito in Italia.','I live in Italy.']].map(([i,q,t,a,b])=>'<div class=hint><b>'+data[i][0]+'</b><small>'+type(i)+'</small><p><em>'+q+'</em><br>'+t+'</p>'+a+'<small>'+b+'</small></div>').join('')+'<p>Da + l’Italia → dall’Italia · from Italy<br>Da + il Regno Unito → dal Regno Unito · from the UK</p></details>':tenseRef(k))
+ $('exercise').innerHTML=(origin?'<h2>Di dove, da dove or dove?</h2><small>Present · Presente</small><p>Complete each question or answer.</p>':'<h2>'+data[k][0]+' · to '+data[k][1]+'</h2><p>'+type(k)+'</p><small>Type just the conjugated verb.</small>')+ids.map(j=>'<div class=row><div><b>'+(origin?origins[j][0]:people[j]+(m===2?' ___ '+data[k][4]+'.':''))+'</b><small>'+(origin?origins[j][1]:english(k,j)+(m===2?' '+data[k][5]+'.':''))+'</small></div><div><input aria-label="'+(origin?origins[j][0]:people[j])+'" id=a'+j+' autocomplete=off spellcheck=false autocapitalize=none><small id=c'+j+'></small><div id=g'+j+'></div></div></div>').join('')+'<div class="actions flex"><button class=on data-action="mark">Check Answers</button><button data-action="clear">Try Again</button></div><div id=score aria-live=polite></div><small hidden id=soundKey>'+keyText+'</small>'+(origin?'<details><summary>Show Reference</summary>'+[[1,'Di dove sei?','Where are you from?','Sono di Roma.','I’m from Rome.'],[0,'Da dove vieni?','Where do you come from?','Vengo da Roma.','I come from Rome.'],[10,'Dove vivi?','Where do you live?','Vivo a Roma.','I live in Rome.'],[11,'Dove abiti?','Where do you live?','Abito in Italia.','I live in Italy.']].map(([i,q,t,a,b])=>'<div class=hint><b>'+data[i][0]+'</b><small>'+type(i)+'</small><p><em>'+q+'</em><br>'+t+'</p>'+a+'<small>'+b+'</small>'+sound(i,0,0,[getParts(i,0,0).word],true)+'</div>').join('')+'<p>Da + l’Italia → dall’Italia · from Italy<br>Da + il Regno Unito → dal Regno Unito · from the UK</p></details>':tenseRef(k))
 }
 /* Shared search and targeted-practice matching. No query leaves the browser. */
 function tenseRef(i){
  if(!tense)return presentRef(i)
  const note=tense===2?'Add the ending in bold to the future stem. Remember the accents on -ò and -à.':usesBe(i)?'With essere, the participle agrees with the person. Both masculine and feminine forms count.':'Use avere and the past participle for this example.'+(i===10?' Vivere can also take essere.':'')
- return '<details class=ref><summary>Show Reference</summary><h3>'+data[i][0]+' · '+titles[tense]+'</h3><div class=hint>'+describe(i)+'</div><small>'+note+'</small>'+all.map(j=>{const p=parts(i,j);return '<div class=row>'+people[j]+'<div>'+p.base+'<b>'+(tense===1?p.forms.slice(0,i===10?1:2).join(' / '):p.tail)+'</b><small>'+english(i,j)+'</small></div></div>'}).join('')+'</details>'
+ return '<details class=ref><summary>Show Reference</summary><small>'+keyText+'</small><h3>'+data[i][0]+' · '+titles[tense]+'</h3><div class=hint>'+describe(i)+'</div><small>'+note+'</small>'+all.map(j=>{const p=parts(i,j);return '<div class=row>'+people[j]+'<div>'+p.base+'<b>'+(tense===1?p.forms.slice(0,i===10?1:2).join(' / '):p.tail)+'</b><small>'+english(i,j)+'</small>'+refSound(i,j)+'</div></div>'}).join('')+'</details>'
 }
 function updateTense(t){tense=Number(t);filter()}
 let k=data.findIndex(v=>v[0]===params.get('verb')),m=['forms','endings','sentences','origins'].indexOf(params.get('exercise'));
@@ -221,14 +259,26 @@ function choose(value){
  mode(m)
 }
 function mode(n){m=n;ids=m===3?origins.map((_,j)=>j):all;render()}
-function render(){
+let checked=false
+function setActions(done){
+ checked=done
+ const primary=$('exercise').querySelector('[data-action="mark"],[data-action="next"]')
+ const secondary=$('exercise').querySelector('[data-action="clear"],[data-action="retry"]')
+ if(!primary?.dataset)return
+ primary.dataset.action=done?'next':'mark'
+ primary.textContent=done?(m===3?'Shuffle Questions':'Next Random Verb'):'Check Answers'
+ secondary.dataset.action=done?'retry':'clear'
+ secondary.textContent=done?'Retry':m===3?'Try Again':reverse()&&ids.length>1?'Shuffle':'Clear'
+}
+function render(preserve=false){
+ checked=false
  const url=new URL(location.href);
  url.searchParams.set('verb',data[k][0]);
  url.searchParams.set('tense',tenseKeys[tense]);
  if(m)url.searchParams.set('exercise',['forms','endings','sentences','origins'][m]);else url.searchParams.delete('exercise');
  history.replaceState(history.state,'',url);
 
- renderWorksheet()
+ renderWorksheet(preserve)
  const ref=$('exercise').querySelector('details')
  const support=document.createElement('div')
  support.id='support'
@@ -237,8 +287,8 @@ function render(){
  $('exercise').append(support)
  review();localise()
 }
-function renderWorksheet(){
- if(reverse())ids=shuffle(ids)
+function renderWorksheet(preserve){
+ if(!preserve&&reverse())ids=shuffle(ids)
 
  $('tabs').innerHTML=['Verb Forms',tense===1&&m!==3?'Participles':!tense&&k<10&&m!==3?'Match the Person':'Endings','Sentences','Origins'].map((t,i)=>'<button aria-pressed="'+(m===i)+'" class="'+(m===i?'on':'')+'" data-mode="'+i+'">'+t+'</button>').join('')
  $('settings').hidden=m===3
@@ -246,16 +296,20 @@ function renderWorksheet(){
  const verb=data[k][0],[it,eng]=context(k,tense)
  const title=reverse()?'Person':['Verb form','Missing part','Verb form'][m]
  const help=reverse()?'Type the Italian pronoun for each form. For the third person singular, either lui or lei counts.':tense===1?(m===1?'The helping verb is shown. Type the past participle.':'Write both words, including the helping verb.')+(usesBe(k)?' Masculine and feminine forms both count.':''):['Write the verb in each row. The pronoun is optional.',!tense&&isc(k)?'Type only the missing letters. Include -isc- where needed.':'Type only the ending. The stem is already shown.','Fill each gap with the verb. The pronoun is optional.'][m]
- $('exercise').innerHTML='<div class=bar><h2>'+verb+' <span>· to '+data[k][1]+'</span></h2><small>'+titles[tense]+'</small></div><span class=tag>'+describe(k)+'</span><p>'+help+'</p>'+
+ $('exercise').innerHTML='<div class=bar><h2>'+verb+' <span>· to '+data[k][1]+'</span><span class=sound lang=en>'+infinitiveGuide(verb)+'</span></h2><small>'+titles[tense]+'</small></div><span class=tag>'+describe(k)+'</span><p>'+help+'</p>'+
  '<table aria-label="'+verb+' '+titles[tense]+'"><thead><tr><th scope=col>'+(reverse()?'Verb form':m===2?'Sentence':'Person')+'</th><th scope=col>'+title+'</th></tr></thead><tbody>'+
  ids.map(j=>{
  const p=parts(k,j),stem=m===1&&!reverse()?p.base:''
- return '<tr><th scope=row lang=it>'+(reverse()?cue(j):people[j]+(m===2?' ___ '+it+'.':'')+'<small lang=en>'+english(k,j)+(m===2?' '+eng+'.':'')+'</small>')+'</th><td><div class=cell>'+(stem?'<b>'+stem+(tense===1?'':' +')+'</b>':'')+'<input aria-label="'+(reverse()?p.word+(k===1&&p.word==='sono'?(j===0?' (sing.)':' (pl.)'):''):people[j])+' '+title+'" id=a'+j+' lang=it autocapitalize=none autocomplete=off spellcheck=false aria-describedby=c'+j+'></div><small id=c'+j+'></small></td></tr>'
- }).join('')+'</tbody></table><div class="actions flex"><button class=on data-action="mark">Check Answers</button><button data-action="clear">'+(reverse()&&ids.length>1?'Shuffle':'Clear')+'</button>'+(ids.length<6?'<button data-action="all">All Six</button>':'')+'</div><div id=score aria-live=polite></div>'+tenseRef(k)
+ return '<tr><th scope=row lang=it>'+(reverse()?cue(j):people[j]+(m===2?' ___ '+it+'.':'')+'<small lang=en>'+english(k,j)+(m===2?' '+eng+'.':'')+'</small>')+'</th><td><div class=cell>'+(stem?'<b>'+stem+(tense===1?'':' +')+'</b>':'')+'<input aria-label="'+(reverse()?p.word+(k===1&&p.word==='sono'?(j===0?' (sing.)':' (pl.)'):''):people[j])+' '+title+'" id=a'+j+' lang=it autocapitalize=none autocomplete=off spellcheck=false aria-describedby=c'+j+'></div><small id=c'+j+'></small><div id=g'+j+'></div></td></tr>'
+ }).join('')+'</tbody></table><div class="actions flex"><button class=on data-action="mark">Check Answers</button><button data-action="clear">'+(reverse()&&ids.length>1?'Shuffle':'Clear')+'</button>'+(ids.length<6?'<button data-action="all">All Six</button>':'')+'</div><div id=score aria-live=polite></div><small hidden id=soundKey>'+keyText+'</small>'+tenseRef(k)
 }
-function clearRow(j){$('a'+j).className='';$('c'+j).textContent='';$('score').textContent=''}
+function clearRow(j){
+ if(checked){setActions(false);localise()}
+ $('g'+j).innerHTML=''
+ $('a'+j).className='';$('c'+j).textContent='';$('score').textContent=''}
 function advance(e,j){if(e.key!=='Enter')return;e.preventDefault();let next=ids[ids.indexOf(j)+1];if(next===undefined)mark();else $('a'+next).focus()}
 function mark(){
+ if(checked)setActions(false)
  let n=0,total=0
  for(const j of ids){
  const field=$('a'+j),msg=$('c'+j)
@@ -263,10 +317,13 @@ function mark(){
  total++
  const result=m===1?drillCheck(j,field.value):assess(k,j,field.value,m),i=m===3?99:k,t=m===3?0:tense,key=[i,j,t].join('-')
  if(result){n++;miss.delete(key)}else miss.set(key,[i,j,t])
+ $('g'+j).innerHTML=answerSound(j,field.value,result)
  field.className=result?'ok':'err'
  msg.className=result?.accent?'accent':field.className
  msg.textContent=m===1?drillFeedback(j,result):result?.accent?'✓ Accepted · Write '+result.accent:result?'✓ Correct':m===3?origins[j][0].replace('___',origins[j][2]):'Try '+(parts(k,j).words||[parts(k,j).word]).join(' / ')
  }
+ $('soundKey').hidden=!total
+ if(total)setActions(true)
  $('score').textContent=total?n+' of '+total+' correct'+(total<ids.length?' · '+(ids.length-total)+' blank':''):'Enter at least one answer.'
  review();localise()
 }
