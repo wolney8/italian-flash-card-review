@@ -85,6 +85,7 @@ export function mountPractice(main,signal){
 .sound{display:block;color:var(--green);font-weight:600;font-size:.94rem;line-height:1.45;margin-top:3px;overflow-wrap:anywhere}
 .sound span{color:var(--muted);font-weight:400;font-size:.88rem}
 #soundKey{margin-top:10px}
+#soundKey[hidden]{display:none}
 main{margin:auto;max-width:850px}
 h1,h2,h3{font-family:'Iowan Old Style',Georgia,serif;line-height:1.15;margin:0 0 12px}
 h1{font-size:2rem}h2{font-size:1.8rem}h3{margin-top:12px}
@@ -165,7 +166,7 @@ details[open]{padding-bottom:12px}
  const b=event.target.closest('button');if(!b)return;
  if(b.dataset.mode!==undefined)mode(Number(b.dataset.mode));
  if(b.dataset.retry)retry(...b.dataset.retry.split(',').map(Number));
- if(b.dataset.action==='mark')mark();
+ if(b.dataset.action==='mark')return mark();
  if(b.dataset.action==='next'){
    if(m===3){ids=shuffle(origins.map((_,j)=>j));render()}
    else choose(shuffle(pool.filter(i=>i!==k))[0]??k)
